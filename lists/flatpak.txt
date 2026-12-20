@@ -13,6 +13,7 @@ com.ranfdev.DistroShelf            # GUI for Distrobox containers
 ## --- Remote access ---
 com.anydesk.Anydesk               # remote desktop
 org.remmina.Remmina                # remote desktop client (RDP/VNC/SSH)
+com.rustdesk.RustDesk              # remote desktop (sync máquina atual)
 
 ## --- Notes, writing and documents ---
 io.anytype.anytype                 # note-taking and knowledge base

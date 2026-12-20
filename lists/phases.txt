@@ -24,3 +24,6 @@ zip|jetbrains-mono-nerd|https://github.com/ryanoasis/nerd-fonts/releases/latest/
 
 # LinuxToys: the official installer has explicit Fedora support
 sh|linuxtoys|https://linux.toys/install.sh|-
+
+# FreeLLMAPI: RPM oficial das releases (nao usar AppImage)
+rpm|freellmapi|https://api.github.com/repos/tashfeenahmed/freellmapi/releases/latest|freellmapi-desktop-.*\.x86_64\.rpm$
