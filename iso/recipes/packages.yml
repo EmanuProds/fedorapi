@@ -18,6 +18,20 @@ repos:
   # cleanup=false (padrao): docker/rpmfusion/terra ficam na imagem;
   # os COPRs sao apagados no fim do build pelo 02-removals.sh.
   nonfree: rpmfusion
+  # Chaves importadas explicitamente: o dnf do módulo não importou as
+  # chaves dos repos COPR/Docker na keyring da raiz de instalação e o
+  # apply falhou NOKEY. Terra inclusa: a chave nova do terra45 é
+  # servida em terra<versão>/key.asc (o pacote terra-gpg-keys parou
+  # na 43 e não a traz).
+  keys:
+    - https://repos.fyralabs.com/terra%OS_VERSION%/key.asc
+    - https://download.copr.fedorainfracloud.org/results/scottames/ghostty/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/pgdev/zed/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/starship/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/shadowblip/InputPlumber/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/jackgreiner/lsfg-vk-git/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/shdwchn10/ryzenadj/pubkey.gpg
+    - https://download.docker.com/linux/fedora/gpg
   copr:
     - scottames/ghostty
     - pgdev/zed
@@ -33,12 +47,10 @@ install:
   # allow-erasing: permite ao solver apagar o libfdk-aac (epoch 1, da base)
   # que obsoleta o fdk-aac-free exigido pelo pipewire-libs i686 do Steam.
   allow-erasing: true
-  # no-gpgchecks: o terra-release-45 é assinado com chave nova (8DDE7D14…)
-  # que ainda não veio no pacote terra-gpg-keys upstream (só tem até a
-  # 43) — sem isto o dnf recusa o pacote de release (NOKEY). Vale só
-  # p/ este build: a imagem final recebe o terra.repo oficial
-  # (gpgcheck=1) do próprio terra-release.
-  no-gpgchecks: true
+  # (sem no-gpgchecks: as chaves de todos os repos extras são
+  # importadas via repos.keys acima; o terra.repo vendorizado segue
+  # com gpgcheck=0 só no build e o terra-release o sobrescreve pelo
+  # oficial — com a chave nova importada — na imagem final.)
   # Ghostty 1.4.0 do COPR já embute os arquivos destes splits 1.3.1
   # do Fedora; instalar os dois = conflito de arquivos na aplicação.
   exclude:
@@ -47,6 +59,11 @@ install:
     - ghostty-bash-completion
     - ghostty-vim-plugin
     - ghostty-bat-syntax
+    # akmod do COPR do ryzenadj: o %post tenta compilar no build e
+    # falha (sem kernel-devel p/ a base). ryzenadj userspace instala
+    # sem ele (funções SMU podem ficar limitadas até existir kmod
+    # pré-buildado p/ o kernel — ublue akmods não tem ryzen_smu).
+    - akmod-ryzen_smu
   packages:
     # terra-release: sobrescreve o terra.repo vendorizado (build-only) pelo oficial
     - terra-release
