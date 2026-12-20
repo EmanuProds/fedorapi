@@ -30,6 +30,9 @@ repos:
       - https://download.docker.com/linux/fedora/docker-ce.repo
       - terra.repo
 install:
+  # allow-erasing: permite ao solver apagar o libfdk-aac (epoch 1, da base)
+  # que obsoleta o fdk-aac-free exigido pelo pipewire-libs i686 do Steam.
+  allow-erasing: true
   packages:
     # terra-release: sobrescreve o terra.repo vendorizado (build-only) pelo oficial
     - terra-release
@@ -75,6 +78,10 @@ install:
     # Requires do pacote no Fedora 45.
     - steam
     - steam-devices
+    # fdk-aac-free: provider do libfdk-aac.so.2 em x86_64+i686; com
+    # allow-erasing o solver troca o libfdk-aac (epoch 1) da base por
+    # ele sem quebrar o ffmpeg (mesmo soname).
+    - fdk-aac-free
     - gamescope
     - mangohud
 

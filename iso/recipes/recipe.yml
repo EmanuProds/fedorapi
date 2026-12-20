@@ -27,9 +27,6 @@ labels:
 
 # Módulos executados em ordem
 modules:
-  # 0. Swap libfdk-aac -> fdk-aac-free (destrava deps i686 do Steam)
-  - from-file: swap-libfdk.yml
-
   # 1. Instalar pacotes RPM layered
   - from-file: packages.yml
 
