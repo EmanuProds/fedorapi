@@ -1,67 +1,69 @@
-# Flatpaks pré-instalados na imagem
-# Baseado na lista do fedorapi original
+# Flatpaks do sistema (módulo default-flatpaks v2).
+# Instalados no primeiro boot pelo serviço do módulo (escopo system);
+# repo Flathub é o padrão do módulo e já vem da base Bluefin.
+# Ref: https://blue-build.org/reference/modules/default-flatpaks/
+# Baseado na lista do fedorapi original.
 
-type: flatpak
-repositories:
-  - name: flathub
-    url: https://dl.flathub.org/repo/flathub.flatpakrepo
+type: default-flatpaks
+configurations:
+  - scope: system
+    notify: true
+    install:
+      # --- Browsers ---
+      - com.google.Chrome
+      - com.microsoft.Edge
+      # Firefox RPM foi REMOVIDO da imagem (decisão do usuário).
+      # Se um dia quiser Firefox sem RPM, descomente a linha abaixo:
+      # - org.mozilla.firefox
 
-# Apps principais
-install:
-  # --- Browsers ---
-  - com.google.Chrome
-  - com.microsoft.Edge
-  # Firefox RPM foi REMOVIDO da imagem (decisão do usuário).
-  # Se um dia quiser Firefox sem RPM, descomente a linha abaixo:
-  # - org.mozilla.firefox
-  
-  # --- Desenvolvimento ---
-  - io.github.anil_e.Codd
-  - studio.planetpeanut.Bobby
-  - me.iepure.devtoolbox
-  - es.danirod.Cartero
-  - io.github.shonebinu.Brief
-  - com.ranfdev.DistroShelf
-  
-  # --- Remote access ---
-  - com.anydesk.Anydesk
-  - org.remmina.Remmina
-  
-  # --- Notas e documentos ---
-  - io.anytype.anytype
-  - org.gnome.gitlab.somas.Apostrophe
-  - page.codeberg.libre_menu_editor.LibreMenuEditor
-  - org.kde.drawy
-  - com.calibre_ebook.calibre
-  - io.github.diegoivan.pdf_metadata_editor
-  
-  # --- Imagem, vídeo e discos ---
-  - io.gitlab.theevilskeleton.Upscaler
-  - org.pitivi.Pitivi
-  - io.gitlab.adhami3310.Impression
-  
-  # --- Gaming ---
-  - net.retrodeck.retrodeck
-  - org.prismlauncher.PrismLauncher
-  - com.vysp3r.ProtonPlus
-  - com.github.Matoking.protontricks
-  - io.github.radiolamp.mangojuice
-  - com.steamgriddb.SGDBoop
-  
-  # --- Gerenciamento ---
-  - io.github.flattool.Warehouse
-  - it.mijorus.gearlever
-  - com.github.tchx84.Flatseal
-  - com.mattjakeman.ExtensionManager
-  - io.github.flattool.Ignition
-  - io.github.realmazharhussain.GdmSettings
-  
-  # --- Downloads ---
-  - io.github.giantpinkrobots.varia
-  - org.nickvision.tubeconverter
+      # --- Desenvolvimento ---
+      - io.github.anil_e.Codd
+      - studio.planetpeanut.Bobby
+      - me.iepure.devtoolbox
+      - es.danirod.Cartero
+      - io.github.shonebinu.Brief
+      - com.ranfdev.DistroShelf
 
-# Temas e runtimes
-runtimes:
-  - org.freedesktop.Platform.ffmpeg-full/x86_64/24.08
-  - org.gtk.Gtk3theme.adw-gtk3
-  - org.gtk.Gtk3theme.adw-gtk3-dark
+      # --- Remote access ---
+      - com.anydesk.Anydesk
+      - org.remmina.Remmina
+
+      # --- Notas e documentos ---
+      - io.anytype.anytype
+      - org.gnome.gitlab.somas.Apostrophe
+      - page.codeberg.libre_menu_editor.LibreMenuEditor
+      - org.kde.drawy
+      - com.calibre_ebook.calibre
+      - io.github.diegoivan.pdf_metadata_editor
+
+      # --- Imagem, vídeo e discos ---
+      - io.gitlab.theevilskeleton.Upscaler
+      - org.pitivi.Pitivi
+      - io.gitlab.adhami3310.Impression
+
+      # --- Gaming ---
+      - net.retrodeck.retrodeck
+      - org.prismlauncher.PrismLauncher
+      - com.vysp3r.ProtonPlus
+      - com.github.Matoking.protontricks
+      - io.github.radiolamp.mangojuice
+      - com.steamgriddb.SGDBoop
+
+      # --- Gerenciamento ---
+      - io.github.flattool.Warehouse
+      - it.mijorus.gearlever
+      - com.github.tchx84.Flatseal
+      - com.mattjakeman.ExtensionManager
+      - io.github.flattool.Ignition
+      - io.github.realmazharhussain.GdmSettings
+
+      # --- Downloads ---
+      - io.github.giantpinkrobots.varia
+      - org.nickvision.tubeconverter
+
+      # --- Temas e runtimes ---
+      # Branch explícita no ffmpeg-full: sem ela o install em lote aborta
+      # ("Multiple refs match" em modo não-interativo).
+      - org.freedesktop.Platform.ffmpeg-full/x86_64/24.08
+      - org.gtk.Gtk3theme.adw-gtk3
+      - org.gtk.Gtk3theme.adw-gtk3-dark

@@ -2,15 +2,17 @@
 # Imagem imutável baseada no Bluefin Classic (Fedora 45+)
 # GNOME, dev, dia a dia e games — Lenovo Ideapad 3 15ALC6
 
-# Imagem base
-base-image: ghcr.io/ublue-os/bluefin:stable
+# Schema v1 atual do BlueBuild (name/description/image-version obrigatórios)
+version: 1
+name: fedorapi
+description: "Fedora imutável (Bluefin Classic) para desenvolvimento, dia a dia e games — Lenovo Ideapad 3 15ALC6"
 
-# Nome e tag da imagem final
-image-name: fedorapi
-image-tag: latest
+# Imagem base + tag dela (image-version = tag da base)
+base-image: ghcr.io/ublue-os/bluefin
+image-version: stable
 
-# Tags adicionais (versionamento)
-tags:
+# Tags extras da imagem final (substitui latest+timestamp padrão)
+alt-tags:
   - latest
   - "45"
   - stable
