@@ -6,7 +6,23 @@
 # não estiver na base). Lista completa: iso/REMOVALS.md
 
 type: rpm-ostree
+# Repos extras desta transação (a base só traz Fedora). COPRs no lugar
+# do Terra (decisão do usuário): Ghostty=scottames (o que a doc oficial
+# do Ghostty recomenda), Zed=pgdev (comunitário), Starship=atim.
+# RPM Fusion: arquivos vendorizados em files/rpm-ostree/ (metalink,
+# gpgcheck=0 só no build) + RPMs de release no install abaixo, que
+# sobrescrevem com os arquivos oficiais na imagem final.
+repos:
+  - https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-%OS_VERSION%/scottames-ghostty-fedora-%OS_VERSION%.repo
+  - https://copr.fedorainfracloud.org/coprs/pgdev/zed/repo/fedora-%OS_VERSION%/pgdev-zed-fedora-%OS_VERSION%.repo
+  - https://copr.fedorainfracloud.org/coprs/atim/starship/repo/fedora-%OS_VERSION%/atim-starship-fedora-%OS_VERSION%.repo
+  - https://download.docker.com/linux/fedora/docker-ce.repo
+  - rpmfusion-free.repo
+  - rpmfusion-nonfree.repo
 install:
+  # Release RPMs do RPM Fusion: deixam os .repo oficiais na imagem final
+  - https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-%OS_VERSION%.noarch.rpm
+  - https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-%OS_VERSION%.noarch.rpm
   # --- Terminal e editores ---
   # gnome-terminal removido (substituído pelo Ghostty, ver 02-removals.sh)
   - ghostty
@@ -166,7 +182,8 @@ remove:
   - vim                      # substituído por nano (oculto do menu)
                              # NOTA: remove só o pacote 'vim'; vim-minimal
                              # (base Fedora) permanece se algo depender dele.
-  - firefox-langpacks        # já excluído pelo Bluefin; reforço sem Firefox RPM
+  # firefox-langpacks NÃO entra aqui: a base Bluefin já o exclui e o
+  # rpm-ostree aborta o build ao remover pacote ausente (visto no CI).
   - borgbackup               # backup duplicado — escolhido o restic
 
 # ---------------------------------------------------------------------------
