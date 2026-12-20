@@ -42,10 +42,17 @@ modules:
   # 3. Configurar serviços systemd
   - from-file: systemd.yml
 
-  # 4. Copiar arquivos customizados (plymouth, gdm, dconf, kernel cmdline)
-  #    O módulo 'files' copia de files/ para o sistema automaticamente
+  # 4. Copiar arquivos customizados (skel, dconf, plymouth, gdm, vendor Go)
+  #   /etc cobre skel/profile.d/dconf/kernel; /usr cobre plymouth/pixmaps/
+  #    applications; source opt -> /usr/lib (nada de /opt: vira symlink p/ /var/opt)
   - type: files
-    source: local
+    files:
+      - source: etc
+        destination: /etc
+      - source: usr
+        destination: /usr
+      - source: opt
+        destination: /usr/lib
 
   # 5. Executar scripts de customização
   #    O módulo 'script' executa scripts de files/scripts/

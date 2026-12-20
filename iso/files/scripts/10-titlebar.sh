@@ -4,7 +4,7 @@
 # Por que no build: na ISO imutavel nao existe patch em runtime
 # (o /usr/lib/opencode-desktop/app.asar e somente-leitura e update
 # so chega como imagem nova). A fonte Go vendorizada fica em
-# /opt/fedorapi/titlebar (copia de
+# /usr/lib/fedorapi/titlebar (copia de
 # opencode-hardness/patch/titlebar — manter em sincronia ao
 # atualizar la) e e compilada aqui com o golang ja instalado
 # pelas camadas anteriores do build.
@@ -18,7 +18,7 @@
 
 set -uo pipefail
 
-SRC_DIR="/opt/fedorapi/titlebar"
+SRC_DIR="/usr/lib/fedorapi/titlebar"
 
 echo "=== fedorapi OpenCode Desktop titlebar patch (build) ==="
 
