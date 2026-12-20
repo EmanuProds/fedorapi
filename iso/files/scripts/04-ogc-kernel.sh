@@ -165,11 +165,27 @@ install_kmods() { # <padrão> <dir...>
 install_kmods "xone" "$TMP/akmods/rpms/kmods" "$TMP/akmods/rpms/common" \
   || echo "WARN: kmod-xone não encontrado na imagem akmods" >&2
 
-# kernel-tools/tools-libs: o erase acima remove o da base; o Bazzite
-# reinstala o do repo do Fedora (tools de userspace, não dependem do
-# EVR do kernel). Soft: se depsolve reclamar, o build avisa e segue.
+# kernel-tools/tools-libs: o erase acima remove o da base; reinstala o
+# do repo do Fedora. O --exclude é essencial: NÃO existe kernel-tools
+# buildado para o kernel OGC — se o pacote exigisse kernel-core de
+# versão exata, o dnf traria o kernel STOCK de volta (matando o OGC).
+# Com o exclude, a instalação falha e o WARN segue o jogo sem tocar no
+# kernel. A verificação logo abaixo garante o que vier a acontecer.
 dnf -y install kernel-tools \
-  || echo "WARN: kernel-tools não reinstalado (cosmético)" >&2
+  --exclude=kernel --exclude=kernel-core --exclude=kernel-modules \
+  --exclude=kernel-modules-core --exclude=kernel-modules-extra \
+  --exclude=kernel-devel --exclude=kernel-devel-matched --exclude=kernel-headers \
+  || echo "WARN: kernel-tools não reinstalado (exclude protegeu o kernel OGC)" >&2
+
+# garantia final: o kernel OGC deve ser o ÚNICO kernel-core instalado
+for k in $(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | grep -v ogc || true); do
+  echo "-- kernel stock reapareceu ($k) — removendo" >&2
+  for p in kernel kernel-core kernel-modules kernel-modules-core \
+           kernel-modules-extra kernel-devel kernel-devel-matched; do
+    rpm -q "${p}-${k}" >/dev/null 2>&1 && rpm -e --nodeps "${p}-${k}" || true
+  done
+  rm -rf "/usr/lib/modules/${k}" 2>/dev/null || true
+done
 
 # ryzen_smu (TDP/fan curve do Ideapad) — do akmods-extra, apenas se a
 # versão do kernel casar (as tags flutuantes podem defasar entre imagens)

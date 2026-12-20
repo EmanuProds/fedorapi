@@ -54,9 +54,26 @@ modules:
         destination: /usr
 
   # 5. Executar scripts de customização
-  #    O módulo 'script' executa scripts de files/scripts/
+  #    ATENÇÃO: a lista `scripts:` é OBRIGATÓRIA — sem ela o módulo não
+  #    executa NENHUM script (em silêncio, build verde). Cada script sai
+  #    de files/scripts/ e roda em ordem.
   - type: script
-    source: local
+    scripts:
+      - 01-customization.sh
+      - 02-removals.sh
+      - 03-epic.sh
+      - 04-ogc-kernel.sh
+      - 05-bun.sh
+      - 06-mise.sh
+      - 07-extensions.sh
+      - 08-opencode.sh
+      - 09-freellmapi.sh
+      - 10-titlebar.sh
+      - 11-gtk-theme-sync.sh
+      - 12-usage.sh
+      - 13-adwaita-colors.sh
+      - 14-markdown-oxide.sh
+      - 15-mesa-freeworld.sh
 
   # 6. Habilitar serviços systemd customizados
   - type: systemd

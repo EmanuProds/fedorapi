@@ -126,7 +126,10 @@ jobs:
           sudo df -h
           sudo du -sh /mnt/podman-storage.img
 
-      # titanoboa pinado no mesmo commit que o Bazzite usa (dez/2026)
+      # titanoboa pinado no mesmo commit que o Bazzite usa (dez/2026).
+      # A action move a ISO para o diretório da action (não p/ a raiz do
+      # workspace) — o output iso-dest traz o caminho real; movemos para
+      # a raiz antes do upload (mesma solução do build_iso do Bazzite).
       - name: Build da ISO (titanoboa)
         id: build
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
@@ -134,15 +137,20 @@ jobs:
           image-ref: localhost/fedorapi-iso-payload:latest
           iso-dest: fedorapi.iso
 
-      - name: Checksum
-        run: sha256sum fedorapi.iso | tee fedorapi.iso-CHECKSUM
+      - name: Mover ISO para o workspace + checksum
+        run: |
+          ISO_SRC="${{ steps.build.outputs.iso-dest }}"
+          echo "ISO gerada em: $ISO_SRC"
+          ls -lh "$ISO_SRC"
+          mv "$ISO_SRC" "${{ github.workspace }}/fedorapi.iso"
+          sha256sum "${{ github.workspace }}/fedorapi.iso" | tee "${{ github.workspace }}/fedorapi.iso-CHECKSUM"
 
       - name: Upload da ISO
         uses: actions/upload-artifact@v4
         with:
           name: fedorapi-iso
           path: |
-            fedorapi.iso
-            fedorapi.iso-CHECKSUM
+            ${{ github.workspace }}/fedorapi.iso
+            ${{ github.workspace }}/fedorapi.iso-CHECKSUM
           retention-days: 30
           compression-level: 0
