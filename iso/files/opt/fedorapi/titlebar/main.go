@@ -380,6 +380,8 @@ func findNode() string {
 	}
 	var cands []string
 	for _, g := range []string{
+		// Shim do mise em ~/.local/bin (caso de pkexec/sudo, PATH seco).
+		"/home/*/.local/bin/node",
 		"/home/*/.local/share/mise/installs/node/*/bin/node",
 		"/root/.local/share/mise/installs/node/*/bin/node",
 	} {
