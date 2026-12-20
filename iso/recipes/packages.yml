@@ -41,7 +41,6 @@ install:
     # Editores/processos de terminal SEMPRE presentes, MAS ocultos do menu:
     # o .desktop com NoDisplay=true fica em
     # files/usr/share/applications/{nano,btop}.desktop
-    - nano
     - btop
 
     # --- Browsers ---
@@ -51,43 +50,24 @@ install:
     # (Opcional futuro: org.mozilla.firefox como flatpak — ver REMOVALS.md)
 
     # --- Essenciais que a base pode não ter / você precisa garantir ---
-    - bootc                    # gerenciamento da imagem imutável
     # containerd do Fedora FORA: conflita com containerd.io (Docker); o .io abaixo cobre tudo
     - gnome-system-monitor     # Bluefin EXCLUI este pacote; você o quer
                                # instalado porém OCULTO do menu (extensão de
                                # monitoramento depende dele). Ver .desktop.
     - papers                   # substituto do evince (viewer de PDF)
-    - papers-thumbnailer       # thumbnails PDF no Nautilus (ex evince-thumbnailer)
-    - papers-previewer         # preview de impressão (ex evince-previewer)
-    - papers-nautilus          # integração com Nautilus
-    - lm_sensors               # sensores de hardware (Ideapad: temp/fan)
-    - nvtop                    # monitor de GPU (Vega 7)
-    - powertop                 # otimização de energia/bateria
-    - fzf                      # fuzzy finder no terminal
-    - just                     # command runner (ujust)
-    - rclone                   # sync cloud
-    - restic                   # backup escolhido (borgbackup removido, ver abaixo)
-    - wireguard-tools          # VPN WireGuard
-    - smartmontools            # saúde do disco (já na base uBlue; garantido aqui)
     # --- Epic Games Launcher / Fortnite (mesmo com GPU AMD!) ---
     # Decisão do usuário (confirmado no Fedora local dele): sem o driver
     # Intel VAAPI o Fortnite não roda, mesmo com a Vega 7. É inofensivo em
     # AMD (fica só como driver VAAPI não usado). O EAC v2 também exige o
     # parâmetro intel_iommu=on no kernel — já está no cmdline, ver
     # files/etc/kernel/cmdline.d/10-ideapad.conf
-    - intel-vaapi-driver       # VAAPI Intel (já na base uBlue; garantido aqui)
-    - libva-intel-media-driver       # VAAPI Intel (nome atual Fedora; intel-media-driver foi obsoleto)
 
     # --- Desenvolvimento ---
     - git
     - golang
     - uv
-    - jq
-    - wget2-wget
     - dnf-plugins-core
-    - podman
     - podman-compose
-    - distrobox
 
     # --- Gaming (base) ---
     # O RPM 'steam' puxa sozinho as deps multilib i686 (mesa-vulkan/dri
@@ -95,7 +75,6 @@ install:
     # Requires do pacote no Fedora 45.
     - steam
     - steam-devices
-    - gamemode
     - gamescope
     - mangohud
 
@@ -111,8 +90,6 @@ install:
     - inputplumber                     # framework de controles (mesmo do SteamOS) — COPR shadowblip
     # xone NAO entra aqui: modulo de kernel via akmods no recipe (passo 1b)
     - ryzenadj                         # TDP do Ryzen (Ideapad: contorna bug do ventilador) — COPR shdwchn10
-    - tuned                            # perfis de energia/performance
-    - tuned-ppd                        # integracao tuned <-> power-profiles-daemon
     - bees                             # dedupe de dados (prefixes Wine) — servico precisa de config
     - duperemove                       # idem, deduplicacao de arquivos
     # latencyflex e obs-vkcapture seguem FORA: sem COPR confirmado p/ F45
@@ -125,15 +102,11 @@ install:
     - winetricks
 
     # --- Multimídia e codecs ---
-    - ffmpegthumbnailer
     - gimp
     - inkscape
 
     # --- Sistema ---
-    - btrfs-progs
-    - fastfetch
     - earlyoom
-    - fuse
     - tesseract
     - tesseract-langpack-por
     - inotify-tools
@@ -141,33 +114,22 @@ install:
 
     # --- Arquivos e compressão ---
     - file-roller
-    - 7zip
     - 7zip-standalone
     - unrar
     - cabextract
-    - zip
 
     # --- Interface e temas ---
-    - adw-gtk3-theme
     - starship
 
     # --- Impressão e PDF ---
-    - cups
     - cups-pdf
-    - gutenprint
-    - gutenprint-cups
 
     # --- Rede e compartilhamento ---
-    - samba
-    - samba-client
 
     # --- GNOME integração ---
-    - nautilus-python
     - grilo-plugins
-    - gnome-epub-thumbnailer
     # GSConnect como RPM do sistema (versao do extensions.gnome.org tem
     # paths de usuario hardcoded — ver files/scripts/07-extensions.sh)
-    - gnome-shell-extension-gsconnect
     # gopls (LSP de Go; OpenCode entra so como pacote, sem config — ver 08-opencode.sh)
     - gopls
 
