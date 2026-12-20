@@ -26,6 +26,15 @@ jobs:
       packages: write
 
     steps:
+      # O Containerfile gerado monta os módulos legados (files/script/
+      # signing) de um stage "stage-modules" que ele nunca define; o CLI
+      # espera um alias local com esse nome. No driver podman ele precisa
+      # existir no storage do runner antes do build.
+      - name: Preparar imagem stage-modules local
+        run: |
+          podman pull ghcr.io/blue-build/modules:latest
+          podman tag ghcr.io/blue-build/modules:latest docker.io/library/stage-modules:latest
+
       # Action oficial do BlueBuild: build (BlueBuild CLI) + push GHCR +
       # assinatura cosign com o segredo SIGNING_SECRET. A receita fica
       # em iso/recipes/recipe.yml (working_directory ./iso).
