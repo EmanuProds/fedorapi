@@ -44,15 +44,14 @@ modules:
 
   # 4. Copiar arquivos customizados (skel, dconf, plymouth, gdm, vendor Go)
   #   /etc cobre skel/profile.d/dconf/kernel; /usr cobre plymouth/pixmaps/
-  #    applications; source opt -> /usr/lib (nada de /opt: vira symlink p/ /var/opt)
+  #    applications e o vendor Go em usr/lib/fedorapi (nada em /opt:
+  #    lá vira symlink p/ /var/opt no runtime)
   - type: files
     files:
       - source: etc
         destination: /etc
       - source: usr
         destination: /usr
-      - source: opt
-        destination: /usr/lib
 
   # 5. Executar scripts de customização
   #    O módulo 'script' executa scripts de files/scripts/
