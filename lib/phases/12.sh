@@ -58,7 +58,7 @@ run_spin "installing opencode dependencies" as_user bash -c 'export PATH="$HOME/
 
 # accent-sync + titlebar helpers
 clone_repo "$ACCENT_SYNC_REPO" "$CLONES/accent-sync"
-clone_repo "$TITLEBAR_REPO" "$CLONES/titlebar"
+clone_repo "$HARDNESS_REPO" "$CLONES/opencode-hardness"
 
 needs_ac=0
 if [ ! -d "$SUH/.local/share/icons/Adwaita-blue" ] && [ ! -d "/usr/share/icons/Adwaita-blue" ]; then needs_ac=1
@@ -87,7 +87,20 @@ if [ -f "$CLONES/gtk-theme-sync/gtk_theme_sync.py" ]; then
   try_warn as_user systemctl --user enable --now gtk-theme-sync.service
   ok "gtk-theme-sync installed and enabled"
 fi
-install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/titlebar/opencode-desktop-titlebar-patch" "$SUH/.local/bin/opencode-desktop-titlebar-patch"
+# titlebar: binario Go a partir do opencode-hardness (patch/titlebar).
+# Substitui o script Python antigo ocupando o MESMO caminho, para as
+# units de sistema abaixo nao mudarem. Sem `go` no PATH, pula com aviso.
+if command -v go >/dev/null 2>&1 && [ -f "$CLONES/opencode-hardness/patch/titlebar/main.go" ]; then
+  try_warn run_spin "building titlebar patch (Go)" bash -c "cd '$CLONES/opencode-hardness/patch/titlebar' && GOPROXY=off go build -o '$CLONES/titlebar-go' ."
+  if [ -x "$CLONES/titlebar-go" ]; then
+    install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/titlebar-go" "$SUH/.local/bin/opencode-desktop-titlebar-patch"
+    ok "titlebar (Go) installed"
+  else
+    warn "titlebar Go build failed — skipping"
+  fi
+else
+  warn "go or opencode-hardness clone missing — titlebar patch skipped"
+fi
 install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" /dev/stdin "$SUH/.local/bin/opencode-desktop-titlebar-patch-wrapper" <<EOF
 #!/usr/bin/env bash
 export PATH="$SUH/.local/bin:\$PATH"
