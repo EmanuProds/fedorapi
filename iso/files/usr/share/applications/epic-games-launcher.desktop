@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Epic Games Launcher
+GenericName=Game Store
+Comment=fedorapi: launcher oficial da Epic (AppImage embutido com
+copia mutavel em ~/Applications via wrapper, para auto-update)
+Exec=epic-games-launcher %u
+Icon=epic-games-launcher
+Terminal=false
+Type=Application
+Categories=Game;
+StartupWMClass=EpicGamesLauncher

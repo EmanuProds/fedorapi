@@ -1,0 +1,191 @@
+# Pacotes RPM layered na imagem
+# Base: Bluefin Classic (Fedora 45) — muitos pacotes abaixo já vêm da base
+# (Universal Blue / Bluefin). Listá-los aqui serve para GARANTIR a presença
+# mesmo se a base mudar. Remoções confirmadas ficam no script
+# files/scripts/02-removals.sh (condicional, não quebra o build se o pacote
+# não estiver na base). Lista completa: iso/REMOVALS.md
+
+type: rpm-ostree
+install:
+  # --- Terminal e editores ---
+  # gnome-terminal removido (substituído pelo Ghostty, ver 02-removals.sh)
+  - ghostty
+  - zed
+  # Editores/processos de terminal SEMPRE presentes, MAS ocultos do menu:
+  # o .desktop com NoDisplay=true fica em
+  # files/usr/share/applications/{nano,btop}.desktop
+  - nano
+  - btop
+
+  # --- Browsers ---
+  # firefox (RPM) REMOVIDO por decisão do usuário — Bluefin já o exclui.
+  # Browsers passam a ser os flatpaks Chrome/Edge (flatpaks.yml).
+  # firefoxpwa REMOVIDO: sem Firefox/Zen RPM ele não tem runtime.
+  # (Opcional futuro: org.mozilla.firefox como flatpak — ver REMOVALS.md)
+
+  # --- Essenciais que a base pode não ter / você precisa garantir ---
+  - bootc                    # gerenciamento da imagem imutável
+  - containerd               # runtime de containers (base do Podman/Docker)
+  - gnome-system-monitor     # Bluefin EXCLUI este pacote; você o quer
+                             # instalado porém OCULTO do menu (extensão de
+                             # monitoramento depende dele). Ver .desktop.
+  - papers                   # substituto do evince (viewer de PDF)
+  - papers-thumbnailer       # thumbnails PDF no Nautilus (ex evince-thumbnailer)
+  - papers-previewer         # preview de impressão (ex evince-previewer)
+  - papers-nautilus          # integração com Nautilus
+  - lm_sensors               # sensores de hardware (Ideapad: temp/fan)
+  - nvtop                    # monitor de GPU (Vega 7)
+  - powertop                 # otimização de energia/bateria
+  - fzf                      # fuzzy finder no terminal
+  - just                     # command runner (ujust)
+  - rclone                   # sync cloud
+  - restic                   # backup escolhido (borgbackup removido, ver abaixo)
+  - wireguard-tools          # VPN WireGuard
+  - smartmontools            # saúde do disco (já na base uBlue; garantido aqui)
+  # --- Epic Games Launcher / Fortnite (mesmo com GPU AMD!) ---
+  # Decisão do usuário (confirmado no Fedora local dele): sem o driver
+  # Intel VAAPI o Fortnite não roda, mesmo com a Vega 7. É inofensivo em
+  # AMD (fica só como driver VAAPI não usado). O EAC v2 também exige o
+  # parâmetro intel_iommu=on no kernel — já está no cmdline, ver
+  # files/etc/kernel/cmdline.d/10-ideapad.conf
+  - intel-vaapi-driver       # VAAPI Intel (já na base uBlue; garantido aqui)
+  - intel-media-driver       # VAAPI Intel novo (presente no Fedora local)
+
+  # --- Desenvolvimento ---
+  - git
+  - golang
+  - uv
+  - jq
+  - wget2-wget
+  - dnf-plugins-core
+  - podman
+  - podman-compose
+  - distrobox
+
+  # --- Gaming (base) ---
+  # O RPM 'steam' puxa sozinho as deps multilib i686 (mesa-vulkan/dri
+  # x86-32, SDL3, libva, openal-soft, pipewire-libs) — verificados os
+  # Requires do pacote no Fedora 45.
+  - steam
+  - steam-devices
+  - gamemode
+  - gamescope
+  - mangohud
+
+  # --- Gaming (pacotes do Bazzite, aprovados pelo usuário) ---
+  # Todos conferidos nos repos do Fedora 45 (dnf list --available).
+  - umu-launcher                     # Proton p/ jogos Windows fora do Steam (Epic etc)
+  - vkbasalt                         # efeitos Vulkan (sharpen/AA) — padrao Bazzite
+  - vulkan-tools                     # vulkaninfo
+  - protontricks                     # ajustes por jogo (RPM; flatpak tambem na lista)
+  - lsfg-vk                          # frame generation (requer Lossless Scaling pago)
+  - mesa-vulkan-drivers-freeworld    # Vulkan p/ Vega 7 (garantido; Bazzite usa freeworld)
+  - inputplumber                     # framework de controles (mesmo do SteamOS)
+  - xone                             # controle Xbox (userspace; kmod via akmods)
+  - tuned                            # perfis de energia/performance
+  - tuned-ppd                        # integracao tuned <-> power-profiles-daemon
+  - bees                             # dedupe de dados (prefixes Wine) — servico precisa de config
+  - duperemove                       # idem, deduplicacao de arquivos
+  # latencyflex, obs-vkcapture e ryzenadj NAO estao nos repos padrao do
+  # Fedora 45 (precisam de COPR do Bazzite/ublue-os/packages) — ficam de
+  # fora ate o repo ser adicionado na imagem. Ver REMOVALS.md (secao Bazzite).
+
+  # --- Wine e compatibilidade Windows ---
+  - wine-core
+  - wine-desktop
+  - wine-mono
+  - winetricks
+
+  # --- Multimídia e codecs ---
+  - ffmpegthumbnailer
+  - gimp
+  - inkscape
+
+  # --- Sistema ---
+  - btrfs-progs
+  - fastfetch
+  - earlyoom
+  - fuse
+  - tesseract
+  - tesseract-langpack-por
+  - inotify-tools
+  - icoutils
+
+  # --- Arquivos e compressão ---
+  - file-roller
+  - 7zip
+  - 7zip-standalone
+  - unrar
+  - cabextract
+  - zip
+
+  # --- Interface e temas ---
+  - adw-gtk3-theme
+  - starship
+
+  # --- Impressão e PDF ---
+  - cups
+  - cups-pdf
+  - gutenprint
+  - gutenprint-cups
+
+  # --- Rede e compartilhamento ---
+  - samba
+  - samba-client
+
+  # --- GNOME integração ---
+  - nautilus-python
+  - grilo-plugins
+  - gnome-epub-thumbnailer
+  # GSConnect como RPM do sistema (versao do extensions.gnome.org tem
+  # paths de usuario hardcoded — ver files/scripts/07-extensions.sh)
+  - gnome-shell-extension-gsconnect
+  # gopls (LSP de Go; OpenCode entra so como pacote, sem config — ver 08-opencode.sh)
+  - gopls
+
+  # --- Virtualização ---
+  # gnome-boxes REMOVIDO (substituído por virt-manager)
+  - virt-manager
+  - libvirt
+  - qemu-kvm
+
+  # --- Docker (repositório oficial) ---
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Remoções SEGURAS aqui: pacotes garantidamente presentes na base
+# Bluefin/uBlue, então o `remove` nunca falha por pacote ausente.
+# Todo o resto das remoções confirmadas está em 02-removals.sh.
+remove:
+  - fish                     # shell alternativo (fica só bash)
+  - zsh                      # shell alternativo (fica só bash)
+  - htop                     # substituído por btop (oculto do menu)
+  - vim                      # substituído por nano (oculto do menu)
+                             # NOTA: remove só o pacote 'vim'; vim-minimal
+                             # (base Fedora) permanece se algo depender dele.
+  - firefox-langpacks        # já excluído pelo Bluefin; reforço sem Firefox RPM
+  - borgbackup               # backup duplicado — escolhido o restic
+
+# ---------------------------------------------------------------------------
+# SUGESTÕES DE REMOÇÃO EXTRA (NÃO aplicadas — descomente após testar)
+# Ver justificativas em iso/REMOVALS.md. Não descomente sem ler os avisos.
+# Decidido NÃO remover: gnome-calendar, gnome-weather, gnome-clocks,
+# deja-dup, document-scanner, pacotes de Active Directory (adcli,
+# krb5-workstation, sssd-*, oddjob-mkhomedir, autofs, samba-winbind-*),
+# intel-vaapi-driver/intel-media-driver (Fortnite), igt-gpu-tools.
+# Fontes/input asiáticos já foram removidos via 02-removals.sh.
+# ---------------------------------------------------------------------------
+# remove:
+#   - gnome-tour             # tour de boas-vindas (primeiro uso)
+#   - bcache-tools           # bcache (nicho, não usado)
+#   - cryfs                  # criptografia de pastas (nicho)
+#   - fuse-encfs             # EncFS legado (nicho)
+#   - davfs2                 # WebDAV (nicho)
+#   - usbip                  # USB sobre IP (nicho)
+#   - waypipe                # Wayland proxy (nicho)
+#   - evtest                 # teste de dispositivos de entrada (nicho)
+#   - foo2zjs                # driver de impressoras específicas
+#   - printer-driver-brlaser # driver Brother laser específico

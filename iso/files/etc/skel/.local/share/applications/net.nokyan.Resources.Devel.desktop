@@ -1,0 +1,24 @@
+[Desktop Entry]
+Name=System Monitor
+Comment=Keep an eye on system resources
+Type=Application
+Exec=resources
+Terminal=false
+Categories=System;
+Keywords=System;Resources;Recursos;Monitor;Processos;Uso;Tarefas;Gerenciador;CPU;RAM;Memória;GPU;Bateria;
+Icon=org.gnome.SystemMonitor
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;
+Name[en]=System Monitor
+Name[en_US]=System Monitor
+Name[en_US.UTF-8]=System Monitor
+Comment[en]=Keep an eye on system resources
+Comment[en_US]=Keep an eye on system resources
+Comment[en_US.UTF-8]=Keep an eye on system resources
+Keywords[en]=System;Resources;Recursos;Monitor;Processos;Uso;Tarefas;Gerenciador;CPU;RAM;Memória;GPU;Bateria;
+Keywords[en_US]=System;Resources;Recursos;Monitor;Processos;Uso;Tarefas;Gerenciador;CPU;RAM;Memória;GPU;Bateria;
+Keywords[en_US.UTF-8]=System;Resources;Recursos;Monitor;Processos;Uso;Tarefas;Gerenciador;CPU;RAM;Memória;GPU;Bateria;
+PrefersNonDefaultGPU=false
+Hidden=false
+NoDisplay=false
+

@@ -1,0 +1,35 @@
+[Desktop Entry]
+Name=RustDesk
+GenericName=Remote Desktop
+Comment=Remote Desktop
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=rustdesk --file-forwarding com.rustdesk.RustDesk @@u %u @@
+Icon=rustdesk
+Terminal=false
+Type=Application
+StartupNotify=true
+Categories=Network;RemoteAccess;GTK;
+Keywords=internet;linux;dart;rust;remote-control;p2p;teamviewer;rust-lang;rdp;remote-desktop;vnc;
+Actions=new-window;
+StartupWMClass=rustdesk
+X-Flatpak-RenamedFrom=rustdesk.desktop;
+X-Flatpak=com.rustdesk.RustDesk
+Name[en]=RustDesk
+Name[en_US]=RustDesk
+Name[en_US.UTF-8]=RustDesk
+Comment[en]=Remote Desktop
+Comment[en_US]=Remote Desktop
+Comment[en_US.UTF-8]=Remote Desktop
+Keywords[en]=internet;linux;dart;rust;remote-control;p2p;teamviewer;rust-lang;rdp;remote-desktop;vnc;
+Keywords[en_US]=internet;linux;dart;rust;remote-control;p2p;teamviewer;rust-lang;rdp;remote-desktop;vnc;
+Keywords[en_US.UTF-8]=internet;linux;dart;rust;remote-control;p2p;teamviewer;rust-lang;rdp;remote-desktop;vnc;
+PrefersNonDefaultGPU=false
+Hidden=false
+NoDisplay=false
+
+[Desktop Action new-window]
+Name=Open a New Window
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=rustdesk --file-forwarding com.rustdesk.RustDesk @@u %u @@
+Name[en]=Open a New Window
+Name[en_US]=Open a New Window
+Name[en_US.UTF-8]=Open a New Window
+

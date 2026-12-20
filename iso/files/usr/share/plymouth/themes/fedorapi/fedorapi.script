@@ -1,0 +1,31 @@
+#!/usr/bin/env plymouth-script
+
+# Tema de boot fedorapi
+# Logo centralizado com spinner
+
+# Carregar imagem de fundo
+bg_image = Image("background.png");
+bg_sprite = Sprite(bg_image);
+
+# Logo central
+logo_image = Image("logo.png");
+logo_sprite = Sprite(logo_image);
+
+# Posicionar logo no centro
+logo_width = logo_image.GetWidth();
+logo_height = logo_image.GetHeight();
+screen_width = Plymouth.DisplayWidth();
+screen_height = Plymouth.DisplayHeight();
+
+logo_x = (screen_width - logo_width) / 2;
+logo_y = (screen_height - logo_height) / 2 - 50;
+
+logo_sprite.SetX(logo_x);
+logo_sprite.SetY(logo_y);
+
+# Spinner simples (pode ser substituido por animacao)
+fun spin_callback() {
+  # Animacao do spinner aqui
+}
+
+Plymouth.SetBootOperation(BootProgress, spin_callback);

@@ -1,0 +1,21 @@
+# Justfile — atalhos para desenvolvimento da imagem
+
+# Build local da imagem
+build:
+    bluebuild build --container-file Containerfile --tag localhost/fedorapi:latest
+
+# Gerar Containerfile a partir das receitas
+generate:
+    bluebuild generate --recipe recipes/recipe.yml --output Containerfile
+
+# Testar a imagem localmente (requer bootc)
+test:
+    sudo bootc switch localhost/fedorapi:latest
+
+# Limpar imagens locais
+clean:
+    podman rmi localhost/fedorapi:latest || true
+
+# Verificar receitas
+validate:
+    bluebuild validate --recipe recipes/recipe.yml

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=fedorapi
+Description=Tema de boot fedorapi
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/fedorapi
+ScriptFile=/usr/share/plymouth/themes/fedorapi/fedorapi.script

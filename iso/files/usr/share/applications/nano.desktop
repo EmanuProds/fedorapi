@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=nano
+GenericName=Text Editor
+Comment=fedorapi: editor de terminal padrão, oculto do menu (NoDisplay=true)
+Exec=nano
+Icon=utilities-terminal
+Terminal=true
+Type=Application
+Categories=ConsoleOnly;Utility;TextEditor;
+NoDisplay=true

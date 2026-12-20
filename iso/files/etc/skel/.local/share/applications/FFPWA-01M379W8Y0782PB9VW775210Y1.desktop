@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Version=1.4
+Name=WhatsApp
+Comment=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+Categories=GTK;;
+Icon=whatsapp
+Exec=/usr/bin/firefoxpwa site launch 01M379W8Y0782PB9VW775210Y1 --protocol %u
+MimeType=
+Terminal=false
+StartupNotify=true
+StartupWMClass=FFPWA-01M379W8Y0782PB9VW775210Y1
+Name[pt]=WhatsApp
+Name[pt_BR]=WhatsApp
+Name[pt_BR.UTF-8]=WhatsApp
+Comment[pt]=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+Comment[pt_BR]=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+Comment[pt_BR.UTF-8]=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+PrefersNonDefaultGPU=false
+Hidden=false
+NoDisplay=true
+Name[en]=WhatsApp
+Name[en_US]=WhatsApp
+Name[en_US.UTF-8]=WhatsApp
+Comment[en]=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+Comment[en_US]=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+Comment[en_US.UTF-8]=Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.
+

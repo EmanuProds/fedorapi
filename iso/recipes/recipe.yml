@@ -1,0 +1,52 @@
+# fedorapi-iso — receita principal BlueBuild
+# Imagem imutável baseada no Bluefin Classic (Fedora 45+)
+# GNOME, dev, dia a dia e games — Lenovo Ideapad 3 15ALC6
+
+# Imagem base
+base-image: ghcr.io/ublue-os/bluefin:stable
+
+# Nome e tag da imagem final
+image-name: fedorapi
+image-tag: latest
+
+# Tags adicionais (versionamento)
+tags:
+  - latest
+  - "45"
+  - stable
+
+# Metadados OCI
+labels:
+  org.opencontainers.image.title: fedorapi
+  org.opencontainers.image.description: "Fedora imutável para dev, dia a dia e games"
+  org.opencontainers.image.vendor: fedorapi
+  org.opencontainers.image.licenses: MIT
+  org.opencontainers.image.source: https://github.com/EmanuProds/fedorapi
+
+# Módulos executados em ordem
+modules:
+  # 1. Instalar pacotes RPM layered
+  - from-file: packages.yml
+
+  # 2. Instalar flatpaks do sistema
+  - from-file: flatpaks.yml
+
+  # 3. Configurar serviços systemd
+  - from-file: systemd.yml
+
+  # 4. Copiar arquivos customizados (plymouth, gdm, dconf, kernel cmdline)
+  #    O módulo 'files' copia de files/ para o sistema automaticamente
+  - type: files
+    source: local
+
+  # 5. Executar scripts de customização
+  #    O módulo 'script' executa scripts de files/scripts/
+  - type: script
+    source: local
+
+  # 6. Habilitar serviços systemd customizados
+  - type: systemd
+    source: local
+    system:
+      enabled:
+        - fedorapi-firstboot.service

@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Version=1.4
+Name=IBIP Connect
+Comment=Avisos, agenda e membros da Igreja Batista Israel Pentecostal
+Keywords=;
+Categories=GTK;;
+Icon=FFPWA-01M8ZK7N2QP6JW43HN85W7RAWE
+Exec=/usr/bin/firefoxpwa site launch 01M8ZK7N2QP6JW43HN85W7RAWE --protocol %u
+Actions=0;
+MimeType=
+Terminal=false
+StartupNotify=true
+StartupWMClass=FFPWA-01M8ZK7N2QP6JW43HN85W7RAWE
+
+[Desktop Action 0]
+Name=Início
+Icon=FFPWA-01M8ZK7N2QP6JW43HN85W7RAWE-0
+Exec=/usr/bin/firefoxpwa site launch 01M8ZK7N2QP6JW43HN85W7RAWE --url "https://perainson.com.br/church/ibip/home"

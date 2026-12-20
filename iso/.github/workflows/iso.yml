@@ -1,0 +1,45 @@
+name: gerar-iso
+
+on:
+  workflow_run:
+    workflows: ["build-imagem"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: fedorapi
+  REGISTRY: ghcr.io
+
+jobs:
+  iso:
+    runs-on: [self-hosted, linux, x64]
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Gerar ISO
+        run: |
+          podman run --rm --privileged \
+            --volume .:/isogenerator/output \
+            -e VERSION=45 \
+            -e IMAGE_NAME=$IMAGE_NAME \
+            -e IMAGE_TAG=stable \
+            -e VARIANT=Bluefin \
+            ghcr.io/ublue-os/isogenerator:45
+      
+      - name: Upload da ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedorapi-iso
+          path: iso/fedorapi.iso
+          retention-days: 30
+      
+      - name: Publicar release (opcional)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          # Se quiser publicar como release, descomente e configure
+          # gh release create ...
+          echo "ISO gerada: fedorapi.iso"

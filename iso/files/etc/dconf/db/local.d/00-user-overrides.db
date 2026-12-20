@@ -1,0 +1,723 @@
+# ============================================================
+# gnome-settings.ini — configurações do GNOME para o Fedora.
+#
+# Origem: dump dconf da máquina de referência, filtrado na
+# sincronização (dez/2026). Fica de fora, de propósito:
+#   - posições/estados de janela (geometria de apps)
+#   - notificações por app (estado/máquina)
+#   - caminhos absolutos /home/emanuel (papel de parede etc.)
+#   - permissões de portal/flatpak
+#   - atalhos customizados (custom-keybindings)
+# Mantido: interface/GTK/cursor, atalhos do GNOME, layouts de
+# teclado, energia/bateria, opções das extensões e o dock.
+#
+# Aplicação (iso/fedorapi):
+#   dconf load / < gnome-settings.ini   (ou via /etc/dconf/db/local.d)
+# ============================================================
+
+[io/github/realmazharhussain/GdmSettings]
+initial-warning=false
+never-applied=false
+
+[io/github/realmazharhussain/GdmSettings/accessibility]
+always-show-accessibility-menu=false
+
+[io/github/realmazharhussain/GdmSettings/appearance]
+accent-color='slate'
+cursor-theme='Adwaita'
+icon-theme='Adwaita-slate'
+
+[io/github/realmazharhussain/GdmSettings/fonts]
+antialiasing='grayscale'
+font='Adwaita Sans 11'
+hinting='full'
+scaling-factor=1.25
+
+[io/github/realmazharhussain/GdmSettings/misc]
+disable-restart-buttons=false
+disable-user-list=false
+enable-logo=false
+enable-welcome-message=false
+enlarge-welcome-message=false
+welcome-message=''
+
+[io/github/realmazharhussain/GdmSettings/mouse]
+natural-scrolling=false
+pointer-acceleration='default'
+speed=0.0
+
+[io/github/realmazharhussain/GdmSettings/night-light]
+enabled=true
+end-hour=6
+end-minute=0
+schedule-automatic=false
+start-hour=18
+start-minute=0
+temperature=uint32 3700
+
+[io/github/realmazharhussain/GdmSettings/pointing]
+cursor-size=24
+
+[io/github/realmazharhussain/GdmSettings/power]
+auto-power-saver=true
+blank-screen=true
+dim-screen=true
+idle-delay=15.0
+power-button-action='suspend'
+suspend-on-ac=true
+suspend-on-ac-delay=60.0
+suspend-on-battery=true
+suspend-on-battery-delay=30.0
+
+[io/github/realmazharhussain/GdmSettings/sound]
+event-sounds=true
+feedback-sounds=false
+over-amplification=true
+theme='freedesktop'
+
+[io/github/realmazharhussain/GdmSettings/top-bar]
+show-battery-percentage=true
+show-date=true
+show-seconds=true
+show-weekday=false
+time-format='24h'
+
+[io/github/realmazharhussain/GdmSettings/touchpad]
+disable-on-external-mouse=false
+disable-while-typing=true
+enable=true
+natural-scrolling=true
+speed=0.0
+tap-to-click=true
+two-finger-scrolling=true
+
+[io/github/seadve/Kooha]
+profile-id='matroska-h264'
+record-microphone=true
+show-pointer=true
+
+[net/nokyan/Resources]
+graph-data-points=uint32 60
+is-maximized=true
+last-viewed-page='applications'
+processes-sort-by-ascending=false
+show-logical-cpus=false
+window-height=803
+window-width=1076
+
+[org/gnome/Console]
+theme='auto'
+
+[org/gnome/Ptyxis]
+default-profile-uuid='7d2a9b5a791fa009b75e99656ad3fc39'
+profile-uuids=['7d2a9b5a791fa009b75e99656ad3fc39']
+
+[org/gnome/Resources]
+is-maximized=false
+last-viewed-page='processes'
+window-height=832
+window-width=1024
+
+[org/gnome/Showtime/State]
+is-maximized=false
+
+[org/gnome/Snapshot]
+capture-mode='picture'
+enable-hardware-encoding=false
+is-maximized=true
+window-height=640
+window-width=800
+
+[org/gnome/TextEditor]
+highlight-current-line=true
+restore-session=false
+show-line-numbers=true
+show-map=false
+show-right-margin=false
+style-scheme='Adwaita-dark'
+
+[org/gnome/Weather]
+locations=[<(uint32 2, <('Campos', 'SBCP', true, [(-0.37960911230876665, -0.72140275167322543)], [(-0.37960911230876665, -0.720820981073658)])>)>]
+window-height=611
+window-maximized=false
+window-width=1160
+
+[org/gnome/baobab/ui]
+is-maximized=true
+
+[org/gnome/calculator]
+base=10
+button-mode='basic'
+history-tape=[('92+88+185', '365'), ('90+88+75+650+600', '1503'), ('1503−1612', '−109'), ('1503−1480', '23'), ('4096×2', '8192'), ('27−65,16', '−38,16'), ('127−65,16', '61,84'), ('687,03−34', '653,03'), ('687,03+38,16', '725,19'), ('725,19−650', '75,19'), ('75,19−35', '40,19'), ('737,03−650−35', '52,03'), ('74,99+12,99', '87,98')]
+source-units=['degree']
+target-units=['radian']
+unit-category='angle'
+window-maximized=false
+
+[org/gnome/calendar]
+active-view='month'
+window-maximized=true
+
+[org/gnome/clocks]
+timers=[{'duration': <1200>, 'name': <''>}]
+world-clocks=[{'location': <(uint32 2, <('Tokyo', 'RJTI', true, [(0.62191898430954862, 2.4408429589140699)], [(0.62282074357417661, 2.4391218722853854)])>)>}, {'location': <(uint32 2, <('Lisbon', 'LPPT', true, [(0.6766059791742326, -0.15940673253105125)], [(0.67573331454823549, -0.15940673253105125)])>)>}, {'location': <(uint32 2, <('Toronto', 'CYTZ', true, [(0.76154532446909495, -1.3857914260834978)], [(0.76212711252195475, -1.3860823201099277)])>)>}]
+
+[org/gnome/control-center]
+last-panel='privacy'
+
+[org/gnome/desktop/app-folders]
+folder-children=['WebApps', 'Multimidia', 'Ferramentas', 'Utilitarios', 'Escritorio', 'Jogos', 'Wine', 'Sistema']
+
+[org/gnome/desktop/app-folders/folders/Escritorio]
+apps=['org.remmina.Remmina.desktop', 'io.github.diegoivan.pdf_metadata_editor.desktop', 'org.gnome.SimpleScan.desktop', 'com.calibre_ebook.calibre.desktop', 'com.calibre_ebook.calibre.lrfviewer.desktop', 'com.calibre_ebook.calibre.ebook-edit.desktop', 'com.calibre_ebook.calibre.ebook-viewer.desktop']
+categories=@as []
+excluded-apps=@as []
+name='Office.directory'
+translate=true
+
+[org/gnome/desktop/app-folders/folders/Ferramentas]
+apps=['toys.linux.LinuxToys.desktop', 'virt-manager.desktop', 'com.ranfdev.DistroShelf.desktop', 'io.gitlab.adhami3310.Impression.desktop', 'org.gnome.baobab.desktop', 'it.mijorus.gearlever.desktop', 'io.github.flattool.Warehouse.desktop', 'com.mattjakeman.ExtensionManager.desktop', 'page.codeberg.libre_menu_editor.LibreMenuEditor.desktop', 'org.fedoraproject.MediaWriter.desktop', 'remote-viewer.desktop']
+categories=@as []
+excluded-apps=@as []
+name='Tools'
+translate=false
+
+[org/gnome/desktop/app-folders/folders/Jogos]
+apps=['steam.desktop', 'epic_games_launcher.desktop', 'net.retrodeck.retrodeck.Configurator.desktop', 'com.heroicgameslauncher.hgl.desktop', 'io.github.radiolamp.mangojuice.desktop', 'org.prismlauncher.PrismLauncher.desktop', 'net.retrodeck.retrodeck.desktop']
+categories=@as []
+excluded-apps=@as []
+name='Game.directory'
+translate=true
+
+[org/gnome/desktop/app-folders/folders/Multimidia]
+apps=['io.github.seadve.Kooha.desktop', 'gimp.desktop', 'org.inkscape.Inkscape.desktop', 'org.pitivi.Pitivi.desktop', 'org.kde.drawy.desktop', 'io.gitlab.theevilskeleton.Upscaler.desktop', 'org.nickvision.tubeconverter.desktop']
+categories=@as []
+excluded-apps=@as []
+name='Media'
+translate=false
+
+[org/gnome/desktop/app-folders/folders/Sistema]
+apps=['org.gnome.tweaks.desktop', 'io.github.flattool.Ignition.desktop', 'net.nokyan.Resources.Devel.desktop', 'org.gnome.DiskUtility.desktop', 'com.github.tchx84.Flatseal.desktop', 'io.github.realmazharhussain.GdmSettings.desktop', 'btrfs-assistant.desktop', 'org.cachyos.scx-manager.desktop', 'org.gnome.Logs.desktop']
+categories=@as []
+excluded-apps=@as []
+name='System'
+translate=false
+
+[org/gnome/desktop/app-folders/folders/Utilitarios]
+apps=['org.gnome.Calendar.desktop', 'org.gnome.Weather.desktop', 'org.gnome.clocks.desktop', 'org.gnome.Decibels.desktop', 'org.gnome.Showtime.desktop', 'org.gnome.Snapshot.desktop', 'org.gnome.Loupe.desktop', 'org.gnome.Papers.desktop', 'org.gnome.FileRoller.desktop', 'org.gnome.Characters.desktop', 'org.gnome.font-viewer.desktop', 'org.gnome.Maps.desktop']
+categories=@as []
+excluded-apps=@as []
+name='Utilities.directory'
+translate=true
+
+[org/gnome/desktop/app-folders/folders/WebApps]
+apps=['FFPWA-01M378YQ4QKC77CY8TDRSTRW09.desktop', 'FFPWA-01M3790N19MHQ6RVBPX22WCXZD.desktop', 'FFPWA-01M37995BBYNCYMA3BJ369VJDV.desktop', 'FFPWA-01M38J743A09R73EQCQXCH18R6.desktop', 'FFPWA-01M37ASFZW0VNRN2154HPG25DE.desktop', 'FFPWA-01M3A0DMJVCHQKTST36QMF3NKG.desktop', 'FFPWA-01M379N9E0ZZXRYQZN58H6XB9R.desktop', 'FFPWA-01M379TZMCXE69QTJMDJXKV1K6.desktop', 'FFPWA-01M379W8Y0782PB9VW775210Y1.desktop', 'FFPWA-01M37AJW39W87ZWHV1NH25HFQ3.desktop', 'FFPWA-01M37AMJ0RZ7QB1597ZZT5YSHY.desktop', 'FFPWA-01M37APCBSNM1TCF3EHXB4X3CX.desktop', 'FFPWA-01M379M67K8XGH8YXT74CED9JT.desktop', 'FFPWA-01M37AQG6KC7HQASAVAXFYDTAC.desktop', 'FFPWA-01M3VTKF77PNRT2B7F9GNW1WQ6.desktop']
+name='WebApps'
+
+[org/gnome/desktop/app-folders/folders/Wine]
+apps=['com.vysp3r.ProtonPlus.desktop', 'com.github.Matoking.protontricks.desktop', 'winetricks.desktop', 'wine-winecfg.desktop', 'wine-winefile.desktop', 'wine-uninstaller.desktop', 'wine-regedit.desktop']
+categories=@as []
+excluded-apps=@as []
+name='Wine.directory'
+translate=true
+
+[org/gnome/desktop/background]
+color-shading-type='solid'
+picture-options='zoom'
+primary-color='#000000000000'
+secondary-color='#000000000000'
+
+[org/gnome/desktop/break-reminders/eyesight]
+play-sound=true
+
+[org/gnome/desktop/break-reminders/movement]
+duration-seconds=uint32 300
+interval-seconds=uint32 1800
+play-sound=true
+
+[org/gnome/desktop/calendar]
+show-weekdate=true
+
+[org/gnome/desktop/datetime]
+automatic-timezone=false
+
+[org/gnome/desktop/input-sources]
+current=uint32 0
+sources=[('xkb', 'br')]
+xkb-options=['terminate:ctrl_alt_bksp']
+
+[org/gnome/desktop/interface]
+accent-color='slate'
+clock-show-date=true
+clock-show-seconds=true
+color-scheme='prefer-dark'
+cursor-theme='Adwaita'
+enable-animations=true
+enable-hot-corners=false
+font-hinting='full'
+gtk-theme='adw-gtk3-dark'
+icon-theme='Adwaita-slate'
+locate-pointer=true
+monospace-font-name='JetBrainsMono Nerd Font 11'
+text-scaling-factor=1.0
+toolkit-accessibility=false
+
+[org/gnome/desktop/notifications]
+application-children=['org-gnome-nautilus', 'org-gnome-software', 'gnome-power-panel', 'gnome-printers-panel', 'gnome-about-panel', 'com-mattjakeman-extensionmanager', 'ai-opencode-desktop', 'org-gnome-shell-extensions-gsconnect', 'org-gnome-tweaks', 'ffpwa-01m379w8y0782pb9vw775210y1', 'ffpwa-01m379m67k8xgh8yxt74ced9jt', 'ffpwa-01m3790n19mhq6rvbpx22wcxzd', 'ffpwa-01m38j743a09r73eqcqxch18r6', 'org-gnome-showtime', 'ffpwa-01m379n9e0zzxryqzn58h6xb9r', 'com-mitchellh-ghostty', 'opencode-desktop', 'ffpwa-01m379tzmcxe69qtjmdjxkv1k6', 'gnome-datetime-panel', 'zen-browser', 'org-gnome-baobab', 'org-gnome-clocks', 'org-mozilla-firefox', 'org-gnome-shell-calendarserver', 'org-gnome-goa-daemon', 'org-gnome-characters', 'ffpwa-01m8fb8zkyrdmss0q17js47m7y', 'com-calibre-ebook-calibre']
+show-banners=true
+
+[org/gnome/desktop/peripherals/keyboard]
+numlock-state=true
+
+[org/gnome/desktop/peripherals/mouse]
+left-handed=false
+
+[org/gnome/desktop/peripherals/touchpad]
+send-events='enabled'
+two-finger-scrolling-enabled=true
+
+[org/gnome/desktop/privacy]
+old-files-age=uint32 7
+remove-old-temp-files=true
+remove-old-trash-files=true
+report-technical-problems=false
+
+[org/gnome/desktop/screen-time-limits]
+daily-limit-seconds=uint32 28800
+
+[org/gnome/desktop/screensaver]
+color-shading-type='solid'
+picture-options='zoom'
+primary-color='#000000000000'
+secondary-color='#000000000000'
+
+[org/gnome/desktop/search-providers]
+sort-order=['org.gnome.Settings.desktop', 'org.gnome.Contacts.desktop', 'org.gnome.Nautilus.desktop']
+
+[org/gnome/desktop/session]
+idle-delay=uint32 900
+
+[org/gnome/desktop/sound]
+allow-volume-above-100-percent=true
+
+[org/gnome/desktop/wm/keybindings]
+maximize=['<Super>Up']
+unmaximize=['<Super>Down', '<Alt>F5']
+
+[org/gnome/desktop/wm/preferences]
+button-layout='appmenu:close'
+focus-mode='click'
+
+[org/gnome/evolution-data-server/calendar]
+reminders-past=['44aae114c332033ac3273d8250d5c8517fd26efa\n88120d7cb655e925ef1fb189cf8f8365dfe1f096\t20261214T120000\n1797256800\n1797260400\n1797264000\nBEGIN:VEVENT\r\nDTSTART;TZID=America/Sao_Paulo:20261214T120000\r\nDTEND;TZID=America/Sao_Paulo:20261214T130000\r\nDTSTAMP:20261206T155317Z\r\nUID:\r\n c8s66p9kcpj6abb4chhjeb9kclgj4b9pcorj6b9oc9ij2e9h6os36e34ck@google.com\r\nCREATED:20261206T155209Z\r\nDESCRIPTION:\r\nLAST-MODIFIED:20261206T155317Z\r\nLOCATION:\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Dentista Cárie Rayssa\r\nTRANSP:OPAQUE\r\nX-EVOLUTION-CALDAV-ETAG:63932255597\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:This is an event reminder\r\nTRIGGER:-PT1H\r\nX-EVOLUTION-ALARM-UID:88120d7cb655e925ef1fb189cf8f8365dfe1f096\r\nEND:VALARM\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:This is an event reminder\r\nTRIGGER:-P1D\r\nX-EVOLUTION-ALARM-UID:fdd9da93012d7ea42ab76e732a399fa05212f195\r\nEND:VALARM\r\nEND:VEVENT\r\n', '44aae114c332033ac3273d8250d5c8517fd26efa\nfdd9da93012d7ea42ab76e732a399fa05212f195\t20261214T120000\n1797174000\n1797260400\n1797264000\nBEGIN:VEVENT\r\nDTSTART;TZID=America/Sao_Paulo:20261214T120000\r\nDTEND;TZID=America/Sao_Paulo:20261214T130000\r\nDTSTAMP:20261206T155317Z\r\nUID:\r\n c8s66p9kcpj6abb4chhjeb9kclgj4b9pcorj6b9oc9ij2e9h6os36e34ck@google.com\r\nCREATED:20261206T155209Z\r\nDESCRIPTION:\r\nLAST-MODIFIED:20261206T155317Z\r\nLOCATION:\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Dentista Cárie Rayssa\r\nTRANSP:OPAQUE\r\nX-EVOLUTION-CALDAV-ETAG:63932255597\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:This is an event reminder\r\nTRIGGER:-PT1H\r\nX-EVOLUTION-ALARM-UID:88120d7cb655e925ef1fb189cf8f8365dfe1f096\r\nEND:VALARM\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:This is an event reminder\r\nTRIGGER:-P1D\r\nX-EVOLUTION-ALARM-UID:fdd9da93012d7ea42ab76e732a399fa05212f195\r\nEND:VALARM\r\nEND:VEVENT\r\n']
+
+[org/gnome/file-roller/dialogs/extract]
+height=800
+recreate-folders=true
+skip-newer=false
+width=1000
+
+[org/gnome/file-roller/file-selector]
+show-hidden=false
+sidebar-size=300
+sort-method='name'
+sort-type='ascending'
+
+[org/gnome/file-roller/listing]
+list-mode='as-folder'
+name-column-width=280
+show-path=false
+sort-method='name'
+sort-type='ascending'
+
+[org/gnome/file-roller/ui]
+sidebar-width=200
+window-height=543
+window-width=830
+
+[org/gnome/gnome-system-monitor]
+current-tab='disks'
+show-dependencies=false
+show-whose-processes='user'
+window-height=720
+window-width=800
+
+[org/gnome/gnome-system-monitor/proctree]
+col-26-visible=false
+col-26-width=0
+columns-order=[0, 12, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+sort-col=15
+sort-order=0
+
+[org/gnome/login-screen]
+enable-fingerprint-authentication=true
+enable-smartcard-authentication=false
+enable-switchable-authentication=false
+
+[org/gnome/mutter]
+attach-modal-dialogs=true
+edge-tiling=true
+
+[org/gnome/mutter/keybindings]
+toggle-tiled-left=@as []
+toggle-tiled-right=@as []
+
+[org/gnome/nautilus/icon-view]
+captions=['size', 'none', 'date_modified']
+default-zoom-level='medium'
+
+[org/gnome/nautilus/list-view]
+use-tree-view=true
+
+[org/gnome/nautilus/preferences]
+migrated-gtk-settings=true
+show-create-link=true
+show-delete-permanently=true
+
+[org/gnome/nm-applet/eap/8b31dad0-fd4f-43f6-886f-200d62799e1e]
+ignore-ca-cert=false
+ignore-phase2-ca-cert=false
+
+[org/gnome/papers]
+night-mode=false
+
+[org/gnome/papers/default]
+annot-color='yellow'
+continuous=true
+dual-page=false
+dual-page-odd-left=true
+enable-spellchecking=true
+eraser-mode-objects='true'
+highlight-color='yellow'
+highlight-stroke=2.0
+pen-color='blue'
+pen-stroke=1.0
+show-sidebar=true
+sidebar-page='thumbnails'
+sizing-mode='automatic'
+text-color='blue'
+window-height=832
+window-maximized=true
+zoom=1.3775283599449069
+
+[org/gnome/portal/filechooser/FFPWA-01M379C8E09QKYJJ6GZYQW0WM1]
+
+[org/gnome/portal/filechooser/FFPWA-01M379M67K8XGH8YXT74CED9JT]
+
+[org/gnome/portal/filechooser/FFPWA-01M379N9E0ZZXRYQZN58H6XB9R]
+
+[org/gnome/portal/filechooser/FFPWA-01M37AMJ0RZ7QB1597ZZT5YSHY]
+
+[org/gnome/portal/filechooser/ai.opencode.desktop]
+
+[org/gnome/portal/filechooser/com.calibre_ebook.calibre]
+
+[org/gnome/portal/filechooser/io.github.diegoivan.pdf_metadata_editor]
+
+[org/gnome/portal/filechooser/it.mijorus.gearlever]
+
+[org/gnome/portal/filechooser/net.retrodeck.retrodeck]
+
+[org/gnome/portal/filechooser/org.gnome.Settings]
+
+[org/gnome/portal/filechooser/org.gnome.TextEditor]
+
+[org/gnome/portal/filechooser/org.gnome.gitlab.somas.Apostrophe]
+
+[org/gnome/portal/filechooser/org.mozilla.firefox]
+
+[org/gnome/portal/filechooser/org.nickvision.tubeconverter]
+
+[org/gnome/portal/filechooser/steam]
+
+[org/gnome/settings-daemon/plugins/color]
+night-light-enabled=true
+night-light-last-coordinates=(-21.3019, -40.961399999999998)
+night-light-schedule-automatic=false
+night-light-schedule-from=18.0
+night-light-temperature=uint32 3700
+
+[org/gnome/settings-daemon/plugins/housekeeping]
+donation-reminder-last-shown=int64 1795016835572566
+
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-timeout=3600
+sleep-inactive-ac-type='suspend'
+sleep-inactive-battery-timeout=1800
+
+[org/gnome/shell]
+app-picker-layout=[{'com.mitchellh.ghostty.desktop': <{'position': <0>}>, 'org.gnome.Software.desktop': <{'position': <1>}>, 'org.gnome.Nautilus.desktop': <{'position': <2>}>, 'org.gnome.Calculator.desktop': <{'position': <3>}>, 'org.gnome.TextEditor.desktop': <{'position': <4>}>, 'com.microsoft.Edge.desktop': <{'position': <5>}>, 'com.google.Chrome.desktop': <{'position': <6>}>, 'io.github.giantpinkrobots.varia.desktop': <{'position': <7>}>, 'com.anydesk.Anydesk.desktop': <{'position': <8>}>, 'com.rustdesk.RustDesk.desktop': <{'position': <9>}>, 'freellmapi.desktop': <{'position': <10>}>, 'me.iepure.devtoolbox.desktop': <{'position': <11>}>, 'io.github.shonebinu.Brief.desktop': <{'position': <12>}>, 'es.danirod.Cartero.desktop': <{'position': <13>}>, 'io.github.anil_e.Codd.desktop': <{'position': <14>}>, 'studio.planetpeanut.Bobby.desktop': <{'position': <15>}>, 'WebApps': <{'position': <16>}>, 'Multimidia': <{'position': <17>}>, 'Ferramentas': <{'position': <18>}>, 'Utilitarios': <{'position': <19>}>, 'Escritorio': <{'position': <20>}>, 'Jogos': <{'position': <21>}>, 'Wine': <{'position': <22>}>, 'Sistema': <{'position': <23>}>}]
+disabled-extensions=['tilingshell@ferrarodomenico.com', 'soft-brightness-plus@joelkitching.com', 'dhruva@narkagni']
+enabled-extensions=['adw-gtk3-colorizer@NiffirgkcaJ.github.com', 'caffeine@patapon.info', 'center-window@mmc', 'gsconnect@andyholmes.github.io', 'gtk3-auto-dark@swsnr.de', 'hide-universal-access@akiirui.github.io', 'hotedge@jonathan.jdoda.ca', 'just-perfection-desktop@just-perfection', 'legacyschemeautoswitcher@joshimukul29.gmail.com', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'tasks-in-panel@fthx', 'touchpad@gpawru', 'shotzy@SamkitJain660.github.io', 'rounded-window-corners@fxgn', 'gradia-integration@alexandervanhee.github.io', 'Bluetooth-Battery-Meter@maniacx.github.com']
+favorite-apps=['org.mozilla.firefox.desktop', 'FFPWA-01M8ZK7N2QP6JW43HN85W7RAWE.desktop', 'FFPWA-01M8FB8ZKYRDMSS0Q17JS47M7Y.desktop', 'FFPWA-01M379C8E09QKYJJ6GZYQW0WM1.desktop', 'FFPWA-01M3797JFGWBRTG8MP0KPRDPR4.desktop', 'io.anytype.anytype.desktop', 'org.gnome.gitlab.somas.Apostrophe.desktop', 'dev.zed.Zed.desktop']
+last-selected-power-profile='performance'
+welcome-dialog-last-shown-version='50.0'
+
+[org/gnome/shell/extensions/Bluetooth-Battery-Meter]
+circle-widget-color=0
+circle-widget-custom-colors=['#ff7800', '#ff7800', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931']
+device-list=['{"path":"/org/bluez/hci0/dev_7C_7B_5A_BF_A7_59","icon":"earbuds-stem3","alias":"KN-771","paired":true,"battery-reported":true,"qs-level":true,"indicator-mode":2,"enhanced-device":null,"connected-time":1797772665,"disconnected-time":1797733263}', '{"path":"/org/bluez/hci0/dev_A1_88_15_1D_71_FE","icon":"input-keyboard","alias":"Bluetooth Keyboard","paired":true,"battery-reported":null,"qs-level":null,"indicator-mode":0,"enhanced-device":null,"connected-time":1796214992,"disconnected-time":1794795544}', '{"path":"/org/bluez/hci0/dev_F8_AE_FD_00_81_12","icon":"earbuds","alias":"Tranya T10","paired":true,"battery-reported":true,"qs-level":true,"indicator-mode":2,"enhanced-device":null,"connected-time":1797189191,"disconnected-time":1796678651}', '{"path":"/org/bluez/hci1/dev_A1_88_15_1D_71_FE","icon":"input-keyboard","alias":"Bluetooth Keyboard","paired":true,"battery-reported":null,"qs-level":null,"indicator-mode":0,"enhanced-device":null,"connected-time":1795211341,"disconnected-time":1795211341}', '{"path":"/org/bluez/hci1/dev_7C_7B_5A_BF_A7_59","icon":"audio-headset","alias":"KN-771","paired":true,"battery-reported":null,"qs-level":null,"indicator-mode":0,"enhanced-device":null,"connected-time":1795211341,"disconnected-time":1795211341}', '{"path":"/org/bluez/hci1/dev_F8_AE_FD_00_81_12","icon":"audio-headset","alias":"Tranya T10","paired":true,"battery-reported":null,"qs-level":null,"indicator-mode":0,"enhanced-device":null,"connected-time":1795211341,"disconnected-time":1795211341}', '{"path":"/org/bluez/hci0/dev_A8_EF_5F_6F_BB_0A","icon":"phone","alias":"realme C67","paired":false,"battery-reported":true,"qs-level":true,"indicator-mode":2,"enhanced-device":null,"connected-time":1795904726,"disconnected-time":1795904726}']
+disable-level-in-icon=false
+enable-battery-indicator-text=false
+level-indicator-color=0
+level-indicator-custom-colors=['#ff7800', '#ff7800', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#000000']
+swap-icon-text=false
+
+[org/gnome/shell/extensions/caffeine]
+cli-toggle=true
+enable-mpris=true
+indicator-position-max=5
+restore-state=true
+show-indicator='always'
+show-notifications=false
+toggle-shortcut=['<Alt><Super>c']
+user-enabled=true
+
+[org/gnome/shell/extensions/centerwindow]
+center-hotkey=['<Super>c']
+
+[org/gnome/shell/extensions/dhruva]
+active-preset='island'
+autohide-peek=0
+background-opacity=100
+click-effect='none'
+context-menu-opacity=100
+custom-folders='[]'
+dock-position='TOP'
+dock-theme='carbon'
+dynamic-panel=true
+dynamic-panel-length=0
+dynamic-panel-position='CENTER'
+enable-context-menu=true
+grid-button-position='START'
+hide-mode='intelligent'
+hover-animation=false
+hover-zoom=false
+hover-zoom-style='fluid'
+hybrid-panel-mode=true
+icon-size=48
+icon-spacing=8
+indicator-color-mode='dominant'
+indicator-glow=false
+indicator-style='windows'
+isolate-monitors=true
+isolate-workspaces=true
+lock-icons=false
+peek-effect=false
+running-separator-width=1
+scroll-action-app=true
+scroll-action-dock=true
+settings-defaults="{\"separator-width\":\"1\",\"icon-size\":\"32\",\"start-menu-folders\":\"'[]'\",\"hover-zoom-jelly-stretch\":\"0.75\",\"hover-zoom\":\"false\",\"start-menu-web-search\":\"true\",\"blur-highlight-angle\":\"303.0\",\"blur-static-preset\":\"'abstract-dark'\",\"clock-font-size\":\"16\",\"show-notification-badges\":\"false\",\"show-independent-in-overview\":\"false\",\"independent-dock\":\"false\",\"start-menu-recent-files\":\"10\",\"music-pill-right-click-action\":\"'player'\",\"show-videos\":\"false\",\"minimize-effect\":\"'none'\",\"start-menu-recent-apps\":\"true\",\"hover-animation\":\"false\",\"context-menu-size\":\"240\",\"show-music\":\"false\",\"blur-tint-opacity\":\"0.25\",\"context-menu-opacity\":\"92\",\"hover-zoom-rise\":\"16\",\"hover-zoom-style\":\"'fluid'\",\"click-window-picker\":\"false\",\"show-apps-preview\":\"false\",\"use-gradient\":\"false\",\"separator-height\":\"100\",\"enable-context-menu\":\"true\",\"running-separator-opacity\":\"20\",\"show-clock\":\"false\",\"running-separator-color\":\"'#ffffff'\",\"new-window-action\":\"'both'\",\"grid-icon-color\":\"'#ffffff'\",\"autohide-peek\":\"0\",\"indicator-style\":\"'dot'\",\"scroll-action-app\":\"false\",\"unhide-delay\":\"0\",\"music-pill-position\":\"'START'\",\"background-opacity\":\"75\",\"show-pictures\":\"false\",\"blur-custom-photo\":\"''\",\"icon-alignment\":\"'CENTER'\",\"show-desktop-button\":\"false\",\"running-separator-width\":\"2\",\"big-preview-size\":\"95\",\"indicator-color-mode\":\"'custom'\",\"blur-tint-color\":\"'#241F31'\",\"isolate-monitors\":\"false\",\"show-running-indicators\":\"true\",\"show-on-all-monitors\":\"false\",\"blur-border-glow\":\"0.20000000000000001\",\"show-module-separator\":\"true\",\"dynamic-panel-position\":\"'CENTER'\",\"show-panel-separator\":\"true\",\"separator-color\":\"'#ffffff'\",\"hover-zoom-jelly-squish\":\"0.5\",\"hybrid-panel-mode\":\"false\",\"show-trash\":\"false\",\"blur-intensity\":\"40.0\",\"lock-icons\":\"false\",\"start-menu-pinned\":\"@as []\",\"blur-static-source\":\"'preset'\",\"gradient-direction\":\"'vertical'\",\"hover-zoom-factor\":\"2.0\",\"panel-date-format\":\"'%d/%m/%Y'\",\"window-effect-speed\":\"550\",\"stroke-opacity\":\"10\",\"start-menu-continue\":\"true\",\"use-old-grid-icon\":\"false\",\"grid-button-position\":\"'START'\",\"show-home\":\"false\",\"hover-zoom-smoothness\":\"0.26000000000000001\",\"panel-separator-height\":\"60\",\"dock-theme\":\"'default'\",\"separator-opacity\":\"20\",\"start-menu\":\"true\",\"edge-dwell-delay\":\"150\",\"click-effect\":\"'none'\",\"dynamic-panel\":\"false\",\"peek-effect\":\"false\",\"hover-zoom-coverflow-angle\":\"38\",\"stroke-color\":\"'#ffffff'\",\"isolate-workspaces\":\"false\",\"blur-brightness\":\"0.25\",\"dynamic-panel-length\":\"0\",\"icon-spacing\":\"6\",\"dock-position\":\"'BOTTOM'\",\"background-gradient-color\":\"'#333333'\",\"music-pill-scroll-action\":\"'volume'\",\"full-width\":\"false\",\"quick-launch-accel-1\":\"['<Super>1']\",\"preferred-monitor\":\"-1\",\"show-downloads\":\"false\",\"show-unpinned-apps\":\"true\",\"hover-zoom-domino-tilt\":\"14\",\"quick-launch-accel-2\":\"['<Super>2']\",\"stroke-width\":\"1\",\"tray-panel-indicators\":\"@as []\",\"desktop-btn-color\":\"'#ffffff'\",\"panel-separator-color\":\"'#ffffff'\",\"start-menu-all-apps-grid\":\"false\",\"hover-zoom-gap-factor\":\"2.2999999999999998\",\"tray-wide-indicators\":\"@as []\",\"blur-vibrancy\":\"2.0\",\"quick-launch-accel-3\":\"['<Super>3']\",\"indicator-glow\":\"false\",\"custom-grid-icon-scale\":\"90\",\"tray-order\":\"@as []\",\"border-radius\":\"18\",\"quick-launch-accel-4\":\"['<Super>4']\",\"hide-delay\":\"100\",\"show-grid-button\":\"true\",\"desktop-btn-width\":\"12\",\"dock-height\":\"8\",\"fullscreen-reveal-delay\":\"500\",\"autohide-animation-speed\":\"250\",\"hide-mode\":\"'none'\",\"quick-launch-accel-5\":\"['<Super>5']\",\"panel-separator-width\":\"1\",\"start-menu-search-providers\":\"true\",\"indicator-size\":\"4\",\"dock-margin\":\"0\",\"music-pill-click-action\":\"'none'\",\"music-pill-lyrics\":\"true\",\"music-pill-progress\":\"'pill'\",\"show-mounts\":\"false\",\"music-pill-show-prev\":\"true\",\"clock-position\":\"'END'\",\"quick-launch-accel-6\":\"['<Super>6']\",\"blur-mode\":\"'dynamic'\",\"show-documents\":\"false\",\"app-folders\":\"'[]'\",\"desktop-btn-opacity\":\"15\",\"dock-padding\":\"0\",\"hover-zoom-magnetic-strength\":\"12\",\"start-menu-web-search-url\":\"'https://duckduckgo.com/?q=%s'\",\"quick-launch-accel-7\":\"['<Super>7']\",\"use-24h-clock\":\"false\",\"tooltip-opacity\":\"20\",\"custom-folders\":\"'[]'\",\"quick-launch-accel-8\":\"['<Super>8']\",\"music-pill-show-next\":\"true\",\"panel-applet-order\":\"@as []\",\"running-separator-height\":\"100\",\"music-pill-double-click-action\":\"'window'\",\"background-color\":\"'#241F31'\",\"quick-launch-accel-9\":\"['<Super>9']\",\"show-app-separator\":\"false\",\"show-music-pill\":\"false\",\"toggle-independent-dock-shortcut\":\"@as []\",\"panel-separator-opacity\":\"20\",\"scroll-action-dock\":\"false\",\"custom-grid-icon\":\"''\",\"hover-zoom-radius\":\"3.5\",\"hover-zoom-cylinder-angle\":\"32\",\"fullscreen-mode\":\"'hidden'\",\"indicator-color\":\"'#ffffff'\",\"blur-enabled\":\"false\",\"active-preset\":\"'fresh'\",\"hover-zoom-width\":\"true\",\"music-pill-middle-click-action\":\"'none'\",\"peek-animation-speed\":\"500\"}"
+settings-version='5.2.0'
+show-app-separator=true
+show-apps-preview=false
+show-clock=false
+show-desktop-button=false
+show-grid-button=false
+show-module-separator=false
+show-music-pill=true
+show-notification-badges=true
+show-on-all-monitors=true
+show-running-indicators=true
+show-trash=false
+show-unpinned-apps=true
+start-menu=false
+tray-panel-indicators=@as []
+tray-wide-indicators=['system-monitor@gnome-shell-extensions.gcampax.github.com']
+use-old-grid-icon=false
+
+[org/gnome/shell/extensions/gradia-companion]
+tool-settings={'freehand': ('#000000', 3.0), 'rectangle': ('#000000', 3.0), 'solid-rectangle': ('#000000', 3.0), 'highlighter': ('#ffdd00', 4.0), 'arrow': ('#ffdd00', 3.0), 'stamp': ('#000000', 3.0), 'select': ('#000000', 4.0)}
+
+[org/gnome/shell/extensions/gsconnect]
+devices=['3e2d11fee7be421da92702f3b01b91a2', 'f0a24d813b334dcdb4beddc030a6a1bc']
+enabled=true
+missing-openssl=false
+name='LENOVO-IP3-15ALC6'
+
+[org/gnome/shell/extensions/gsconnect/device/3e2d11fee7be421da92702f3b01b91a2]
+certificate-pem='-----BEGIN CERTIFICATE-----\nMIIBizCCATGgAwIBAgIBATAKBggqhkjOPQQDBDBPMSkwJwYDVQQDDCAzZTJkMTFm\nZWU3YmU0MjFkYTkyNzAyZjNiMDFiOTFhMjEUMBIGA1UECwwLS0RFIENvbm5lY3Qx\nDDAKBgNVBAoMA0tERTAeFw0yNTEyMDUwMzAwMDBaFw0zNjEyMDUwMzAwMDBaME8x\nKTAnBgNVBAMMIDNlMmQxMWZlZTdiZTQyMWRhOTI3MDJmM2IwMWI5MWEyMRQwEgYD\nVQQLDAtLREUgQ29ubmVjdDEMMAoGA1UECgwDS0RFMFkwEwYHKoZIzj0CAQYIKoZI\nzj0DAQcDQgAEXVAhStXoFM++9c7J11kaJ962B8t//nQG7sAF/YvtVGDwC6X51jIB\nMNwZeVyzbmjoYLptsa7FFwsnc2aZBgWGqzAKBggqhkjOPQQDBANIADBFAiEAwLPm\nNoja/X6Jn5HvrhUHeikXQjom60nXHAHJEErzXpICIHkO/GD3kRjWiAYwDC0Q5eiy\nO0gzmQ41invOqCMmeTkr\n-----END CERTIFICATE-----\n'
+disabled-plugins=['contacts', 'notification', 'telephony', 'sms', 'mpris']
+incoming-capabilities=['kdeconnect.battery', 'kdeconnect.clipboard', 'kdeconnect.clipboard.connect', 'kdeconnect.connectivity_report', 'kdeconnect.contacts.request_all_uids_timestamps', 'kdeconnect.contacts.request_vcards_by_uid', 'kdeconnect.findmyphone.request', 'kdeconnect.mousepad.keyboardstate', 'kdeconnect.mousepad.request', 'kdeconnect.mpris', 'kdeconnect.mpris.request', 'kdeconnect.notification', 'kdeconnect.notification.action', 'kdeconnect.notification.reply', 'kdeconnect.notification.request', 'kdeconnect.ping', 'kdeconnect.runcommand', 'kdeconnect.runcommand.output', 'kdeconnect.sftp.request', 'kdeconnect.share.request', 'kdeconnect.share.request.update', 'kdeconnect.shareinputdevices.request', 'kdeconnect.sms.request', 'kdeconnect.sms.request_attachment', 'kdeconnect.sms.request_conversation', 'kdeconnect.sms.request_conversations', 'kdeconnect.systemvolume', 'kdeconnect.telephony.request_mute']
+last-connection='lan://192.168.0.212:1716'
+name='moto g31'
+outgoing-capabilities=['kdeconnect.battery', 'kdeconnect.clipboard', 'kdeconnect.clipboard.connect', 'kdeconnect.connectivity_report', 'kdeconnect.contacts.response_uids_timestamps', 'kdeconnect.contacts.response_vcards', 'kdeconnect.digitizer', 'kdeconnect.digitizer.session', 'kdeconnect.findmyphone.request', 'kdeconnect.mousepad.echo', 'kdeconnect.mousepad.keyboardstate', 'kdeconnect.mousepad.request', 'kdeconnect.mpris', 'kdeconnect.mpris.request', 'kdeconnect.notification', 'kdeconnect.notification.request', 'kdeconnect.ping', 'kdeconnect.presenter', 'kdeconnect.runcommand.request', 'kdeconnect.sftp', 'kdeconnect.share.request', 'kdeconnect.shareinputdevices', 'kdeconnect.sms.attachment_file', 'kdeconnect.sms.messages', 'kdeconnect.systemvolume.request', 'kdeconnect.telephony']
+paired=true
+supported-plugins=['battery', 'clipboard', 'connectivity_report', 'contacts', 'findmyphone', 'mousepad', 'mpris', 'notification', 'ping', 'presenter', 'runcommand', 'sftp', 'share', 'sms', 'systemvolume', 'telephony']
+type='phone'
+
+[org/gnome/shell/extensions/gsconnect/device/3e2d11fee7be421da92702f3b01b91a2/plugin/battery]
+custom-battery-notification-value=uint32 80
+full-battery-notification=true
+send-statistics=true
+
+[org/gnome/shell/extensions/gsconnect/device/3e2d11fee7be421da92702f3b01b91a2/plugin/notification]
+applications='{"Printers":{"iconName":"org.gnome.Settings-printers-symbolic","enabled":true},"Events and Tasks Reminders":{"iconName":"org.gnome.Evolution-alarm-notify","enabled":true},"Zenity":{"iconName":"application-x-executable","enabled":true},"Disks":{"iconName":"org.gnome.DiskUtility","enabled":true},"Software":{"iconName":"org.gnome.Software","enabled":true},"Date & Time":{"iconName":"org.gnome.Settings-time-symbolic","enabled":true},"Ghostty":{"iconName":"com.mitchellh.ghostty","enabled":true},"Online Accounts":{"iconName":"org.gnome.goa-daemon-symbolic","enabled":true},"ProtonPlus":{"iconName":"com.vysp3r.ProtonPlus","enabled":true},"Disk Usage Analyzer":{"iconName":"org.gnome.baobab","enabled":true},"calibre":{"iconName":"com.calibre_ebook.calibre","enabled":true},"Power":{"iconName":"org.gnome.Settings-power-symbolic","enabled":true},"Impression":{"iconName":"io.gitlab.adhami3310.Impression","enabled":true},"Parabolic":{"iconName":"org.nickvision.tubeconverter","enabled":true},"Color Management":{"iconName":"org.gnome.Settings-color-symbolic","enabled":true},"Upscaler":{"iconName":"io.gitlab.theevilskeleton.Upscaler","enabled":true},"Files":{"iconName":"org.gnome.Nautilus","enabled":true},"Clocks":{"iconName":"org.gnome.clocks","enabled":true},"File Roller":{"iconName":"org.gnome.FileRoller","enabled":true},"Kooha":{"iconName":"io.github.seadve.Kooha","enabled":true},"OpenCode":{"iconName":"","enabled":true},"Firefox":{"iconName":"","enabled":true},"topgrade":{"iconName":"","enabled":true}}'
+
+[org/gnome/shell/extensions/gsconnect/device/3e2d11fee7be421da92702f3b01b91a2/plugin/sftp]
+automount=false
+
+[org/gnome/shell/extensions/gsconnect/device/3e2d11fee7be421da92702f3b01b91a2/plugin/share]
+
+[org/gnome/shell/extensions/gsconnect/device/9d6d14209d3245ccb6b6ff6cc941f307]
+paired=false
+
+[org/gnome/shell/extensions/gsconnect/device/f0a24d813b334dcdb4beddc030a6a1bc]
+incoming-capabilities=['kdeconnect.battery', 'kdeconnect.clipboard', 'kdeconnect.clipboard.connect', 'kdeconnect.connectivity_report', 'kdeconnect.contacts.request_all_uids_timestamps', 'kdeconnect.contacts.request_vcards_by_uid', 'kdeconnect.findmyphone.request', 'kdeconnect.mousepad.keyboardstate', 'kdeconnect.mousepad.request', 'kdeconnect.mpris', 'kdeconnect.mpris.request', 'kdeconnect.notification', 'kdeconnect.notification.action', 'kdeconnect.notification.reply', 'kdeconnect.notification.request', 'kdeconnect.ping', 'kdeconnect.runcommand', 'kdeconnect.runcommand.output', 'kdeconnect.sftp.request', 'kdeconnect.share.request', 'kdeconnect.share.request.update', 'kdeconnect.shareinputdevices.request', 'kdeconnect.sms.request', 'kdeconnect.sms.request_attachment', 'kdeconnect.sms.request_conversation', 'kdeconnect.sms.request_conversations', 'kdeconnect.systemvolume', 'kdeconnect.telephony.request_mute']
+last-connection='lan://192.168.3.213:1716'
+name='realme C51'
+outgoing-capabilities=['kdeconnect.battery', 'kdeconnect.clipboard', 'kdeconnect.clipboard.connect', 'kdeconnect.connectivity_report', 'kdeconnect.contacts.response_uids_timestamps', 'kdeconnect.contacts.response_vcards', 'kdeconnect.digitizer', 'kdeconnect.digitizer.session', 'kdeconnect.findmyphone.request', 'kdeconnect.mousepad.echo', 'kdeconnect.mousepad.keyboardstate', 'kdeconnect.mousepad.request', 'kdeconnect.mpris', 'kdeconnect.mpris.request', 'kdeconnect.notification', 'kdeconnect.notification.request', 'kdeconnect.ping', 'kdeconnect.presenter', 'kdeconnect.runcommand.request', 'kdeconnect.sftp', 'kdeconnect.share.request', 'kdeconnect.shareinputdevices', 'kdeconnect.sms.attachment_file', 'kdeconnect.sms.messages', 'kdeconnect.systemvolume.request', 'kdeconnect.telephony']
+supported-plugins=['battery', 'clipboard', 'connectivity_report', 'contacts', 'findmyphone', 'mousepad', 'mpris', 'notification', 'ping', 'presenter', 'runcommand', 'sftp', 'share', 'sms', 'systemvolume', 'telephony']
+type='phone'
+
+[org/gnome/shell/extensions/gsconnect/preferences]
+window-maximized=false
+
+[org/gnome/shell/extensions/hotedge]
+fallback-in-use=false
+primary-monitor-only=true
+
+[org/gnome/shell/extensions/just-perfection]
+window-demands-attention-focus=true
+
+[org/gnome/shell/extensions/rounded-window-corners-reborn]
+settings-version=uint32 9
+
+[org/gnome/shell/extensions/shotzy]
+show-google-lens-button=false
+show-qr-button=false
+
+[org/gnome/shell/extensions/soft-brightness-plus]
+builtin-monitor='eDP-1'
+clone-mouse=false
+current-brightness=1.0
+monitors='external'
+prevent-unredirect='when-correcting'
+use-backlight=false
+
+[org/gnome/shell/extensions/system-monitor]
+show-download=false
+show-swap=false
+show-upload=false
+
+[org/gnome/shell/extensions/tasks-in-panel]
+button-width=-1
+desaturate-icon=true
+group-windows=true
+hover-raise-window=false
+move-date=false
+multi-monitor=false
+show-activities=true
+show-favorites-menu=false
+show-focused-window=true
+show-plus-minus=false
+show-recent-apps-menu=false
+show-show-desktop=false
+show-user-id=false
+show-window-app=true
+show-window-title=false
+show-workspaces-bar=false
+undecorated-task-buttons=true
+yaru-panel=false
+
+[org/gnome/shell/extensions/tilingshell]
+cycle-layouts-backward=['<Shift>']
+edge-tiling-mode='default'
+enable-move-keybindings=true
+inner-gaps=uint32 0
+last-version-name-installed='18.0'
+layouts-json='[{"id":"Layout 4","tiles":[{"x":0,"y":0,"width":0.67,"height":1,"groups":[1]},{"x":0.67,"y":0,"width":0.33,"height":1,"groups":[1]}]},{"id":"Layout 2","tiles":[{"x":0,"y":0,"width":0.4996744791666667,"height":1,"groups":[1]},{"x":0.4996744791666667,"y":0,"width":0.5003255208333333,"height":1,"groups":[1]}]},{"id":"Layout 3","tiles":[{"x":0,"y":0,"width":0.33,"height":1,"groups":[1]},{"x":0.33,"y":0,"width":0.67,"height":1,"groups":[1]}]}]'
+move-window-center=['<Super>c']
+move-window-down=['']
+move-window-up=['']
+outer-gaps=uint32 0
+overridden-settings='{}'
+selected-layouts=[['Layout 1', 'Layout 4'], ['Layout 1', 'Layout 4'], ['Layout 1', 'Layout 4'], ['Layout 1', 'Layout 4']]
+show-indicator=false
+span-window-all-tiles=['']
+untile-window=['']
+window-use-custom-border-color=false
+
+[org/gnome/shell/extensions/touchpad_gpawru]
+show-indicator=false
+
+[org/gnome/shell/keybindings]
+shift-overview-down=@as []
+shift-overview-up=@as []
+
+[org/gnome/shell/weather]
+automatic-location=true
+locations=[<(uint32 2, <('Campos', 'SBCP', true, [(-0.37960911230876665, -0.72140275167322543)], [(-0.37960911230876665, -0.720820981073658)])>)>]
+
+[org/gnome/shell/world-clocks]
+locations=[<(uint32 2, <('Tokyo', 'RJTI', true, [(0.62191898430954862, 2.4408429589140699)], [(0.62282074357417661, 2.4391218722853854)])>)>, <(uint32 2, <('Lisbon', 'LPPT', true, [(0.6766059791742326, -0.15940673253105125)], [(0.67573331454823549, -0.15940673253105125)])>)>, <(uint32 2, <('Toronto', 'CYTZ', true, [(0.76154532446909495, -1.3857914260834978)], [(0.76212711252195475, -1.3860823201099277)])>)>]
+
+[org/gnome/software]
+check-timestamp=int64 1797769908
+first-run=false
+flatpak-purge-timestamp=int64 1797731514
+install-timestamp=int64 1796876155
+packagekit-historical-updates-timestamp=uint64 1796876155
+security-timestamp=int64 1796815783179299
+update-notification-timestamp=int64 1796815846
+upgrade-notification-timestamp=int64 1794578896
+
+[org/gnome/system/location]
+enabled=true
+
+[org/gnome/tweaks]
+show-extensions-notice=false
+
+[org/gtk/gtk4/settings/file-chooser]
+date-format='regular'
+location-mode='path-bar'
+show-hidden=true
+sidebar-width=205
+sort-column='name'
+sort-directories-first=true
+sort-order='ascending'
+type-format='category'
+view-type='grid'
+
+[org/gtk/settings/file-chooser]
+date-format='regular'
+location-mode='path-bar'
+show-hidden=false
+show-size-column=true
+show-type-column=true
+sidebar-width=175
+sort-column='modified'
+sort-directories-first=false
+sort-order='descending'
+type-format='category'
+
+[org/virt-manager/virt-manager]
+manager-window-height=827
+manager-window-width=1536
+
+[org/virt-manager/virt-manager/confirm]
+forcepoweroff=false
+unapplied-dev=true
+
+[org/virt-manager/virt-manager/connections]
+autoconnect=['qemu:///system']
+uris=['qemu:///system']
+
+[org/virt-manager/virt-manager/conns/qemu:system]
+
+[org/virt-manager/virt-manager/details]
+show-toolbar=false
+
+[org/virt-manager/virt-manager/urls]
+
+[org/virt-manager/virt-manager/vmlist-fields]
+disk-usage=false
+network-traffic=false
+
+[org/virt-manager/virt-manager/vms/24590e3898c3476cb2bb032241f6f814]
+autoconnect=1
+resize-guest=1
+vm-window-size=(1536, 864)
+
+[system/locale]
+region='pt_BR.UTF-8'

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Name=SGDBoop
+Comment=Apply Steam assets from SteamGridDB
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=SGDBoop --file-forwarding com.steamgriddb.SGDBoop @@u %U @@
+Terminal=false
+Type=Application
+Icon=com.steamgriddb.SGDBoop
+MimeType=x-scheme-handler/sgdb
+Categories=Utility
+X-Flatpak=com.steamgriddb.SGDBoop
+Name[pt]=SGDBoop
+Name[pt_BR]=SGDBoop
+Name[pt_BR.UTF-8]=SGDBoop
+Comment[pt]=Apply Steam assets from SteamGridDB
+Comment[pt_BR]=Apply Steam assets from SteamGridDB
+Comment[pt_BR.UTF-8]=Apply Steam assets from SteamGridDB
+PrefersNonDefaultGPU=false
+NoDisplay=true
+StartupNotify=false
+

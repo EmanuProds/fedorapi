@@ -1,0 +1,25 @@
+# Configuração de serviços systemd
+
+type: systemd
+
+# Serviços do sistema
+system:
+  enabled:
+    - tailscaled.service
+    - docker.service
+    - libvirtd.service
+    - inputplumber.service
+    - fedorapi-firstboot.service
+  
+  disabled:
+    # Desabilitar serviços desnecessários
+    - systemd-resolved.service
+  
+  masked:
+    # Mask services que não devem rodar
+    - firewalld.service
+
+# Serviços do usuário
+user:
+  enabled:
+    - input-remapper.service

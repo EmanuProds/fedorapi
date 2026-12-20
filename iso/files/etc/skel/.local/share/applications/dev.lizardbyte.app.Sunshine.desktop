@@ -1,0 +1,33 @@
+[Desktop Entry]
+Actions=RunInTerminal;
+Categories=RemoteAccess;Network;
+Comment=Self-hosted game stream host for Moonlight
+Exec=/usr/bin/env systemctl start --u app-dev.lizardbyte.app.Sunshine
+Icon=dev.lizardbyte.app.Sunshine
+StartupWMClass=dev.lizardbyte.app.Sunshine
+Keywords=gamestream;stream;moonlight;remote play;
+Name=Sunshine
+Type=Application
+Version=1.0
+Name[pt]=Sunshine
+Name[pt_BR]=Sunshine
+Name[pt_BR.UTF-8]=Sunshine
+Comment[pt]=Self-hosted game stream host for Moonlight
+Comment[pt_BR]=Self-hosted game stream host for Moonlight
+Comment[pt_BR.UTF-8]=Self-hosted game stream host for Moonlight
+Keywords[pt]=gamestream;stream;moonlight;remote play;
+Keywords[pt_BR]=gamestream;stream;moonlight;remote play;
+Keywords[pt_BR.UTF-8]=gamestream;stream;moonlight;remote play;
+PrefersNonDefaultGPU=false
+NoDisplay=true
+StartupNotify=false
+Terminal=false
+
+[Desktop Action RunInTerminal]
+Exec=gio launch /usr/share/applications/dev.lizardbyte.app.Sunshine.terminal.desktop
+Icon=application-x-executable
+Name=Run in Terminal
+Name[pt]=Run in Terminal
+Name[pt_BR]=Run in Terminal
+Name[pt_BR.UTF-8]=Run in Terminal
+

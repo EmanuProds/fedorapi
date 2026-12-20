@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=btop
+GenericName=Process Viewer
+Comment=fedorapi: monitor de processos de terminal, oculto do menu (NoDisplay=true)
+Exec=btop
+Icon=utilities-terminal
+Terminal=true
+Type=Application
+Categories=ConsoleOnly;System;Monitor;
+NoDisplay=true

@@ -1,0 +1,27 @@
+[Desktop Entry]
+Version=1.0
+Name=Prism Launcher
+Comment=Discover, manage, and play Minecraft instances
+Type=Application
+Terminal=false
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=prismlauncher --file-forwarding org.prismlauncher.PrismLauncher @@u %U @@
+StartupNotify=true
+Icon=org.prismlauncher.PrismLauncher
+Categories=Game;ActionGame;AdventureGame;Simulation;PackageManager;
+Keywords=game;minecraft;mc;
+StartupWMClass=PrismLauncher
+MimeType=application/zip;application/x-modrinth-modpack+zip;x-scheme-handler/curseforge;x-scheme-handler/prismlauncher;x-scheme-handler/prismlauncher;
+X-Flatpak=org.prismlauncher.PrismLauncher
+Name[pt]=Prism Launcher
+Name[pt_BR]=Prism Launcher
+Name[pt_BR.UTF-8]=Prism Launcher
+Comment[pt]=Discover, manage, and play Minecraft instances
+Comment[pt_BR]=Discover, manage, and play Minecraft instances
+Comment[pt_BR.UTF-8]=Discover, manage, and play Minecraft instances
+Keywords[pt]=game;minecraft;mc;
+Keywords[pt_BR]=game;minecraft;mc;
+Keywords[pt_BR.UTF-8]=game;minecraft;mc;
+PrefersNonDefaultGPU=false
+NoDisplay=false
+Hidden=false
+

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Script de customização executado durante o build da imagem
+# Configura Plymouth, GDM, dconf, kernel cmdline e outras personalizações
+
+set -euo pipefail
+
+echo "=== fedorapi customização ==="
+
+# --- Plymouth: definir tema customizado ---
+if [ -d /usr/share/plymouth/themes/fedorapi ]; then
+  echo "Definindo tema Plymouth fedorapi..."
+  plymouth-set-default-theme fedorapi || true
+fi
+
+# --- Kernel cmdline: parâmetros para Lenovo Ideapad 3 15ALC6 ---
+# Criar arquivo de configuração do kernel cmdline
+mkdir -p /etc/kernel/cmdline.d
+cat > /etc/kernel/cmdline.d/10-ideapad.conf << 'EOF'
+# Lenovo Ideapad 3 15ALC6 (Ryzen 5 5500U + Vega 7)
+# Habilitar power profiles via DYTC v4
+ideapad_laptop.allow_v4_dytc=Y
+# Prevenir freeze ao suspender (desabilitar wakeup do touchpad MSFT)
+msft0001:wakeup=disable
+# Fortnite / EAC v2: exigido MESMO em AMD (guia oficial Epic/EAC).
+# intel_iommu=on nao configura o IOMMU AMD — o EAC apenas exige a
+# flag presente. Manter IOMMU (AMD-Vi) ligado na BIOS.
+intel_iommu=on
+iommu.passthrough=0
+lockdown=integrity
+sysctl.kernel.kexec_load_disabled=1
+EOF
+
+echo "Kernel cmdline configurado para Ideapad 3 15ALC6"
+
+# --- dconf: configurações do GNOME ---
+# Aplicar overrides de dconf
+if [ -d /etc/dconf/db/local.d ]; then
+  echo "Aplicando configurações dconf..."
+  dconf update || true
+fi
+
+# --- GDM: escala de interface ---
+# Configurar escala 125% no login screen (se necessário)
+# Isso seria feito via dconf ou arquivo de configuração específico
+
+# --- Aplicativos padrão ---
+# Papers como viewer de PDF padrão (evince foi removido)
+if [ -f /usr/share/applications/org.gnome.Papers.desktop ]; then
+  echo "Definindo Papers como padrão para PDF..."
+  xdg-mime default org.gnome.Papers.desktop application/pdf 2>/dev/null || true
+fi
+
+# Ghostty como terminal padrão (gnome-terminal foi removido)
+# Garante alternativa e entrada no portal de terminal do sistema
+if command -v ghostty >/dev/null 2>&1; then
+  echo "Ghostty presente como terminal padrão"
+  update-alternatives --set gnome-terminal /usr/bin/ghostty 2>/dev/null || true
+fi
+
+# Apps mantidos mas OCULTOS do menu (NoDisplay=true nos .desktop em
+# files/usr/share/applications/): gnome-system-monitor, btop, nano.
+# Eles continuam instalados e funcionam pelo terminal/extensões.
+
+echo "Customização concluída"

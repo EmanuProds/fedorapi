@@ -1,0 +1,13 @@
+[Unit]
+Description=fedorapi first boot setup
+After=network.target
+ConditionPathExists=!/var/lib/fedorapi-firstboot.done
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/fedorapi-firstboot.sh
+ExecStartPost=/usr/bin/touch /var/lib/fedorapi-firstboot.done
+
+[Install]
+WantedBy=multi-user.target

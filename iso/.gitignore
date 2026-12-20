@@ -1,0 +1,13 @@
+# BlueBuild
+Containerfile
+*.iso
+
+# Imagens locais
+*.tar
+*.qcow2
+
+# Logs
+*.log
+
+# Temporários
+.tmp/
