@@ -169,11 +169,18 @@ pedido).
 Não aplicável ao Ideapad (handheld/tela): SteamOS-Manager,
 OpenGamepadUI, PowerStation, Gaming Mode, HDR/VRR, ROCm.
 
-**Mesa:** o Mesa da base Fedora 45 JÁ é o mesmo do Bazzite 45 (o
-Bazzite não troca o Mesa — usa o do Fedora). O
-`mesa-vulkan-drivers-freeworld` do rpmfusion segue de fora: defasado
-(26.2.3 vs 26.2.8 da base) e quebrava o depsolve; RADV stock cobre
-Vulkan.
+**Mesa:** 3D/games idênticos ao Bazzite 45 (mesa da base Fedora 45 — o
+Bazzite não troca o Mesa). Os **drivers de codec são freeworld SEMPRE**
+(decisão do usuário, dez/2026): `mesa-vulkan-drivers-freeworld` +
+`mesa-va-drivers-freeworld` do rpmfusion-free adicionam H.264/HEVC
+decode+encode (o padrão Fedora só traz VP9/AV1/JPEG). Como o freeworld
+conflicts com o driver da base e exige versão exata do mesa-filesystem
+(rpmfusion defasa: 26.2.x vs 26.3.x da base), a instalação sai do
+packages.yml e vai pro `files/scripts/15-mesa-freeworld.sh`: caminho
+forçado (`rpm --nodeps`) enquanto houver defasagem — ICD Vulkan 26.2.x
+convivendo com mesa-libs 26.3.x (o ICD é semiautônomo) — e swap limpo
+automático quando o rpmfusion empatar a versão. i686 (Steam 32-bit) só
+é removido se o freeworld i686 existir.
 
 ## 5. Pacotes essenciais adicionados/garantidos
 
