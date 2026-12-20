@@ -11,8 +11,8 @@
     "provider": "open_ai_compatible_api",
     "open_ai_compatible_api": {
       "max_output_tokens": 256,
-      "model": "auto/best-fast",
-      "api_url": "http://localhost:20128/v1/completions"
+      "model": "auto:fast",
+      "api_url": "http://localhost:31415/v1/completions"
     }
   },
   "outline_panel": {

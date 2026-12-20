@@ -36,7 +36,10 @@ repos:
     - https://download.copr.fedorainfracloud.org/results/shdwchn10/ryzenadj/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/lazydocker/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/resources/pubkey.gpg
     - https://dl.google.com/linux/linux_signing_key.pub
+    - https://pkgs.tailscale.com/stable/fedora/repo.gpg
     - https://download.docker.com/linux/fedora/gpg
   copr:
     - scottames/ghostty
@@ -47,11 +50,14 @@ repos:
     - shdwchn10/ryzenadj
     - lizardbyte/stable
     - rivenirvana/morewaita-icon-theme
+    - atim/lazydocker
+    - atim/resources
   files:
     add:
       - https://download.docker.com/linux/fedora/docker-ce.repo
       - terra.repo
       - google-chrome.repo
+      - tailscale.repo
 install:
   # allow-erasing: permite ao solver apagar o libfdk-aac (epoch 1, da base)
   # que obsoleta o fdk-aac-free exigido pelo pipewire-libs i686 do Steam.
@@ -115,6 +121,8 @@ install:
     - uv
     - dnf-plugins-core
     - podman-compose
+    - lazydocker                # TUI do Docker — COPR atim/lazydocker
+    - android-tools             # adb/fastboot (repo Fedora)
 
     # --- Gaming (base) ---
     # O RPM 'steam' puxa sozinho as deps multilib i686 (mesa-vulkan/dri
@@ -165,6 +173,8 @@ install:
     # --- Multimídia e codecs ---
     - gimp
     - inkscape
+    - decibels                  # reprodutor de áudio GNOME (RPM, igual à máquina)
+    - kooha                     # gravador de tela — repo Terra (já habilitado)
 
     # --- Sistema ---
     - earlyoom
@@ -184,11 +194,17 @@ install:
     # MoreWaita: complemento do Adwaita usado pelo auto-adwaita-colors
     # (script 13-adwaita-colors.sh integra as variantes Adwaita-<cor>)
     - morewaita-icon-theme             # COPR rivenirvana (canal recomendado pelo upstream)
+    # Tema GTK3 do sistema (adw-gtk3/adw-gtk3-dark): o gtk-theme-sync grava
+    # gtk-theme=adw-gtk3-dark e copia /usr/share/themes/adw-gtk3* p/ Flatpak —
+    # sem este RPM a origem não existe (a máquina atual tem 6.5 do repo Fedora).
+    - adw-gtk3-theme
+    - resources                   # monitor de sistema GUI — COPR atim/resources
 
     # --- Impressão e PDF ---
     - cups-pdf
 
     # --- Rede e compartilhamento ---
+    - tailscale                 # mesh VPN (repo oficial vendorizado em files/dnf/)
 
     # --- Streaming de gameplay ---
     # Sunshine (host de game streaming, mesmo do Bazzite) — COPR oficial
@@ -198,6 +214,9 @@ install:
 
     # --- GNOME integração ---
     - grilo-plugins
+    # GSConnect como RPM do sistema (a versão do extensions.gnome.org tem
+    # paths de usuário hardcoded); estava só comentado, nunca instalado.
+    - gnome-shell-extension-gsconnect
     # GSConnect como RPM do sistema (versao do extensions.gnome.org tem
     # paths de usuario hardcoded — ver files/scripts/07-extensions.sh)
     # gopls (LSP de Go; OpenCode entra so como pacote, sem config — ver 08-opencode.sh)

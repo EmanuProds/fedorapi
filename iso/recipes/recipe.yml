@@ -74,6 +74,8 @@ modules:
       - 13-adwaita-colors.sh
       - 14-markdown-oxide.sh
       - 15-mesa-freeworld.sh
+      - 16-fonts.sh
+      - 17-bun-lsps.sh
 
   # 6. Habilitar serviços systemd customizados
   - type: systemd

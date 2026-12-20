@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FreeLLMAPI Silent
+Comment=Start the FreeLLMAPI gateway in the background at login
+Exec=/usr/bin/systemctl --user start freellmapi-silent.service
+Terminal=false
+NoDisplay=true
+Hidden=false
+X-GNOME-Autostart-enabled=true

@@ -39,8 +39,8 @@ configurations:
       - com.calibre_ebook.calibre
       - io.github.diegoivan.pdf_metadata_editor
 
-      # --- Áudio ---
-      - org.gnome.Decibels             # reprodutor de áudio do GNOME (waveform)
+      # (Decibels migrou p/ RPM do repo Fedora — igual à máquina atual —
+      #  ver packages.yml; não precisa do flatpak.)
 
       # --- Imagem, vídeo e discos ---
       - io.gitlab.theevilskeleton.Upscaler

@@ -447,8 +447,8 @@ sleep-inactive-battery-timeout=1800
 
 [org/gnome/shell]
 app-picker-layout=[{'com.mitchellh.ghostty.desktop': <{'position': <0>}>, 'org.gnome.Software.desktop': <{'position': <1>}>, 'org.gnome.Nautilus.desktop': <{'position': <2>}>, 'org.gnome.Calculator.desktop': <{'position': <3>}>, 'org.gnome.TextEditor.desktop': <{'position': <4>}>, 'com.microsoft.Edge.desktop': <{'position': <5>}>, 'com.google.Chrome.desktop': <{'position': <6>}>, 'io.github.giantpinkrobots.varia.desktop': <{'position': <7>}>, 'com.anydesk.Anydesk.desktop': <{'position': <8>}>, 'com.rustdesk.RustDesk.desktop': <{'position': <9>}>, 'freellmapi.desktop': <{'position': <10>}>, 'me.iepure.devtoolbox.desktop': <{'position': <11>}>, 'io.github.shonebinu.Brief.desktop': <{'position': <12>}>, 'es.danirod.Cartero.desktop': <{'position': <13>}>, 'io.github.anil_e.Codd.desktop': <{'position': <14>}>, 'studio.planetpeanut.Bobby.desktop': <{'position': <15>}>, 'WebApps': <{'position': <16>}>, 'Multimidia': <{'position': <17>}>, 'Ferramentas': <{'position': <18>}>, 'Utilitarios': <{'position': <19>}>, 'Escritorio': <{'position': <20>}>, 'Jogos': <{'position': <21>}>, 'Wine': <{'position': <22>}>, 'Sistema': <{'position': <23>}>}]
-disabled-extensions=['tilingshell@ferrarodomenico.com', 'soft-brightness-plus@joelkitching.com', 'dhruva@narkagni']
-enabled-extensions=['adw-gtk3-colorizer@NiffirgkcaJ.github.com', 'caffeine@patapon.info', 'center-window@mmc', 'gsconnect@andyholmes.github.io', 'gtk3-auto-dark@swsnr.de', 'hide-universal-access@akiirui.github.io', 'hotedge@jonathan.jdoda.ca', 'just-perfection-desktop@just-perfection', 'legacyschemeautoswitcher@joshimukul29.gmail.com', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'tasks-in-panel@fthx', 'touchpad@gpawru', 'shotzy@SamkitJain660.github.io', 'rounded-window-corners@fxgn', 'gradia-integration@alexandervanhee.github.io', 'Bluetooth-Battery-Meter@maniacx.github.com']
+disabled-extensions=['tilingshell@ferrarodomenico.com']
+enabled-extensions=['adw-gtk3-colorizer@NiffirgkcaJ.github.com', 'Bluetooth-Battery-Meter@maniacx.github.com', 'caffeine@patapon.info', 'center-window@mmc', 'gtk3-auto-dark@swsnr.de', 'hide-universal-access@akiirui.github.io', 'hotedge@jonathan.jdoda.ca', 'just-perfection-desktop@just-perfection', 'legacyschemeautoswitcher@joshimukul29.gmail.com', 'rounded-window-corners@fxgn', 'shotzy@SamkitJain660.github.com', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'tasks-in-panel@fthx', 'touchpad@gpawru', 'dhruva@narkagni', 'gradia-integration@alexandervanhee.github.io', 'soft-brightness-plus@joelkitching.com', 'gsconnect@andyholmes.github.io']
 favorite-apps=['org.mozilla.firefox.desktop', 'FFPWA-01M8ZK7N2QP6JW43HN85W7RAWE.desktop', 'FFPWA-01M8FB8ZKYRDMSS0Q17JS47M7Y.desktop', 'FFPWA-01M379C8E09QKYJJ6GZYQW0WM1.desktop', 'FFPWA-01M3797JFGWBRTG8MP0KPRDPR4.desktop', 'io.anytype.anytype.desktop', 'org.gnome.gitlab.somas.Apostrophe.desktop', 'dev.zed.Zed.desktop']
 last-selected-power-profile='performance'
 welcome-dialog-last-shown-version='50.0'
@@ -721,3 +721,138 @@ vm-window-size=(1536, 864)
 
 [system/locale]
 region='pt_BR.UTF-8'
+
+# --- extensões: ativação padrão + configs da máquina (dez/2026) ---
+# tilingshell removido a pedido do usuário; configs de estado runtime
+# (devices GSConnect, device-list BT, settings-defaults dhruva) excluídas.
+[org/gnome/shell/extensions/Bluetooth-Battery-Meter]
+circle-widget-color=0
+circle-widget-custom-colors=['#ff7800', '#ff7800', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931']
+disable-level-in-icon=false
+enable-battery-indicator-text=false
+level-indicator-color=0
+level-indicator-custom-colors=['#ff7800', '#ff7800', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#15c931', '#000000']
+swap-icon-text=false
+
+[org/gnome/shell/extensions/caffeine]
+cli-toggle=true
+enable-mpris=true
+indicator-position-max=6
+restore-state=true
+show-indicator='always'
+show-notifications=false
+toggle-shortcut=['<Alt><Super>c']
+user-enabled=true
+
+[org/gnome/shell/extensions/centerwindow]
+center-hotkey=['<Super>c']
+
+[org/gnome/shell/extensions/dhruva]
+active-preset='island'
+autohide-peek=0
+background-opacity=100
+click-effect='none'
+context-menu-opacity=100
+custom-folders='[]'
+dock-position='TOP'
+dock-theme='carbon'
+dynamic-panel=true
+dynamic-panel-length=0
+dynamic-panel-position='CENTER'
+enable-context-menu=true
+grid-button-position='START'
+hide-mode='intelligent'
+hover-animation=false
+hover-zoom=false
+hover-zoom-style='fluid'
+hybrid-panel-mode=true
+icon-size=48
+icon-spacing=8
+indicator-color-mode='dominant'
+indicator-glow=false
+indicator-style='windows'
+isolate-monitors=true
+isolate-workspaces=true
+lock-icons=false
+peek-effect=false
+running-separator-width=1
+scroll-action-app=true
+scroll-action-dock=true
+settings-version='5.2.0'
+show-app-separator=true
+show-apps-preview=false
+show-clock=false
+show-desktop-button=false
+show-grid-button=false
+show-module-separator=false
+show-music-pill=true
+show-notification-badges=true
+show-on-all-monitors=true
+show-running-indicators=true
+show-trash=false
+show-unpinned-apps=true
+start-menu=false
+tray-panel-indicators=@as []
+tray-wide-indicators=['system-monitor@gnome-shell-extensions.gcampax.github.com']
+use-old-grid-icon=false
+
+[org/gnome/shell/extensions/gradia-companion]
+tool-settings={'freehand': ('#000000', 3.0), 'rectangle': ('#000000', 3.0), 'solid-rectangle': ('#000000', 3.0), 'highlighter': ('#ffdd00', 4.0), 'arrow': ('#ffdd00', 3.0), 'stamp': ('#000000', 3.0), 'select': ('#000000', 4.0)}
+
+[org/gnome/shell/extensions/gsconnect]
+enabled=true
+missing-openssl=false
+
+[org/gnome/shell/extensions/gsconnect/preferences]
+window-maximized=false
+window-size=(806, 550)
+
+[org/gnome/shell/extensions/hotedge]
+fallback-in-use=false
+primary-monitor-only=true
+
+[org/gnome/shell/extensions/just-perfection]
+window-demands-attention-focus=true
+
+[org/gnome/shell/extensions/rounded-window-corners-reborn]
+settings-version=uint32 9
+
+[org/gnome/shell/extensions/shotzy]
+show-google-lens-button=false
+show-qr-button=false
+
+[org/gnome/shell/extensions/soft-brightness-plus]
+builtin-monitor='Built-in display'
+clone-mouse=false
+current-brightness=1.0
+monitors='external'
+prevent-unredirect='when-correcting'
+use-backlight=false
+
+[org/gnome/shell/extensions/system-monitor]
+show-download=false
+show-swap=false
+show-upload=false
+
+[org/gnome/shell/extensions/tasks-in-panel]
+button-width=-1
+desaturate-icon=true
+group-windows=true
+hover-raise-window=false
+move-date=false
+multi-monitor=false
+show-activities=true
+show-favorites-menu=false
+show-focused-window=true
+show-plus-minus=false
+show-recent-apps-menu=false
+show-show-desktop=false
+show-user-id=false
+show-window-app=true
+show-window-title=false
+show-workspaces-bar=false
+undecorated-task-buttons=true
+yaru-panel=false
+
+[org/gnome/shell/extensions/touchpad_gpawru]
+show-indicator=false

@@ -1,0 +1,27 @@
+[Unit]
+Description=FreeLLMAPI silent background gateway
+Documentation=https://github.com/tashfeenahmed/freellmapi
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Electron precisa de display; wayland-0/:0 são os valores típicos da
+# primeira sessão GNOME do usuário novo (igual à máquina de referência).
+Environment=DISPLAY=:0
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=XDG_SESSION_TYPE=wayland
+# Binário do RPM freellmapi-desktop (instalado pelo 09-freellmapi.sh).
+# --no-sandbox: o chrome-sandbox do Electron precisa de setuid, que não
+# existe de forma confiável em imagem imutável/bootc.
+ExecStart=/opt/FreeLLMAPI/freellmapi-desktop --no-sandbox
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=freellmapi-silent
+
+[Install]
+WantedBy=default.target

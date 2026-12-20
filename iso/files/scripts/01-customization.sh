@@ -15,6 +15,10 @@ fi
 # --- Kernel cmdline: parâmetros para Lenovo Ideapad 3 15ALC6 ---
 # Criar arquivo de configuração do kernel cmdline
 mkdir -p /etc/kernel/cmdline.d
+# Mantém em sincronia com files/etc/kernel/cmdline.d/10-ideapad.conf
+# (o módulo files já copia o arquivo; este reescrita garante o conteúdo
+#  mesmo que a ordem de módulos mude). Params da máquina atual adicionados
+#  dez/2026 a pedido do usuário (ver o arquivo do módulo files p/ diffs).
 cat > /etc/kernel/cmdline.d/10-ideapad.conf << 'EOF'
 # Lenovo Ideapad 3 15ALC6 (Ryzen 5 5500U + Vega 7)
 # Habilitar power profiles via DYTC v4
@@ -28,6 +32,13 @@ intel_iommu=on
 iommu.passthrough=0
 lockdown=integrity
 sysctl.kernel.kexec_load_disabled=1
+# --- params da máquina atual (adicionados dez/2026 a pedido do usuário) ---
+suspend_latency_idle=1
+split_lock_detect=off
+iommu=force
+amd_iommu=on
+module.sig_enforce=1
+lsm=lockdown,yama,integrity,selinux,bpf,landlock,ima
 EOF
 
 echo "Kernel cmdline configurado para Ideapad 3 15ALC6"

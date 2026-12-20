@@ -34,7 +34,7 @@ EXTENSIONS=(
   dhruva@narkagni
   gradia-integration@alexandervanhee.github.io
   soft-brightness-plus@joelkitching.com
-  tilingshell@ferrarodomenico.com
+  # tilingshell removido a pedido do usuário (dez/2026)
 )
 
 echo "=== fedorapi GNOME extensions (sistema) ==="
