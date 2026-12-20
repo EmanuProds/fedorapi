@@ -26,6 +26,13 @@ INSTALL_IMAGE_PAYLOAD=${INSTALL_IMAGE_PAYLOAD:?}
 # bwrap (usado pelo anaconda/live) escreve em /proc/sys/user/max_user_namespaces
 mount -o remount,rw /proc/sys 2>/dev/null || true
 
+# O container de build pode não ter /var/tmp (a base Bluefin não o cria
+# fora do boot — systemd-tmpfiles só roda em sistema iniciado); o podman
+# interno precisa dele p/ diretórios temporários no pull. Idem o alvo do
+# symlink /root (o Bazzite faz o mesmo).
+mkdir -p /var/tmp && chmod 1777 /var/tmp
+mkdir -p "$(realpath /root 2>/dev/null || echo /root)"
+
 # --- 1. Imagem limpa no storage (vai pro squashfs; é o alvo do bootc) ----
 podman pull "$INSTALL_IMAGE_PAYLOAD"
 

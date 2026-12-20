@@ -50,12 +50,12 @@ just test
 ## CI/CD
 
 O GitHub Actions (`build-imagem`) constrói a imagem diariamente às 04:00 UTC
-e a cada push em `main`/`develop`, publicando no GHCR. O BlueBuild tagueia
-como `br-<branch>-<alt-tag>-<fedora>` (a tag estável da branch é atualizada a
-cada build):
-- `ghcr.io/EmanuProds/fedorapi:br-main-stable-45` (produção, após merge)
-- `ghcr.io/EmanuProds/fedorapi:br-develop-stable-45` (canal develop)
-- tags por commit: `<sha>-stable-45`
+e a cada push em `main`/`develop`, publicando no GHCR. Esquema de tags do
+BlueBuild (conferido no registry):
+- **branch default (`main`)**: tags **nuas** `stable`/`latest`/`45`,
+  atualizadas a cada build da main — canal de produção
+- demais branches (ex.: develop): prefixadas — `br-develop-stable-45`
+- sempre também, por commit: `<sha>-stable-45`
 
 ### Geração da ISO (`gerar-iso`)
 
@@ -92,9 +92,9 @@ Ventoy matrícula (uma vez por máquina).
 
 ### Opção 2: Rebase (a partir de Fedora Atomic/bootc existente)
 ```bash
-# produção (após merge em main):
-sudo bootc switch ghcr.io/EmanuProds/fedorapi:br-main-stable-45
-# ou canal develop (antes do merge):
+# produção (canal main):
+sudo bootc switch ghcr.io/EmanuProds/fedorapi:stable
+# ou canal develop (testa antes do merge):
 sudo bootc switch ghcr.io/EmanuProds/fedorapi:br-develop-stable-45
 sudo systemctl reboot
 ```

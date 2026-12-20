@@ -27,11 +27,13 @@ on:
   workflow_run:
     workflows: ["build-imagem"]
     types: [completed]
-    branches: [main, develop]
+    # Só a main gera ISO (canal de produção; a develop atualiza só a
+    # imagem br-develop-stable-45)
+    branches: [main]
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Tag da imagem usada no payload (vazio = br-<branch>-stable-45)"
+        description: "Tag da imagem usada no payload (vazio = automática)"
         required: false
         default: ""
 
@@ -43,8 +45,10 @@ permissions:
   contents: read
   packages: read
 
+# Agrupa por evento disparador (run do build que originou): re-dispatch
+# do mesmo evento cancela o anterior; eventos diferentes não se cancelam.
 concurrency:
-  group: gerar-iso-${{ github.ref }}
+  group: gerar-iso-${{ github.event.workflow_run.id || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -60,7 +64,7 @@ jobs:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
         with:
-          tool-cache: true
+          preinstalled-runtimes: true
 
       # Storage de containers em loop BTRFS compressido (110G sparse) —
       # o payload + a cópia da imagem + a ISO não cabem no disco padrão
@@ -83,9 +87,12 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io \
             -u ${{ github.actor }} --password-stdin || true
 
-      # O BlueBuild tagueia como br-<branch>-<alt-tag>-<fedora> (não existe
-      # tag "stable" nua) — a tag estável da branch é atualizada a cada
-      # build. Dá para forçar outra tag via input do dispatch.
+      # Comportamento real do BlueBuild (conferido no registry):
+      # - branch default (main): publica as tags NUAS stable/latest/45,
+      #   atualizadas a cada build da main;
+      # - demais branches: prefixa (br-<branch>-stable-45 etc.);
+      # - sempre também <sha>-stable-45 por commit.
+      # O input do dispatch força outra tag quando necessário.
       - name: Resolver tag da imagem
         id: tag
         run: |
@@ -96,7 +103,11 @@ jobs:
             else
               branch="${{ github.ref_name }}"
             fi
-            tag="br-${branch}-stable-45"
+            if [ "$branch" = "main" ]; then
+              tag="stable"
+            else
+              tag="br-${branch}-stable-45"
+            fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
