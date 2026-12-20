@@ -11,16 +11,19 @@ type: dnf
 # ao trocar versão de pacote já presente). Repos: RPM Fusion via
 # nonfree do próprio módulo; COPRs por nome (Ghostty=scottames, o da
 # doc oficial; Zed=pgdev comunitário; Starship=atim; InputPlumber=
-# shadowblip; lsfg-vk=jackgreiner; RyzenAdj=shdwchn10); Terra só p/
+# shadowblip; lsfg-vk=jackgreiner; RyzenAdj=shdwchn10; Sunshine=
+# lizardbyte, o oficial; MoreWaita=rivenirvana, canal recomendado
+# pelo upstream p/ Fedora; LatencyFleX=kylegospo); Terra só p/
 # umu-launcher, vendorizado em files/dnf/terra.repo e sobrescrito
-# pelo terra-release na imagem final.
+# pelo terra-release na imagem final; Google Chrome via repo
+# oficial vendorizado em files/dnf/google-chrome.repo.
 repos:
-  # cleanup=false (padrao): docker/rpmfusion/terra ficam na imagem;
-  # os COPRs sao apagados no fim do build pelo 02-removals.sh.
+  # cleanup=false (padrao): docker/rpmfusion/terra/google-chrome ficam
+  # na imagem; os COPRs sao apagados no fim do build pelo 02-removals.sh.
   nonfree: rpmfusion
   # Chaves importadas explicitamente: o dnf do módulo não importou as
-  # chaves dos repos COPR/Docker na keyring da raiz de instalação e o
-  # apply falhou NOKEY. Terra inclusa: a chave nova do terra45 é
+  # chaves dos repos COPR/Docker/Google na keyring da raiz de instalação
+  # e o apply falhou NOKEY. Terra inclusa: a chave nova do terra45 é
   # servida em terra<versão>/key.asc (o pacote terra-gpg-keys parou
   # na 43 e não a traz).
   keys:
@@ -31,6 +34,10 @@ repos:
     - https://download.copr.fedorainfracloud.org/results/shadowblip/InputPlumber/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/jackgreiner/lsfg-vk-git/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/shdwchn10/ryzenadj/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/kylegospo/LatencyFleX/pubkey.gpg
+    - https://dl.google.com/linux/linux_signing_key.pub
     - https://download.docker.com/linux/fedora/gpg
   copr:
     - scottames/ghostty
@@ -39,10 +46,14 @@ repos:
     - shadowblip/InputPlumber
     - jackgreiner/lsfg-vk-git
     - shdwchn10/ryzenadj
+    - lizardbyte/stable
+    - rivenirvana/morewaita-icon-theme
+    - kylegospo/LatencyFleX
   files:
     add:
       - https://download.docker.com/linux/fedora/docker-ce.repo
       - terra.repo
+      - google-chrome.repo
 install:
   # allow-erasing: permite ao solver apagar o libfdk-aac (epoch 1, da base)
   # que obsoleta o fdk-aac-free exigido pelo pipewire-libs i686 do Steam.
@@ -79,9 +90,12 @@ install:
 
     # --- Browsers ---
     # firefox (RPM) REMOVIDO por decisão do usuário — Bluefin já o exclui.
-    # Browsers passam a ser os flatpaks Chrome/Edge (flatpaks.yml).
+    # Google Chrome como RPM oficial do repo do Google (decisão do
+    # usuário: navegador padrão = Chrome; RPM em vez de flatpak pela
+    # integração de browser padrão/native messaging/Widevine — ver
+    # REMOVALS.md). Edge continua flatpak (flatpaks.yml).
     # firefoxpwa REMOVIDO: sem Firefox/Zen RPM ele não tem runtime.
-    # (Opcional futuro: org.mozilla.firefox como flatpak — ver REMOVALS.md)
+    - google-chrome-stable
 
     # --- Essenciais que a base pode não ter / você precisa garantir ---
     # containerd do Fedora FORA: conflita com containerd.io (Docker); o .io abaixo cobre tudo
@@ -98,6 +112,7 @@ install:
 
     # --- Desenvolvimento ---
     - git
+    - gh                        # GitHub CLI (repo oficial do Fedora)
     - golang
     - uv
     - dnf-plugins-core
@@ -123,15 +138,23 @@ install:
     - vulkan-tools                     # vulkaninfo
     - protontricks                     # ajustes por jogo (RPM; flatpak tambem na lista)
     - lsfg-vk                          # frame generation (requer Lossless Scaling pago) — COPR jackgreiner
-    # mesa-vulkan-drivers-freeworld FORA: rpmfusion defasado vs Mesa da base
-    # (26.2.3 vs 26.2.8) quebra o depsolve; RADV stock já cobre Vulkan.
+    # Mesa: o da base Fedora 45 JÁ é o mesmo do Bazzite 45 (ambos vem do
+    # repo do Fedora 45 — o Bazzite não troca o Mesa). mesa-vulkan-drivers-
+    # freeworld do rpmfusion segue FORA: defasado vs a base (26.2.3 vs
+    # 26.2.8) e quebrava o depsolve; RADV stock já cobre Vulkan.
     - inputplumber                     # framework de controles (mesmo do SteamOS) — COPR shadowblip
-    # xone NAO entra aqui: modulo de kernel via akmods no recipe (passo 1b)
+    # xone NÃO entra aqui: é kmod de kernel, instalado pelo
+    # 04-ogc-kernel.sh junto com o kernel OGC (mesma tag = mesma versão)
     - ryzenadj                         # TDP do Ryzen (Ideapad: contorna bug do ventilador) — COPR shdwchn10
+    # kmod-ryzen_smu pré-buildado p/ o kernel OGC entra pelo
+    # 04-ogc-kernel.sh (akmods-extra) — destrava as funções SMU do ryzenadj
     - bees                             # dedupe de dados (prefixes Wine) — servico precisa de config
     - duperemove                       # idem, deduplicacao de arquivos
-    # latencyflex e obs-vkcapture seguem FORA: sem COPR confirmado p/ F45
-    # (ublue-os/packages nao os tem; jackgreiner testado nao tinha latencyflex).
+    # LatencyFleX: EOL upstream (o Bazzite o removeu na 43 em favor do
+    # AMD Anti-Lag), mas o pedido do usuário é explícito — o COPR
+    # kylegospo tem build p/ F45 do layer Vulkan. obs-vkcapture segue
+    # FORA (não pedido; COPR bazzite-org sem build p/ F45).
+    - latencyflex-vulkan-layer         # layer de redução de latência — COPR kylegospo
 
     # --- Wine e compatibilidade Windows ---
     - wine-core
@@ -158,11 +181,20 @@ install:
 
     # --- Interface e temas ---
     - starship
+    # MoreWaita: complemento do Adwaita usado pelo auto-adwaita-colors
+    # (script 13-adwaita-colors.sh integra as variantes Adwaita-<cor>)
+    - morewaita-icon-theme             # COPR rivenirvana (canal recomendado pelo upstream)
 
     # --- Impressão e PDF ---
     - cups-pdf
 
     # --- Rede e compartilhamento ---
+
+    # --- Streaming de gameplay ---
+    # Sunshine (host de game streaming, mesmo do Bazzite) — COPR oficial
+    # lizardbyte/stable. Autostart via skel (~/.config/autostart/
+    # sunshine.desktop); credenciais na web UI local no primeiro uso.
+    - Sunshine
 
     # --- GNOME integração ---
     - grilo-plugins

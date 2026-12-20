@@ -30,11 +30,11 @@ modules:
   # 1. Instalar pacotes RPM layered
   - from-file: packages.yml
 
-  # 1b. Módulos de kernel (akmods do Universal Blue): xone p/ controles
-  #     Xbox. base main = kernel stock da base Bluefin.
-  - type: akmods
-    install:
-      - xone
+  # (O módulo akmods saiu: o kernel agora é o OGC — Open Gaming Collective,
+  #  o mesmo do Bazzite — trocado pelo 04-ogc-kernel.sh, que instala o
+  #  kernel + kmods (xone, ryzen_smu) da MESMA tag akmods:ogc-45. Com o
+  #  módulo akmods padrão os kmods seriam buildados p/ o kernel stock e
+  #  ficariam inúteis após a troca.)
 
   # 2. Instalar flatpaks do sistema
   - from-file: flatpaks.yml

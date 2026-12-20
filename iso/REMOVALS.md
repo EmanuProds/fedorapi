@@ -131,13 +131,24 @@ chave do Universal Blue (MOK) uma única vez no primeiro boot —
 `ujust enroll-secure-boot-key` no Bluefin; (3) ativar **somente após
 testar a imagem em VM**.
 
-**Estado na ISO:** desativado e gated. O script
-`files/scripts/04-ogc-kernel.sh` só roda se existir o marcador
-`iso/files/scripts/.enable-ogc`, e a troca em si precisa do método
-oficial do akmods (stage `COPY --from=ghcr.io/ublue-os/akmods:<tag>`
-+ `dnf remove`/install do kernel no Containerfile) — não é um pacote
-layered comum. Bônus do kernel OGC: winesync/ntsync e tracking melhor
-de drivers; e a chave assinada reconhecida ajuda no EAC do Fortnite.
+**Estado na ISO (dez/2026): ATIVADO — é o kernel padrão.** O usuário
+decidiu que o OGC entre na ISO por padrão, no lugar do kernel stock.
+O `files/scripts/04-ogc-kernel.sh` implementa a troca espelhando o
+`build_files/bazzite/03-install-kernel-akmods.sh` do Bazzite: baixa a
+camada da imagem `ghcr.io/ublue-os/akmods:ogc-45-x86_64` (tag
+flutuante = último kernel OGC do F45) pela API do registry OCI
+(python3, sem podman/skopeo no build), shima os gatilhos de kernel,
+remove o kernel stock (--nodeps), instala os RPMs do OGC + kmods
+(xone e ryzen_smu) da MESMA tag, regenera o initramfs (dracut) e
+limpa /boot (entradas regeradas no install/deploy — igual ao Bazzite).
+O módulo akmods do BlueBuild saiu da receita por causa disso: os kmods
+precisam sair da mesma tag do kernel OGC, não do kernel stock.
+Bônus do kernel OGC: winesync/ntsync e tracking melhor de drivers;
+a chave assinada reconhecida ajuda no EAC do Fortnite; e o
+`kmod-ryzen_smu` pré-buildado (akmods-extra) destrava as funções SMU
+do ryzenadj (TDP/fan curve do 15ALC6).
+**Caveat Secure Boot:** matricular a chave Universal Blue via MOK no
+primeiro boot (`sudo ujust enroll-secure-boot-key`).
 
 ## Pacotes do Bazzite adicionados (Grupo A aprovado)
 
@@ -147,12 +158,22 @@ Direto dos repos do Fedora 45 (conferido com `dnf list --available`):
 `inputplumber` (serviço ligado em `systemd.yml`), `xone`, `tuned`,
 `tuned-ppd`, `bees`, `duperemove` (instalados; os serviços de dedupe
 precisam de arquivo de configuração próprio antes de ligar).
-**Fora por precisarem de COPR** (não estão nos repos padrão do F45):
-`latencyflex`, `obs-vkcapture`, `ryzenadj` — este último seria o
-alvo nº1 p/ limitar TDP e contornar o bug de fan curve do 15ALC6;
-adicionar junto com o repo COPR do Bazzite/ublue-os/packages.
+**Atualização dez/2026:** `ryzenadj` entrou (COPR shdwchn10) e o
+`kmod-ryzen_smu` pré-buildado para o kernel OGC entra pelo
+04-ogc-kernel.sh (akmods-extra). `latencyflex` também entrou a pedido
+explícito do usuário — COPR `kylegospo/LatencyFleX` (tem build p/ F45;
+o projeto está EOL upstream e o Bazzite o removeu na 43 em favor do
+AMD Anti-Lag — o layer coexiste com outros via env var). `ryzenadj`
+seguia pendente de COPR; `obs-vkcapture` segue FORA (COPR bazzite-org
+sem build p/ F45 e não pedido).
 Não aplicável ao Ideapad (handheld/tela): SteamOS-Manager,
 OpenGamepadUI, PowerStation, Gaming Mode, HDR/VRR, ROCm.
+
+**Mesa:** o Mesa da base Fedora 45 JÁ é o mesmo do Bazzite 45 (o
+Bazzite não troca o Mesa — usa o do Fedora). O
+`mesa-vulkan-drivers-freeworld` do rpmfusion segue de fora: defasado
+(26.2.3 vs 26.2.8 da base) e quebrava o depsolve; RADV stock cobre
+Vulkan.
 
 ## 5. Pacotes essenciais adicionados/garantidos
 

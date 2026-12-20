@@ -10,7 +10,9 @@ configurations:
     notify: true
     install:
       # --- Browsers ---
-      - com.google.Chrome
+      # Google Chrome migrou p/ RPM oficial do repo do Google
+      # (google-chrome-stable no packages.yml) — navegador padrão da ISO,
+      # definido via skel ~/.config/mimeapps.list. Edge continua flatpak.
       - com.microsoft.Edge
       # Firefox RPM foi REMOVIDO da imagem (decisão do usuário).
       # Se um dia quiser Firefox sem RPM, descomente a linha abaixo:
@@ -27,6 +29,7 @@ configurations:
       # --- Remote access ---
       - com.anydesk.Anydesk
       - org.remmina.Remmina
+      - com.rustdesk.RustDesk          # remote desktop (sync máquina atual)
 
       # --- Notas e documentos ---
       - io.anytype.anytype
@@ -35,6 +38,9 @@ configurations:
       - org.kde.drawy
       - com.calibre_ebook.calibre
       - io.github.diegoivan.pdf_metadata_editor
+
+      # --- Áudio ---
+      - org.gnome.Decibels             # reprodutor de áudio do GNOME (waveform)
 
       # --- Imagem, vídeo e discos ---
       - io.gitlab.theevilskeleton.Upscaler

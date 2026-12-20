@@ -1,33 +1,35 @@
 # fedorapi-iso
 
 Imagem Fedora imutável (atomic/bootc) baseada no Bluefin Classic, customizada para:
-- **Desenvolvimento**: Go, Python/uv, Podman, Distrobox, Docker, VS Code/Zed
-- **Dia a dia**: GNOME, Firefox, Flatpaks, impressoras, compartilhamento
-- **Games**: Steam, Gamescope, MangoHud, Wine, RetroDeck, PrismLauncher
+- **Desenvolvimento**: Go (gopls), Python/uv, Podman, Distrobox, Docker, Zed, `gh`, `usage`
+- **Dia a dia**: GNOME, Google Chrome (padrão, RPM oficial), Flatpaks, RustDesk, Sunshine, impressoras
+- **Games**: Steam, Gamescope, MangoHud, Wine, RetroDeck, PrismLauncher, kernel OGC (Bazzite), LatencyFleX
 - **Hardware**: Lenovo Ideapad 3 15ALC6 (Ryzen 5 5500U + Vega 7)
 
 ## Estrutura
 
 ```
 iso/
-├── .github/workflows/
-│   ├── build.yml          # Build da imagem OCI (GHCR)
-│   └── iso.yml            # Geração da ISO bootável
 ├── recipes/
 │   ├── recipe.yml         # Receita principal BlueBuild
-│   ├── packages.yml       # Pacotes RPM layered
+│   ├── packages.yml       # Pacotes RPM layered (+ COPRs/repos/chaves)
 │   ├── flatpaks.yml       # Flatpaks do sistema
 │   └── systemd.yml        # Serviços systemd
 ├── files/
-│   ├── scripts/           # Scripts de customização
-│   ├── systemd/system/    # Units systemd customizados
+│   ├── dnf/               # .repo vendorizados (terra, google-chrome)
+│   ├── scripts/           # Scripts de customização (01-13)
 │   ├── etc/dconf/         # Configurações GNOME
 │   ├── etc/kernel/        # Kernel cmdline (Ideapad)
-│   └── usr/share/         # Plymouth, GDM logo
+│   ├── etc/skel/          # Skeleton do usuário (skel: dconf, ghostty,
+│   │                      #   mimeapps, autostart sunshine, unit user)
+│   └── usr/               # Plymouth, GDM logo, vendor Go, units de user
 ├── Containerfile          # Gerado pelo BlueBuild
 ├── Justfile               # Atalhos de desenvolvimento
 └── README.md
 ```
+
+Os workflows de CI (`build.yml`, `iso.yml`) ficam na raiz do repo
+(`.github/workflows/`), não em `iso/`.
 
 ## Build local
 
@@ -84,6 +86,45 @@ Parâmetros para Ideapad 3 15ALC6 em `files/etc/kernel/cmdline.d/10-ideapad.conf
 
 ### dconf
 Configurações GNOME em `files/etc/dconf/db/local.d/00-user-overrides.db`
+
+### Kernel OGC (padrão)
+A ISO troca o kernel stock pelo **OGC (Open Gaming Collective)** — o
+mesmo kernel gaming do Bazzite (Fedora 45 + patches upstream-first,
+assinado pela Universal Blue). Feito pelo `files/scripts/04-ogc-kernel.sh`,
+que baixa os RPMs da imagem `ghcr.io/ublue-os/akmods:ogc-45-x86_64`
+(tag flutuante = sempre o último kernel OGC) e instala kernel + kmods
+(xone, ryzen_smu) da mesma tag. Bônus: winesync/ntsync e melhor tracking
+de drivers; a chave assinada ajuda no EAC do Fortnite.
+
+> **Secure Boot:** o kernel é assinado pela chave Universal Blue. Com SB
+> ligado, matricule a chave **uma vez** no primeiro boot:
+> `sudo ujust enroll-secure-boot-key` (senão o firmware não boota).
+
+### gtk-theme-sync + auto-adwaita-colors
+- `files/scripts/11-gtk-theme-sync.sh` compila o binário Go vendorizado em
+  `files/usr/lib/fedorapi/gtk-theme-sync/` (cópia de
+  [EmanuProds/gtk-theme-sync](https://github.com/EmanuProds/gtk-theme-sync))
+  e instala em `/usr/local/bin`. A unit de usuário
+  (`files/usr/lib/systemd/user/`) é ativada via skel.
+- O daemon segue o accent/color-scheme do GNOME: regrava o tema do Zed
+  (zedwaita.json), o background dos temas Ghostty `gtk-theme-sync-*`,
+  gtk-theme + settings.ini GTK3/4, copia temas GTK3 p/ Flatpak e troca o
+  **icon-theme** para `Adwaita-<accent>`.
+- `files/scripts/13-adwaita-colors.sh` instala as 10 variantes de ícones
+  [dpejoh/Adwaita-Colors](https://github.com/dpejoh/Adwaita-Colors) (o
+  pacote que a extensão celiopy/auto-adwaita-colors complementa — a
+  extensão é redundante aqui, o gtk-theme-sync já faz o sync) e integra
+  com o MoreWaita (RPM do COPR rivenirvana).
+
+### Navegador padrão
+Google Chrome como **RPM oficial** do repo do Google
+(`google-chrome-stable`, repo vendorizado em `files/dnf/`). Padrão
+definido via `files/etc/skel/.config/mimeapps.list`. Edge continua
+flatpak.
+
+### Sunshine
+RPM do COPR oficial `lizardbyte/stable` + autostart via skel. Credenciais
+definidas na web UI local (https://localhost:47990) no primeiro uso.
 
 ## Diferenças do fedorapi original
 

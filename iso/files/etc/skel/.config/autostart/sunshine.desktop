@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sunshine
+Comment=Game streaming host (inicia com a sessão)
+Exec=/usr/bin/sunshine
+Icon=video-display
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

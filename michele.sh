@@ -54,12 +54,17 @@ done
 step "gtk-theme-sync + titlebar"
 if [ ! -x "$SUH/.local/bin/gtk-theme-sync" ]; then
   clone_repo "https://github.com/EmanuProds/gtk-theme-sync.git" "$CLONES/gtk-theme-sync" 2>/dev/null || true
-  if [ -f "$CLONES/gtk-theme-sync/gtk_theme_sync.py" ]; then
-    install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync/gtk_theme_sync.py" "$SUH/.local/bin/gtk-theme-sync"
-    install -d -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$SUH/.config/systemd/user"
-    [ -f "$CLONES/gtk-theme-sync/units/gtk-theme-sync.service" ] && install -m 644 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync/units/gtk-theme-sync.service" "$SUH/.config/systemd/user/"
-    as_user systemctl --user daemon-reload || true
-    try_warn as_user systemctl --user enable --now gtk-theme-sync.service
+  # repo agora e Go: compila do source (GOPROXY=off, zero deps)
+  if [ -f "$CLONES/gtk-theme-sync/main.go" ] && command -v go >/dev/null 2>&1; then
+    if GOPROXY=off GOCACHE=/tmp/gts-gocache go build -C "$CLONES/gtk-theme-sync" -o "$CLONES/gtk-theme-sync-bin" . 2>/dev/null; then
+      install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync-bin" "$SUH/.local/bin/gtk-theme-sync"
+      install -d -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$SUH/.config/systemd/user"
+      [ -f "$CLONES/gtk-theme-sync/units/gtk-theme-sync.service" ] && install -m 644 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync/units/gtk-theme-sync.service" "$SUH/.config/systemd/user/"
+      as_user systemctl --user daemon-reload || true
+      try_warn as_user systemctl --user enable --now gtk-theme-sync.service
+    else
+      warn "gtk-theme-sync Go build failed"
+    fi
   fi
 fi
 if [ ! -x "$SUH/.local/bin/opencode-desktop-titlebar-patch" ]; then

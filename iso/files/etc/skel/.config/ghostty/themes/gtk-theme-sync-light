@@ -1,7 +1,7 @@
-# Tema gerado pelo ChromaLeon (GNOME Shell extension).
+# Tema gerenciado pelo gtk-theme-sync.
 # Base: Adwaita (oficial do Ghostty) + tint do accent no background.
-# Nao editar a mao: e regravado quando o accent do sistema muda.
-# cursor/selecao seguem neutros de proposito (ver _syncGhosttyTheme).
+# Nao editar a mao: o background e regravado quando o accent muda.
+# cursor/selecao ficam neutros de proposito, como no Zed.
 
 palette = 0=#241f31
 palette = 1=#c01c28

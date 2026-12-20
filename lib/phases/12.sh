@@ -78,14 +78,23 @@ fi
 install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/accent-sync/accent-sync" "$SUH/.local/bin/accent-sync"
 
 # gtk-theme-sync (auto adwaita colors + icon-theme following accent)
+# Agora em Go (repo convertido): compila do source clonado; a unit de
+# usuario e a mesma (ExecStart aponta p/ ~/.local/bin/gtk-theme-sync).
 clone_repo "https://github.com/EmanuProds/gtk-theme-sync.git" "$CLONES/gtk-theme-sync"
-if [ -f "$CLONES/gtk-theme-sync/gtk_theme_sync.py" ]; then
-  install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync/gtk_theme_sync.py" "$SUH/.local/bin/gtk-theme-sync"
-  install -d -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$SUH/.config/systemd/user"
-  install -m 644 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync/units/gtk-theme-sync.service" "$SUH/.config/systemd/user/"
-  as_user systemctl --user daemon-reload || true
-  try_warn as_user systemctl --user enable --now gtk-theme-sync.service
-  ok "gtk-theme-sync installed and enabled"
+if [ -f "$CLONES/gtk-theme-sync/main.go" ] && command -v go >/dev/null 2>&1; then
+  try_warn run_spin "building gtk-theme-sync (Go)" bash -c "cd '$CLONES/gtk-theme-sync' && GOPROXY=off GOCACHE=/tmp/gts-gocache go build -o '$CLONES/gtk-theme-sync-bin' ."
+  if [ -x "$CLONES/gtk-theme-sync-bin" ]; then
+    install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync-bin" "$SUH/.local/bin/gtk-theme-sync"
+    install -d -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$SUH/.config/systemd/user"
+    install -m 644 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync/units/gtk-theme-sync.service" "$SUH/.config/systemd/user/"
+    as_user systemctl --user daemon-reload || true
+    try_warn as_user systemctl --user enable --now gtk-theme-sync.service
+    ok "gtk-theme-sync (Go) installed and enabled"
+  else
+    warn "gtk-theme-sync Go build failed — skipped"
+  fi
+else
+  warn "go or gtk-theme-sync source missing — skipped"
 fi
 # titlebar: binario Go a partir do opencode-hardness (patch/titlebar).
 # Substitui o script Python antigo ocupando o MESMO caminho, para as
