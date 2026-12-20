@@ -123,7 +123,10 @@ echo "-- removendo kernel stock"
 for pkg in kernel kernel-core kernel-modules kernel-modules-core \
            kernel-modules-extra kernel-tools-libs kernel-tools; do
   if rpm -q "$pkg" >/dev/null 2>&1; then
-    rpm -erase "$pkg" --nodeps
+    # ATENÇÃO: `rpm --erase`/`rpm -e` — NUNCA `rpm -erase` (traco único):
+    # o rpm parseia como cluster de curtas e o `-r` vira --root com o
+    # nome do pacote como valor ("arguments to --root must begin with /")
+    rpm -e --nodeps "$pkg"
   fi
 done
 rm -rf /usr/lib/modules
