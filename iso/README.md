@@ -49,25 +49,58 @@ just test
 
 ## CI/CD
 
-O GitHub Actions constrói a imagem diariamente às 04:00 UTC e publica no GHCR:
-- `ghcr.io/EmanuProds/fedorapi:latest`
-- `ghcr.io/EmanuProds/fedorapi:45`
-- `ghcr.io/EmanuProds/fedorapi:stable`
+O GitHub Actions (`build-imagem`) constrói a imagem diariamente às 04:00 UTC
+e a cada push em `main`/`develop`, publicando no GHCR. O BlueBuild tagueia
+como `br-<branch>-<alt-tag>-<fedora>` (a tag estável da branch é atualizada a
+cada build):
+- `ghcr.io/EmanuProds/fedorapi:br-main-stable-45` (produção, após merge)
+- `ghcr.io/EmanuProds/fedorapi:br-develop-stable-45` (canal develop)
+- tags por commit: `<sha>-stable-45`
 
-A ISO é gerada automaticamente após o build ser bem-sucedido.
+### Geração da ISO (`gerar-iso`)
+
+Pipeline **titanoboa** (o mesmo do Bazzite/Bluefin — o antigo isogenerator
+anaconda foi arquivado sem tag F45). O workflow:
+1. Monta o **payload** em `installer/` (Containerfile + build.sh): a imagem
+   publicada + anaconda-live + initramfs com `dmsquash-live` + sessão live
+   GNOME + binários EFI + `iso.yaml` + kickstart que instala a **imagem
+   limpa** via `bootc --source-imgref=containers-storage:...` (os tweaks de
+   live não vazam pro disco) + matrícula MOK da chave Universal Blue no
+   `%post` (senha `universalblue`);
+2. Converte o payload em ISO com `ublue-os/titanoboa` (pinado como no
+   Bazzite);
+3. Publica o artifact `fedorapi-iso` (ISO + sha256, retenção 30 dias).
+
+Roda automaticamente após build verde (workflow na `main`) ou manual via
+`workflow_dispatch` (input `image_tag` opcional).
 
 ## Instalação
 
-### Opção 1: ISO
-1. Baixe a ISO mais recente da release
-2. Grave em um pendrive (BalenaEtcher, Rufus, `dd`)
-3. Boot e instale
+### Opção 1: ISO (Ventoy ou pendrive)
+1. Baixe o artifact `fedorapi-iso` do workflow `gerar-iso` mais recente
+   (Actions → gerar-iso → Artifacts)
+2. Grave no pendrive/Ventoy (ou use o artifact direto)
+3. Boot e instale — o instalador é o **Anaconda padrão**: a instalação usa a
+   imagem limpa do GHCR (requer internet)
 
-### Opção 2: Rebase (a partir de Fedora Atomic existente)
+**Secure Boot**: o ISO já deixa a matrícula da chave Universal Blue agendada
+durante a instalação; no próximo reboot aparece a tela azul **MokManager** →
+`Enroll MOK` → senha **`universalblue`** (único passo manual, exigência do
+firmware). Sem isso o kernel OGC e os kmods (xone/ryzen_smu) não carregam com
+SB ligado. Boot via **Ventoy com SB ligado** exige antes a chave do próprio
+Ventoy matrícula (uma vez por máquina).
+
+### Opção 2: Rebase (a partir de Fedora Atomic/bootc existente)
 ```bash
-sudo bootc switch ghcr.io/EmanuProds/fedorapi:stable
+# produção (após merge em main):
+sudo bootc switch ghcr.io/EmanuProds/fedorapi:br-main-stable-45
+# ou canal develop (antes do merge):
+sudo bootc switch ghcr.io/EmanuProds/fedorapi:br-develop-stable-45
 sudo systemctl reboot
 ```
+Depois, com Secure Boot ligado, matricule a chave uma única vez:
+`sudo ujust enroll-secure-boot-key` (tela azul no reboot, senha
+`universalblue`; o firstboot da imagem também deixa o pedido pronto).
 
 ## Personalizações
 

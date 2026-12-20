@@ -1,0 +1,23 @@
+# Payload da ISO fedorapi (contrato "Container-native ISO" v0.1.0 do
+# titanoboa/bootc-isos). O build roda com:
+#   podman build --cap-add sys_admin --security-opt label=disable ...
+# (mesma invocação do installer/ do Bazzite — o build.sh precisa de
+#  privilégios para o podman interno puxar a imagem limpa)
+#
+# BASE_IMAGE: imagem publicada da fedorapi (a mesma que vira o sistema
+#   instalado). INSTALL_IMAGE_PAYLOAD: imagem LIMPA que o anaconda vai
+#   gravar no disco via kickstart (bootc --source-imgref=containers-
+#   storage:...) — os tweaks de live deste payload NÃO vazam para o
+#   sistema instalado porque a instalação usa esta cópia, não o live.
+
+ARG BASE_IMAGE=ghcr.io/emanuprods/fedorapi:stable
+ARG INSTALL_IMAGE_PAYLOAD=ghcr.io/emanuprods/fedorapi:stable
+
+FROM $BASE_IMAGE
+ARG BASE_IMAGE
+ARG INSTALL_IMAGE_PAYLOAD
+RUN --mount=type=bind,source=./.,target=/src \
+    env \
+    BASE_IMAGE="$BASE_IMAGE" \
+    INSTALL_IMAGE_PAYLOAD="$INSTALL_IMAGE_PAYLOAD" \
+    /src/build.sh
