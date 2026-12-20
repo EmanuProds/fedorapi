@@ -39,3 +39,8 @@ jobs:
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
           push: ${{ github.event_name != 'pull_request' }}
+          # O Containerfile gerado usa um stage "stage-modules" que o CLI
+          # cria como tag local; isso só funciona com o driver podman
+          # (no driver docker-container o buildkit tenta puxar
+          # docker.io/library/stage-modules e falha a resolução).
+          build_opts: "--build-driver podman"
