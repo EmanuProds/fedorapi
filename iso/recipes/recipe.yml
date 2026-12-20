@@ -30,6 +30,12 @@ modules:
   # 1. Instalar pacotes RPM layered
   - from-file: packages.yml
 
+  # 1b. Módulos de kernel (akmods do Universal Blue): xone p/ controles
+  #     Xbox. base main = kernel stock da base Bluefin.
+  - type: akmods
+    install:
+      - xone
+
   # 2. Instalar flatpaks do sistema
   - from-file: flatpaks.yml
 

@@ -17,12 +17,19 @@ repos:
   - https://copr.fedorainfracloud.org/coprs/pgdev/zed/repo/fedora-%OS_VERSION%/pgdev-zed-fedora-%OS_VERSION%.repo
   - https://copr.fedorainfracloud.org/coprs/atim/starship/repo/fedora-%OS_VERSION%/atim-starship-fedora-%OS_VERSION%.repo
   - https://download.docker.com/linux/fedora/docker-ce.repo
+  - https://copr.fedorainfracloud.org/coprs/shadowblip/InputPlumber/repo/fedora-%OS_VERSION%/shadowblip-InputPlumber-fedora-%OS_VERSION%.repo
+  - https://copr.fedorainfracloud.org/coprs/jackgreiner/lsfg-vk-git/repo/fedora-%OS_VERSION%/jackgreiner-lsfg-vk-git-fedora-%OS_VERSION%.repo
+  - https://copr.fedorainfracloud.org/coprs/shdwchn10/ryzenadj/repo/fedora-%OS_VERSION%/shdwchn10-ryzenadj-fedora-%OS_VERSION%.repo
   - rpmfusion-free.repo
   - rpmfusion-nonfree.repo
+  - terra.repo
 install:
   # Release RPMs do RPM Fusion: deixam os .repo oficiais na imagem final
   - https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-%OS_VERSION%.noarch.rpm
   - https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-%OS_VERSION%.noarch.rpm
+  # terra-release idem: sobrescreve o terra.repo vendorizado (build-only)
+  - terra-release
+  - terra-gpg-keys
   # --- Terminal e editores ---
   # gnome-terminal removido (substituído pelo Ghostty, ver 02-removals.sh)
   - ghostty
@@ -90,21 +97,21 @@ install:
 
   # --- Gaming (pacotes do Bazzite, aprovados pelo usuário) ---
   # Todos conferidos nos repos do Fedora 45 (dnf list --available).
-  - umu-launcher                     # Proton p/ jogos Windows fora do Steam (Epic etc)
-  - vkbasalt                         # efeitos Vulkan (sharpen/AA) — padrao Bazzite
+  - umu-launcher                     # Proton p/ jogos Windows fora do Steam (Epic etc) — Terra
+  - vkBasalt                         # efeitos Vulkan (nome c/ B maiúsculo no Fedora!)
   - vulkan-tools                     # vulkaninfo
   - protontricks                     # ajustes por jogo (RPM; flatpak tambem na lista)
-  - lsfg-vk                          # frame generation (requer Lossless Scaling pago)
+  - lsfg-vk                          # frame generation (requer Lossless Scaling pago) — COPR jackgreiner
   - mesa-vulkan-drivers-freeworld    # Vulkan p/ Vega 7 (garantido; Bazzite usa freeworld)
-  - inputplumber                     # framework de controles (mesmo do SteamOS)
-  - xone                             # controle Xbox (userspace; kmod via akmods)
+  - inputplumber                     # framework de controles (mesmo do SteamOS) — COPR shadowblip
+  # xone NAO entra aqui: modulo de kernel via akmods no recipe (passo 1b)
+  - ryzenadj                         # TDP do Ryzen (Ideapad: contorna bug do ventilador) — COPR shdwchn10
   - tuned                            # perfis de energia/performance
   - tuned-ppd                        # integracao tuned <-> power-profiles-daemon
   - bees                             # dedupe de dados (prefixes Wine) — servico precisa de config
   - duperemove                       # idem, deduplicacao de arquivos
-  # latencyflex, obs-vkcapture e ryzenadj NAO estao nos repos padrao do
-  # Fedora 45 (precisam de COPR do Bazzite/ublue-os/packages) — ficam de
-  # fora ate o repo ser adicionado na imagem. Ver REMOVALS.md (secao Bazzite).
+  # latencyflex e obs-vkcapture seguem FORA: sem COPR confirmado p/ F45
+  # (ublue-os/packages nao os tem; jackgreiner testado nao tinha latencyflex).
 
   # --- Wine e compatibilidade Windows ---
   - wine-core

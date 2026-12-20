@@ -154,8 +154,9 @@ for pkg in "${REMOVALS[@]}"; do
   fi
 done
 
-# Repos COPR usados só p/ instalar pacotes no build (ghostty/zed/starship):
-# os .repo correspondentes não vão para a imagem final.
-rm -f /etc/yum.repos.d/*ghostty* /etc/yum.repos.d/*pgdev* /etc/yum.repos.d/*atim*starship* 2>/dev/null || true
+# Repos COPR usados só p/ instalar pacotes no build (ghostty/zed/starship/
+# InputPlumber/lsfg-vk/ryzenadj): os .repo correspondentes não vão para a
+# imagem final. Oficiais (docker/rpmfusion/terra via pacotes de release) ficam.
+rm -f /etc/yum.repos.d/*ghostty* /etc/yum.repos.d/*pgdev* /etc/yum.repos.d/*atim*starship* /etc/yum.repos.d/*shadowblip* /etc/yum.repos.d/*jackgreiner* /etc/yum.repos.d/*shdwchn10* 2>/dev/null || true
 
 echo "removals concluído: ${REMOVED} removidos, ${SKIPPED} já ausentes"
