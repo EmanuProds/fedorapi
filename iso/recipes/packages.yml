@@ -36,7 +36,6 @@ repos:
     - https://download.copr.fedorainfracloud.org/results/shdwchn10/ryzenadj/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/kylegospo/LatencyFleX/pubkey.gpg
     - https://dl.google.com/linux/linux_signing_key.pub
     - https://download.docker.com/linux/fedora/gpg
   copr:
@@ -48,7 +47,6 @@ repos:
     - shdwchn10/ryzenadj
     - lizardbyte/stable
     - rivenirvana/morewaita-icon-theme
-    - kylegospo/LatencyFleX
   files:
     add:
       - https://download.docker.com/linux/fedora/docker-ce.repo
@@ -150,11 +148,10 @@ install:
     # 04-ogc-kernel.sh (akmods-extra) — destrava as funções SMU do ryzenadj
     - bees                             # dedupe de dados (prefixes Wine) — servico precisa de config
     - duperemove                       # idem, deduplicacao de arquivos
-    # LatencyFleX: EOL upstream (o Bazzite o removeu na 43 em favor do
-    # AMD Anti-Lag), mas o pedido do usuário é explícito — o COPR
-    # kylegospo tem build p/ F45 do layer Vulkan. obs-vkcapture segue
-    # FORA (não pedido; COPR bazzite-org sem build p/ F45).
-    - latencyflex-vulkan-layer         # layer de redução de latência — COPR kylegospo
+    # LatencyFleX: FORA por decisão do usuário (seguir o padrão Bazzite,
+    # que o removeu na 43 — projeto EOL upstream, substituído pelo AMD
+    # Anti-Lag). obs-vkcapture também fora (COPR bazzite-org sem build
+    # p/ F45 e não pedido).
 
     # --- Wine e compatibilidade Windows ---
     - wine-core

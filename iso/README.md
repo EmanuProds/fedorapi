@@ -3,7 +3,7 @@
 Imagem Fedora imutável (atomic/bootc) baseada no Bluefin Classic, customizada para:
 - **Desenvolvimento**: Go (gopls), Python/uv, Podman, Distrobox, Docker, Zed, `gh`, `usage`
 - **Dia a dia**: GNOME, Google Chrome (padrão, RPM oficial), Flatpaks, RustDesk, Sunshine, impressoras
-- **Games**: Steam, Gamescope, MangoHud, Wine, RetroDeck, PrismLauncher, kernel OGC (Bazzite), LatencyFleX
+- **Games**: Steam, Gamescope, MangoHud, Wine, RetroDeck, PrismLauncher, kernel OGC (Bazzite)
 - **Hardware**: Lenovo Ideapad 3 15ALC6 (Ryzen 5 5500U + Vega 7)
 
 ## Estrutura
@@ -96,9 +96,22 @@ que baixa os RPMs da imagem `ghcr.io/ublue-os/akmods:ogc-45-x86_64`
 (xone, ryzen_smu) da mesma tag. Bônus: winesync/ntsync e melhor tracking
 de drivers; a chave assinada ajuda no EAC do Fortnite.
 
-> **Secure Boot:** o kernel é assinado pela chave Universal Blue. Com SB
-> ligado, matricule a chave **uma vez** no primeiro boot:
-> `sudo ujust enroll-secure-boot-key` (senão o firmware não boota).
+> **Secure Boot:** o kernel OGC e os kmods (xone/ryzen_smu) são assinados
+> pela chave Universal Blue. Com SB ligado a matrícula é necessária **uma
+> única vez** (vale para sempre, incluindo updates de imagem):
+> 1. O firstboot (`fedorapi-firstboot.sh`) já deixa o pedido pronto
+>    automaticamente (`mokutil --import` da chave da imagem) — o
+>    instalador da ISO também tenta o estágio;
+> 2. No **próximo reboot** aparece a tela azul **MokManager**:
+>    `Enroll MOK` → `Continue` → `Yes` → senha pública **`universalblue`**
+>    → `Reboot`. A confirmação na tela é sempre manual (exigência do
+>    firmware).
+>
+> Alternativa manual a qualquer momento: `sudo ujust enroll-secure-boot-key`.
+> Com SB **desligado** dá para instalar normalmente e matricular depois
+> (MOK aceita matrícula com SB off) e só então ligar o SB na BIOS.
+> Boot via **Ventoy com SB ligado** exige a chave do próprio Ventoy
+> matrícula (ou instale com SB off e matricule depois).
 
 ### gtk-theme-sync + auto-adwaita-colors
 - `files/scripts/11-gtk-theme-sync.sh` compila o binário Go vendorizado em

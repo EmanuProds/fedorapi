@@ -160,12 +160,12 @@ Direto dos repos do Fedora 45 (conferido com `dnf list --available`):
 precisam de arquivo de configuração próprio antes de ligar).
 **Atualização dez/2026:** `ryzenadj` entrou (COPR shdwchn10) e o
 `kmod-ryzen_smu` pré-buildado para o kernel OGC entra pelo
-04-ogc-kernel.sh (akmods-extra). `latencyflex` também entrou a pedido
-explícito do usuário — COPR `kylegospo/LatencyFleX` (tem build p/ F45;
-o projeto está EOL upstream e o Bazzite o removeu na 43 em favor do
-AMD Anti-Lag — o layer coexiste com outros via env var). `ryzenadj`
-seguia pendente de COPR; `obs-vkcapture` segue FORA (COPR bazzite-org
-sem build p/ F45 e não pedido).
+04-ogc-kernel.sh (akmods-extra). `latencyflex` chegou a entrar a pedido
+do usuário (COPR `kylegospo/LatencyFleX`, único com build p/ F45), mas
+saiu na sequência por decisão dele — **seguir o padrão Bazzite**, que o
+removeu na 43 (projeto EOL upstream, substituído pelo AMD Anti-Lag).
+`obs-vkcapture` segue FORA (COPR bazzite-org sem build p/ F45 e não
+pedido).
 Não aplicável ao Ideapad (handheld/tela): SteamOS-Manager,
 OpenGamepadUI, PowerStation, Gaming Mode, HDR/VRR, ROCm.
 
