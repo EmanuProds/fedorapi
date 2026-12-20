@@ -50,3 +50,8 @@ modules:
     system:
       enabled:
         - fedorapi-firstboot.service
+
+  # 7. Assinatura cosign: instala políticas de verificação na imagem.
+  #    Lê a chave pública de cosign.pub (raiz do projeto iso/ e do repo).
+  #    A chave privada vive só no segredo SIGNING_SECRET do GitHub.
+  - type: signing

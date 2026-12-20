@@ -1,0 +1,41 @@
+name: build-imagem
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'iso/**'
+      - '.github/workflows/build.yml'
+      - 'cosign.pub'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'iso/**'
+  schedule:
+    # Reconstrói diariamente às 04:00 UTC (pega updates do Bluefin/Fedora
+    # e publica imagem nova; o uupd atualiza as máquinas sozinho)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Action oficial do BlueBuild: build (BlueBuild CLI) + push GHCR +
+      # assinatura cosign com o segredo SIGNING_SECRET. A receita fica
+      # em iso/recipes/recipe.yml (working_directory ./iso).
+      # Repo público => runner hospedado sem custo de minutos.
+      - name: Build, push e assinatura (BlueBuild)
+        uses: blue-build/github-action@v1
+        with:
+          recipe: recipe.yml
+          working_directory: ./iso
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+          push: ${{ github.event_name != 'pull_request' }}

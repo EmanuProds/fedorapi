@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows: ["build-imagem"]
     types: [completed]
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 env:
@@ -13,13 +13,22 @@ env:
 
 jobs:
   iso:
-    runs-on: [self-hosted, linux, x64]
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    
+    runs-on: ubuntu-latest
+    # workflow_dispatch nao tem workflow_run: roda manual ou apos build ok
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: read
+      packages: read
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      
+
+      - name: Login no GHCR (imagem pública, mas garante o pull)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login $REGISTRY \
+            -u ${{ github.actor }} --password-stdin || true
+
       - name: Gerar ISO
         run: |
           podman run --rm --privileged \
@@ -29,17 +38,10 @@ jobs:
             -e IMAGE_TAG=stable \
             -e VARIANT=Bluefin \
             ghcr.io/ublue-os/isogenerator:45
-      
+
       - name: Upload da ISO
         uses: actions/upload-artifact@v4
         with:
           name: fedorapi-iso
-          path: iso/fedorapi.iso
+          path: fedorapi.iso
           retention-days: 30
-      
-      - name: Publicar release (opcional)
-        if: github.ref == 'refs/heads/main'
-        run: |
-          # Se quiser publicar como release, descomente e configure
-          # gh release create ...
-          echo "ISO gerada: fedorapi.iso"
