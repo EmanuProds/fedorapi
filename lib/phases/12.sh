@@ -128,8 +128,7 @@ else
 fi
 
 # omniroute unit (if not created / or outdated path)
-if [ ! -f "$SUH/.config/systemd/user/omniroute.service" ] || grep -q 'mise/shims/omniroute' "$SUH/.config/systemd/user/omniroute.service"; then
-  cat > "$SUH/.config/systemd/user/omniroute.service" <<'EOF'
+if [ ! -f "$SUH/.config/systemd/user/omniroute.service" ] || grep -q 'mise/shims/omniroute' "$SUH/.config/systemd/user/omniroute.service"; then  cat > "$SUH/.config/systemd/user/omniroute.service" <<'EOF'
 [Unit]
 Description=OmniRoute (local AI gateway)
 After=network-online.target

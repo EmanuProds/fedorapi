@@ -110,8 +110,7 @@ as_user() {
   runuser -u "$SUDO_USER" -- env \
     HOME="$SUH" XDG_RUNTIME_DIR="/run/user/$UID_R" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID_R/bus" \
-    PATH="$SUH/.bun/bin:$SUH/.local/bin:$SUH/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin" \
-    "$@"
+    PATH="$SUH/.bun/bin:$SUH/.local/bin:/usr/local/bin:/usr/bin:/bin" \    "$@"
 }
 
 clone_repo() {

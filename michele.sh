@@ -26,8 +26,7 @@ fi
 PHASES=(
   "01:Third-party repos (Terra, RPM Fusion, COPRs, Docker CE)"
   "02:Removal of pre-installed bloatware"
-  "03:Mise + Bun + Python/uv (toolchains)"
-  "04:dnf packages + opencode/omniroute/sunshine/runtime"
+  "03:Bun + Python/uv (toolchains)"  "04:dnf packages + opencode/omniroute/sunshine/runtime"
   "05:Codecs and video acceleration (Radeon)"
   "07:systemd services + tailscale"
   "08:Flathub + flatpaks"
@@ -70,13 +69,10 @@ if [ ! -x "$SUH/.local/bin/opencode-desktop-titlebar-patch" ]; then
   fi
 fi
 
-# Kernel CachyOS como padrao (sem tuning/snapper).
-step "Kernel CachyOS (default)"
-if ! rpm -q kernel-cachyos-lto >/dev/null 2>&1; then
-  try_warn dnf install -y kernel-cachyos-lto kernel-cachyos-lto-devel-matched || true
-fi
-kdef=$(ls /boot 2>/dev/null | grep 'vmlinuz.*cachy' | sort -V | tail -1 || true)
-if [ -n "$kdef" ]; then try_warn grubby --set-default="/boot/$kdef" || true; ok "default kernel: $kdef"; else warn "no cachy kernel in /boot"; fi
+# Kernel Fedora stock como padrao (sem tuning/snapper).
+step "Kernel Fedora stock (default)"
+kdef=$(ls /boot 2>/dev/null | grep 'vmlinuz-.*\.fc[0-9]' | grep -v cachy | sort -V | tail -1 || true)
+if [ -n "$kdef" ]; then try_warn grubby --set-default="/boot/$kdef" || true; ok "default kernel: $kdef"; else warn "no Fedora stock kernel in /boot"; fi
 
 step "Cleanup"
 opencode_cli_heal

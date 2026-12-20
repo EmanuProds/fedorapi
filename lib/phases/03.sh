@@ -1,12 +1,6 @@
-# Phase 3: mise (ready to use) + Bun (global) + Python/uv.
+# Phase 3: Bun (global) + Python/uv (toolchains). No mise, no npm/pipx.
 
 _f0=$FAIL_COUNT
-# mise: install the binary only, ready to be used (no toolchains via mise).
-as_user bash -c 'curl -fsSL https://mise.run | sh' || warn "mise.run failed"
-if [ -x "$SUH/.local/bin/mise" ]; then
-  ok "mise installed ($SUH/.local/bin/mise) — toolchains are managed by the user"
-  ln -sfn "$SUH/.local/bin/mise" /usr/local/bin/mise 2>/dev/null || true
-fi
 
 # Bun: global install (official installer) — mandatory runtime for node/npm/etc.
 if [ ! -x "$SUH/.bun/bin/bun" ]; then
@@ -16,6 +10,23 @@ if [ -x "$SUH/.bun/bin/bun" ]; then
   ln -sfn "$SUH/.bun/bin/bun" /usr/local/bin/bun 2>/dev/null || true
   ln -sfn "$SUH/.bun/bin/bunx" /usr/local/bin/bunx 2>/dev/null || true
   ok "bun installed ($SUH/.bun/bin/bun)"
+
+  # node runs via bun (no separate nodejs). Wrapper keeps --version working.
+  install -d -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$SUH/.local/bin"
+  cat > "$SUH/.local/bin/node" <<NODEEOF
+#!/usr/bin/env bash
+# node shim backed by Bun (npm removed; node runs via bun)
+case "\$1" in
+  --version|-v|version)
+    exec "$SUH/.bun/bin/bun" -e 'console.log(process.version)'
+    ;;
+esac
+exec "$SUH/.bun/bin/bun" "\$@"
+NODEEOF
+  chmod +x "$SUH/.local/bin/node"
+  chown "$SUDO_USER:$(id -gn "$SUDO_USER")" "$SUH/.local/bin/node"
+  ln -sfn "$SUH/.local/bin/node" /usr/local/bin/node 2>/dev/null || true
+  ok "node shim (bun-backed) installed"
 else
   warn "bun not installed"
 fi
@@ -23,16 +34,6 @@ fi
 # Python: system package (dnf) + uv (dnf) for global tooling.
 command -v python3 >/dev/null 2>&1 && ok "python3 available ($(python3 --version))" || warn "python3 not found"
 command -v uv >/dev/null 2>&1 && ok "uv available ($(uv --version))" || warn "uv not found (install via dnf)"
-
-
-# shims for /usr/local/bin (mise itself, if present)
-if [ -d "$SUH/.local/share/mise/shims" ]; then
-  for shim in mise; do
-    [ -e "$SUH/.local/share/mise/shims/$shim" ] || continue
-    ln -sfn "$SUH/.local/share/mise/shims/$shim" "/usr/local/bin/$shim"
-  done
-  ok "mise shims exposed in /usr/local/bin"
-fi
 
 # Bun globals from npm.txt (opencode CLI, prettier, etc.) — bun is the mandatory runtime.
 if [ -x "$SUH/.bun/bin/bun" ] && [ -s "$LISTS/npm.txt" ]; then
@@ -44,8 +45,19 @@ if [ -x "$SUH/.bun/bin/bun" ] && [ -s "$LISTS/npm.txt" ]; then
   else
     ok "bun globals already installed — skipping"
   fi
-  # bun does not run the @opencode/cli postinstall by default: link the native
-  # binary so `opencode` is the real program, not the "not run" stub.
   opencode_cli_heal
 fi
+
+# uv tools (python tooling) — replaces pipx.
+if command -v uv >/dev/null 2>&1; then
+  rpm_installed python3-devel || try_warn dnf install -y python3-devel
+  for t in basedpyright ruff ty graphifyy; do
+    if as_user uv tool list 2>/dev/null | grep -q "^$t "; then
+      ok "uv tool $t already installed — skipping"
+    else
+      try_warn run_spin "uv tool install $t" as_user uv tool install --force "$t"
+    fi
+  done
+fi
+
 phase_end "$_f0" "toolchains ready"

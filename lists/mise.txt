@@ -1,8 +1,0 @@
-# mise.txt — toolchain installed via mise (mise must be present first via dnf/curl)
-node@lts
-bun@latest
-usage@latest
-go@latest
-pipx@latest
-gh@latest
-gcloud@latest

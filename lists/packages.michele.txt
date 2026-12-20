@@ -1,16 +1,4 @@
-## --- CachyOS kernel and optimizations (bieszczaders COPR) ---
-## cachyos-settings is deliberately LEFT OUT of here: it provides/obsoletes
-## zram-generator-defaults and dnf5 aborts 'dnf install' when both land in the
-## same transaction ("conflicting requests"). The swap is done by the script
-## itself, in phase 3 (the "cachy kernel glue" block).
-kernel-cachyos-lto                  # BORE 1000 Hz kernel + ThinLTO + NTSync + sched-ext (x86-64-v3 ✓ on the 5500U)
-kernel-cachyos-lto-devel-matched    # kernel headers, to build DKMS modules
-scx-scheds                         # sched-ext schedulers
-scx-tools                          # scxctl/scx_loader (scheduler control)
-scx-manager                        # scheduler GUI
-ananicy-cpp                        # automatic priority daemon
-cachyos-ananicy-rules              # CachyOS nice rules
-libdnf5-plugin-actions             # keeps the newest cachy kernel as the default boot entry
+## --- Fedora stock kernel (default) ---
 
 ## --- Terra tools (fyralabs repo, updated via dnf) ---
 ghostty                            # terminal

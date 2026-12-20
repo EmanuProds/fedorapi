@@ -77,8 +77,7 @@ else
   warn "opencode-desktop-update.sh not found in fedorapi — skipping"
 fi
 
-# omniroute (bun global, via mise)
-if omniroute_installed; then
+# omniroute (bun global)if omniroute_installed; then
   ok "omniroute already installed — skipping"
 else
   try_warn run_spin "installing omniroute" as_user bash -c 'export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"; bun add -g --allow-scripts=omniroute,keytar,onnxruntime-node,@parcel/watcher,@swc/core,protobufjs,esbuild,sharp omniroute'

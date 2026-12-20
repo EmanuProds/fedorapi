@@ -7,5 +7,4 @@ snapper-timeline.timer
 snapper-cleanup.timer
 fstrim.timer
 earlyoom.service
-ananicy-cpp.service
 tailscaled.service

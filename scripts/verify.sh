@@ -17,7 +17,7 @@ bad() { echo "FAIL : $1"; fail=1; }
 # --- 1. lists present and non-empty
 for f in lists/packages.txt lists/removals.txt \
          lists/phases.txt lists/repos.txt lists/extensions.txt lists/flatpak.txt \
-         lists/services.txt lists/mise.txt lists/npm.txt; do
+         lists/services.txt lists/npm.txt; do
   [ -s "$R/$f" ] && ok "list $f" || bad "list $f missing/empty"
 done
 
@@ -59,6 +59,8 @@ grep -q 'credential.helper' "$R/lib/phases/16.sh" && ok "git: enables credential
 grep -q '\[y/n\]' "$R/lib/phases/16.sh" && ok "git: asks the y/n credentials question" || bad "git without y/n question"
 grep -q '"16:Git' "$R/install.sh" && ok "install.sh registers phase 16" || bad "install.sh without phase 16"
 ! grep -rq 'pip install' "$R/lib" "$R/install.sh" && ok "no pip install (PEP 668)" || bad "pip install present"
+grep -q 'mise.run' "$R/lib/phases/03.sh" && bad "phase 03 still installs mise" || ok "phase 03: no mise"
+grep -q 'pipx@' "$R/lists"/* 2>/dev/null && bad "pipx still listed" || ok "no pipx in lists"
 for repo in "$DOTFILES" "$ACCENT" "$TITLEBAR"; do
   grep -rq "$repo" "$R/lib" "$R/install.sh" && ok "URL in the script: $(basename "$repo" .git)" \
     || bad "URL missing in the script: $repo"

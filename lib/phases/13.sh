@@ -1,20 +1,6 @@
-# Phase 13: tuning (cachy kernel glue + split-lock + lockdown + BBR3 + min_free + shader + ananicy + wifi + snapper + grub-btrfs + secure boot + fwupd).
+# Phase 13: tuning (split-lock + lockdown + BBR + min_free + shader + wifi + snapper + grub-btrfs + secure boot + fwupd).
 
 _f0=$FAIL_COUNT
-
-# cachy kernel glue (moved out of packages)
-if ! rpm -q cachyos-settings >/dev/null 2>&1; then
-  if rpm -q zram-generator-defaults >/dev/null 2>&1; then try_warn dnf swap -y zram-generator-defaults cachyos-settings
-  else try_warn dnf install -y cachyos-settings; fi
-fi
-try_warn dracut -f
-try_warn setsebool -P domain_kernel_load_modules on
-mkdir -p /etc/dnf/libdnf5-plugins/actions.d
-cat > /etc/dnf/libdnf5-plugins/actions.d/cachy-default.actions <<'EOF'
-post_transaction:kernel*:in::/usr/bin/sh -c /usr/bin/grubby\ --set-default=/boot/$(ls\ /boot\ |\ grep\ vmlinuz.*cachy\ |\ sort\ -V\ |\ tail\ -1)
-EOF
-kdef=$(ls /boot 2>/dev/null | grep 'vmlinuz.*cachy' | sort -V | tail -1 || true)
-if [ -n "$kdef" ]; then try_warn grubby --set-default="/boot/$kdef"; ok "default kernel: $kdef"; else warn "no cachy kernel in /boot"; fi
 
 # split-lock
 if grubby --info=ALL 2>/dev/null | grep -q 'split_lock_detect=off'; then
@@ -42,17 +28,25 @@ else
   ok "suspend-to-idle enabled"
 fi
 
-# BBR3
+# iommu para EAC (AMD)
+if grubby --info=ALL 2>/dev/null | grep -q 'amd_iommu=on'; then
+  ok "amd_iommu=on already applied — skipping"
+else
+  try_warn grubby --update-kernel=ALL --args="amd_iommu=on"
+  ok "amd_iommu=on applied"
+fi
+
+# BBR
 install -d -m 755 /etc/sysctl.d
 cat > /etc/sysctl.d/90-fedorapi-tuning.conf <<'EOF'
 net.core.default_qdisc = fq
-net.ipv4.tcp_congestion_control = bbr3
+net.ipv4.tcp_congestion_control = bbr
 net.ipv4.tcp_mtu_probing = 1
 EOF
-modprobe tcp_bbr3 2>/dev/null || true
+modprobe tcp_bbr 2>/dev/null || true
 try_warn sysctl --system
-if [ "$(cat /proc/sys/net/ipv4/tcp_congestion_control 2>/dev/null)" = "bbr3" ]; then ok "BBR3 active + MTU probing on"
-else warn "BBR3 did not stick as congestion control"; fi
+if [ "$(cat /proc/sys/net/ipv4/tcp_congestion_control 2>/dev/null)" = "bbr" ]; then ok "BBR active + MTU probing on"
+else warn "BBR did not stick as congestion control"; fi
 
 # min_free_kbytes
 cat > /usr/local/bin/set-min-free-mem.sh <<'EOF'
@@ -94,11 +88,7 @@ else
   ok "AMD shader cache enlarged to 12G"
 fi
 
-# ananicy
-if rpm_installed ananicy-cpp; then
-  if [ -d /etc/ananicy.d/00-default ]; then ok "ananicy-cpp with CachyOS rules active"
-  else warn "ananicy-cpp installed but without rules"; fi
-else warn "ananicy-cpp not installed"; fi
+
 
 # wifi
 if lspci 2>/dev/null | grep -qiE '10ec:c8(22|2f)'; then

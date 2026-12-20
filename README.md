@@ -1,7 +1,7 @@
 # fedorapi — Fedora Post-Installation
 
 Post-installation script that turns a fresh **Fedora 44+ Workstation** into a
-reproduction of a personal desktop: apps, GNOME extensions, CachyOS kernel,
+reproduction of a personal desktop: apps, GNOME extensions, Fedora stock kernel,
 accent theming pipeline and OpenCode workspace.
 
 Designed for **dnf5** (Fedora 41+) and the current stable release.
