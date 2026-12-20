@@ -9,6 +9,7 @@ system:
     - docker.service
     - libvirtd.service
     - inputplumber.service
+    - input-remapper.service   # unit de SISTEMA no Fedora (base Bluefin já habilita; explícito)
     - fedorapi-firstboot.service
   
   disabled:
@@ -19,7 +20,6 @@ system:
     # Mask services que não devem rodar
     - firewalld.service
 
-# Serviços do usuário
+# Serviços do usuário (nenhum por ora — input-remapper é de sistema)
 user:
-  enabled:
-    - input-remapper.service
+  enabled: []
