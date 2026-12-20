@@ -1,9 +1,0 @@
-# RPM Fusion Free — arquivo de repo USADO SÓ NO BUILD.
-# O pacote rpmfusion-free-release (instalado na mesma transação)
-# sobrescreve este arquivo pelo oficial com gpgcheck=1 na imagem final.
-[rpmfusion-free]
-name=RPM Fusion Free $releasever - $basearch
-metalink=https://mirrors.rpmfusion.org/metalink?repo=free-fedora-$releasever&arch=$basearch
-enabled=1
-gpgcheck=0
-repo_gpgcheck=0

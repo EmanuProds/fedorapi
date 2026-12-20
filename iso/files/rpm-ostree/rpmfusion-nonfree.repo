@@ -1,9 +1,0 @@
-# RPM Fusion Nonfree — arquivo de repo USADO SÓ NO BUILD.
-# O pacote rpmfusion-nonfree-release (instalado na mesma transação)
-# sobrescreve este arquivo pelo oficial com gpgcheck=1 na imagem final.
-[rpmfusion-nonfree]
-name=RPM Fusion Nonfree $releasever - $basearch
-metalink=https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-$releasever&arch=$basearch
-enabled=1
-gpgcheck=0
-repo_gpgcheck=0
