@@ -50,4 +50,42 @@ if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
   cp /usr/share/pixmaps/fedorapi.png \
      /usr/share/ublue-os/bluefin-logos/bluefin.png
 fi
+
+# MOTD do terminal (banner "Welcome to Bluefin" + imagem no topo):
+# template.md tem o texto/link literais; a linha da imagem vem de
+# image-info.json (image-ref/image-tag via env.sh do motd).
+if [ -f /usr/share/ublue-os/motd/template.md ]; then
+  sed -i \
+    -e 's/Welcome to Bluefin/Welcome to FedoraPI/' \
+    -e 's|https://issues.projectbluefin.io|https://github.com/EmanuProds/fedorapi/issues|' \
+    -e 's|https://ask.projectbluefin.io|https://github.com/EmanuProds/fedorapi/discussions|' \
+    -e 's|https://docs.projectbluefin.io|https://github.com/EmanuProds/fedorapi|' \
+    /usr/share/ublue-os/motd/template.md
+fi
+if [ -f /usr/share/ublue-os/image-info.json ]; then
+  python3 - <<'PYEOF'
+import json
+p = "/usr/share/ublue-os/image-info.json"
+try:
+    d = json.load(open(p, encoding="utf-8"))
+    d["image-name"] = "fedorapi"
+    d["image-vendor"] = "emanuprods"
+    d["image-ref"] = "ostree-image-signed:docker://ghcr.io/emanuprods/fedorapi"
+    json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
+except Exception as e:
+    print(f"WARN: image-info.json: {e}")
+PYEOF
+fi
+
+# Fastfetch: a base força a config Bluefin via alias no profile.d
+# (alias fastfetch='ublue-fastfetch') e vendor_conf no fish — remove o
+# alias p/ valer a config do usuário (skel, com logo Fedora).
+if [ -f /etc/profile.d/ublue-fastfetch.sh ]; then
+  sed -i "/alias fastfetch=/d; /alias neofetch=/d; /alias neowofetch=/d" \
+    /etc/profile.d/ublue-fastfetch.sh
+fi
+if [ -f /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish ]; then
+  printf '%s\n' '# desabilitado pelo FedoraPI (usa a config do usuário)' \
+    > /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
+fi
 exit 0
