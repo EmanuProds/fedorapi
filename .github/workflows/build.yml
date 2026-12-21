@@ -39,6 +39,28 @@ jobs:
         with:
           persist-credentials: false
 
+      # Runner persistente: o github.token EXPIRA ao fim do job, mas o
+      # login do build anterior deixa a credencial MORTA em
+      # ~/.docker/config.json (o CLI do BlueBuild loga o podman no ghcr.io
+      # com BB_PASSWORD no início do build). O pull seguinte (stage-
+      # modules, anônimo) apresentava o token expirado e levava
+      # "403 Forbidden: Requesting bearer token" (build de 1cdf4d1,
+      # 21/12/2026). Limpamos a entrada do ghcr.io no início de todo job;
+      # o step de build faz login com token fresco antes do push.
+      - name: Limpar credencial stale do GHCR (runner persistente)
+        run: |
+          podman logout ghcr.io >/dev/null 2>&1 || true
+          for f in "$HOME/.docker/config.json" "$HOME/.config/containers/auth.json" "${XDG_RUNTIME_DIR:-/run/user/0}/containers/auth.json"; do
+            if [ -f "$f" ]; then
+              tmp="$(mktemp)"
+              if jq 'del(.auths["ghcr.io"])' "$f" > "$tmp" 2>/dev/null; then
+                mv "$tmp" "$f"
+              else
+                rm -f "$tmp"
+              fi
+            fi
+          done
+
       # Releases com asset versionado (usage, FreeLLMAPI) exigem a URL
       # "latest" resolvida via API do GitHub. Resolvido AQUI, no runner,
       # com github.token autenticado (5000 req/h) — os scripts do build
