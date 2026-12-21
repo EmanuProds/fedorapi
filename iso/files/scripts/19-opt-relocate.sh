@@ -58,6 +58,44 @@ if [ -d /usr/lib/FreeLLMAPI ] \
     cp "$ICON_SRC" /usr/share/icons/hicolor/512x512/apps/freellmapi-desktop.png
     gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
     echo "freellmapi: ícone instalado a partir de $ICON_SRC"
+  elif [ -f /usr/lib/FreeLLMAPI/resources/app.asar ]; then
+    # Ícone só dentro do app.asar (assets/appicon_1024.png no build
+    # atual): extrai a maior entrada *icon*.png do header do asar.
+    if python3 - <<'PYEOF'; then
+import json, os, struct, sys
+asar = "/usr/lib/FreeLLMAPI/resources/app.asar"
+dest = "/usr/share/icons/hicolor/512x512/apps/freellmapi-desktop.png"
+try:
+    data = open(asar, "rb").read()
+    hsize = struct.unpack("<I", data[4:8])[0]
+    jlen = struct.unpack("<I", data[12:16])[0]
+    hdr = json.loads(data[16:16+jlen])
+    base = 8 + hsize
+    hits = []
+    def walk(node, prefix):
+        for name, e in (node.get("files") or {}).items():
+            path = f"{prefix}/{name}" if prefix else name
+            if "files" in e:
+                walk(e, path)
+            elif "icon" in path.lower() and path.lower().endswith((".png", ".svg")):
+                hits.append((e.get("size", 0), path, int(e.get("offset", 0))))
+    walk(hdr, "")
+    if not hits:
+        sys.exit(1)
+    hits.sort(reverse=True)
+    size, path, off = hits[0]
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    open(dest, "wb").write(data[base+off:base+off+size])
+    print(f"asar: {path} ({size} bytes)")
+except Exception as e:
+    print(f"asar extract falhou: {e}", file=sys.stderr)
+    sys.exit(1)
+PYEOF
+      gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+      echo "freellmapi: ícone extraído do app.asar"
+    else
+      echo "WARN: ícone do FreeLLMAPI não encontrado (solto nem no asar)" >&2
+    fi
   else
     echo "WARN: nenhum ícone PNG solto no payload do FreeLLMAPI" >&2
   fi

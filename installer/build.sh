@@ -124,6 +124,19 @@ set -oue pipefail
 readonly ENROLLMENT_PASSWORD="universalblue"
 readonly SECUREBOOT_KEY="/usr/share/ublue-os/sb_pubkey.der"
 
+# Boot silencioso: o grub.cfg gerado pelo bootc vem com
+# timeout_style=menu + timeout=1 (imprime "Booting ...") e NÃO lê
+# /etc/default/grub. Esconde o menu no boot normal; o bloco
+# menu_show_once (updates mostram o menu uma vez) continua intacto.
+GRUB_CFG=""
+for c in /mnt/sysimage/boot/grub2/grub.cfg; do
+  [ -f "\$c" ] && GRUB_CFG="\$c" && break
+done
+if [ -n "\$GRUB_CFG" ]; then
+  sed -i 's/^set timeout_style=menu/set timeout_style=hidden/; s/^set timeout=1\$/set timeout=0/' "\$GRUB_CFG"
+  echo "grub silencioso aplicado: \$GRUB_CFG"
+fi
+
 if [[ ! -d "/sys/firmware/efi" ]]; then
   echo "EFI mode not detected. Skipping key enrollment."
   exit 0
