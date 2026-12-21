@@ -45,6 +45,21 @@ dnf -y install \
   libblockdev-btrfs libblockdev-lvm libblockdev-dm udisks2-btrfs \
   gparted
 
+# --- 2b. Logo do instalador (sem Bluefin) ----------------------------------
+# O welcome/anaconda usa a logo da distro em /usr/share/pixmaps
+# (distro-logo) e do sidebar em /usr/share/anaconda/pixmaps — na payload
+# vinha o logo Bluefin (dinossauro, herdado da imagem base). Substitui
+# pelos assets FedoraPI embarcados neste diretório (installer/).
+for alvo in /usr/share/pixmaps/distro-logo.png \
+            /usr/share/anaconda/pixmaps/sidebar-logo.png \
+            /usr/share/anaconda/pixmaps/product-logo.png; do
+  if [ -f "$alvo" ] && [ -f /src/fedorapi-logo.png ]; then
+    cp /src/fedorapi-logo.png "$alvo"
+    echo "logo do instalador: $alvo <- fedorapi-logo.png"
+  fi
+done
+gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+
 # --- 3. Initramfs com módulos live ----------------------------------------
 # (o initramfs da imagem é "normal"; o live precisa do dmsquash-live
 #  p/ montar o squashfs como root overlay)
