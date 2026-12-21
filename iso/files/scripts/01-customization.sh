@@ -13,8 +13,32 @@ echo "=== fedorapi customização ==="
 # roda primeiro (ordem da receita), criamos o diretório uma única vez.
 mkdir -p /usr/local/bin /usr/local/share/fonts
 
-# --- Plymouth: definir tema customizado ---
-if [ -d /usr/share/plymouth/themes/fedorapi ]; then
+# --- Plymouth: tema fedorapi (two-step = réplica do spinner da Fedora) ---
+# O tema fedorapi (fedorapi.plymouth, módulo two-step) replica o spinner
+# stock da máquina do usuário: spinner centralizado (.5/.5) + wordmark
+# Fedora como watermark (centro horizontal, 96% vertical — a mesma posição
+# que o spinner stock configura). O two-step carrega o watermark do
+# arquivo FIXO 'watermark.png' dentro do ImageDir (strings do two-step.so:
+# "%s/watermark.png") — por isso copiamos fedora-gdm-logo.png (o mesmo do
+# GDM, já em /usr/share/pixmaps via módulo files) com esse nome. Os frames
+# de animação (animation-*/throbber-*) e os assets de tela de bloqueio são
+# copiados do tema spinner stock instalado (plymouth-theme-spinner em
+# packages.yml): ativos casam com a versão do plymouth da imagem e o repo
+# não carrega PNGs (~370KB no total).
+FEDORAPI_PLYMOUTH_DIR=/usr/share/plymouth/themes/fedorapi
+STOCK_SPINNER_DIR=/usr/share/plymouth/themes/spinner
+if [ -d "$STOCK_SPINNER_DIR" ]; then
+  mkdir -p "$FEDORAPI_PLYMOUTH_DIR"
+  cp -a "$STOCK_SPINNER_DIR"/*.png "$FEDORAPI_PLYMOUTH_DIR/" 2>/dev/null || true
+else
+  echo "WARN: tema spinner stock ausente — Plymouth fedorapi sem animação" >&2
+fi
+if [ -f /usr/share/pixmaps/fedora-gdm-logo.png ]; then
+  cp /usr/share/pixmaps/fedora-gdm-logo.png "$FEDORAPI_PLYMOUTH_DIR/watermark.png"
+else
+  echo "WARN: fedora-gdm-logo.png ausente — Plymouth sem watermark" >&2
+fi
+if [ -d "$FEDORAPI_PLYMOUTH_DIR" ]; then
   echo "Definindo tema Plymouth fedorapi..."
   plymouth-set-default-theme fedorapi || true
 fi

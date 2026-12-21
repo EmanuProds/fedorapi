@@ -107,6 +107,14 @@ install:
                                # instalado porém OCULTO do menu (extensão de
                                # monitoramento depende dele). Ver .desktop.
     - papers                   # substituto do evince (viewer de PDF)
+    # --- Plymouth (boot) ---
+    # GARANTEM o tema que o fedorapi replica: o plugin two-step (é o
+    # ModuleName do fedorapi.plymouth) e o tema spinner stock — cujos
+    # PNGs (animation-*/throbber-*) o 01-customization.sh copia para o
+    # diretório do tema fedorapi em tempo de build (watermark.png =
+    # fedora-gdm-logo.png do GDM).
+    - plymouth-plugin-two-step
+    - plymouth-theme-spinner
     # --- Epic Games Launcher / Fortnite (mesmo com GPU AMD!) ---
     # Decisão do usuário (confirmado no Fedora local dele): sem o driver
     # Intel VAAPI o Fortnite não roda, mesmo com a Vega 7. É inofensivo em

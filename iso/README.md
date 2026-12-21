@@ -105,9 +105,14 @@ Depois, com Secure Boot ligado, matricule a chave uma única vez:
 ## Personalizações
 
 ### Plymouth
-Tema customizado em `files/usr/share/plymouth/themes/fedorapi/`
-- Substitua `logo.png` e `background.png` pelo seu logo
-- Edite `fedorapi.script` para animações
+Tema `fedorapi` em `files/usr/share/plymouth/themes/fedorapi/` — módulo
+**two-step** (réplica do spinner stock da Fedora): spinner centralizado
+(`.5/.5`) + wordmark Fedora como watermark (centro horizontal, 96%
+vertical). O `watermark.png` é uma cópia de `fedora-gdm-logo.png` (o
+mesmo do GDM); os frames de animação são copiados em tempo de build do
+tema spinner stock (`plymouth-theme-spinner` em `packages.yml`) pelo
+`01-customization.sh` — para trocar o watermark, substitua
+`files/usr/share/pixmaps/fedora-gdm-logo.png`.
 
 ### GDM
 Logo em `files/usr/share/pixmaps/fedora-gdm-logo.png`

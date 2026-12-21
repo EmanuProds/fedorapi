@@ -1,8 +1,73 @@
+# Tema fedorapi — REPLICA do tema spinner stock da Fedora (mesmo módulo
+# two-step, mesmas posições): spinner centralizado (HorizontalAlignment/
+# VerticalAlignment=.5) + wordmark Fedora como watermark no centro
+# horizontal e 96% na vertical (WatermarkVerticalAlignment=.96 — a mesma
+# posição que o spinner stock configura, só que com imagem: o two-step
+# carrega o watermark do arquivo FIXO 'watermark.png' no ImageDir, cópia
+# de fedora-gdm-logo.png, o mesmo do GDM).
+#
+# Os PNGs de animação (animation-*/throbber-*) e de tela de bloqueio NÃO
+# vivem no repo: o 01-customization.sh os copia em tempo de build do tema
+# spinner stock instalado (plymouth-theme-spinner em packages.yml), então
+# os assets casam sempre com a versão do plymouth da imagem.
 [Plymouth Theme]
 Name=fedorapi
-Description=Tema de boot fedorapi
-ModuleName=script
+Description=Tema de boot fedorapi — spinner centralizado + wordmark Fedora (réplica do spinner da Fedora com watermark)
+ModuleName=two-step
 
-[script]
+[two-step]
+Font=Cantarell 12
+TitleFont=Cantarell Light 30
 ImageDir=/usr/share/plymouth/themes/fedorapi
-ScriptFile=/usr/share/plymouth/themes/fedorapi/fedorapi.script
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.382
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.5
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.96
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+ProgressBarBackgroundColor=0x606060
+ProgressBarForegroundColor=0xffffff
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing Updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading System...
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Firmware...
+SubTitle=Do not turn off your computer
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting System...
+SubTitle=Do not turn off your computer
