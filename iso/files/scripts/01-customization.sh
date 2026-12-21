@@ -6,6 +6,13 @@ set -euo pipefail
 
 echo "=== fedorapi customização ==="
 
+# --- Preparação de base ---
+# A base Bluefin NÃO traz /usr/local/bin pré-criado; os scripts de build
+# (05-bun, 06-mise, 08-opencode, 11-gtk-theme-sync, 12-usage,
+# 14-markdown-oxide, 17-bun-lsps) instalam binários ali. Como este script
+# roda primeiro (ordem da receita), criamos o diretório uma única vez.
+mkdir -p /usr/local/bin /usr/local/share/fonts
+
 # --- Plymouth: definir tema customizado ---
 if [ -d /usr/share/plymouth/themes/fedorapi ]; then
   echo "Definindo tema Plymouth fedorapi..."

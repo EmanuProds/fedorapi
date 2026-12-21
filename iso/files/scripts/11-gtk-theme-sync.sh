@@ -27,9 +27,13 @@ if command -v go >/dev/null 2>&1 && [ -f "$SRC_DIR/main.go" ]; then
   export GOCACHE="$(mktemp -d)"
   export GOPROXY=off   # zero dependências externas: build offline
   if (cd "$SRC_DIR" && go build -o "$TMP_BIN" .); then
-    install -m 755 "$TMP_BIN" "$DST"
+    # reporta sucesso só se o install realmente funcionou (não engana)
+    if install -m 755 "$TMP_BIN" "$DST"; then
+      echo "gtk-theme-sync instalado: $DST"
+    else
+      echo "WARN: install do gtk-theme-sync em $DST falhou — ISO segue sem ele" >&2
+    fi
     rm -f "$TMP_BIN"
-    echo "gtk-theme-sync instalado: $DST"
   else
     echo "WARN: go build do gtk-theme-sync falhou — ISO segue sem ele" >&2
     rm -f "$TMP_BIN"
