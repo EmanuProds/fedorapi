@@ -119,8 +119,12 @@ EOF
 # o live não deve tentar se auto-atualizar
 systemctl disable uupd.timer 2>/dev/null || true
 
-# /var/tmp do live fica em /run (tmpfs pequeno); ostree precisa de espaço
-# para descompactar durante o install — tmpfs maior via mount unit.
+# /var/tmp do live fica em /run (tmpfs pequeno); ostree/bootc precisa de
+# espaço para descompactar durante o install — tmpfs maior via mount unit.
+# 90% (não 50%): o bootc grava cada layer descomprimida num temporário em
+# /var/tmp (GetRawBlob) — com 50% da RAM estourava ENOSPC numa VM de 6GB
+# (21/12/2026, smoke test). tmpfs só aloca páginas conforme o uso, então
+# o limite alto não reserva RAM: só evita o teto artificial.
 rm -rf /var/tmp
 mkdir -p /var/tmp
 cat > /etc/systemd/system/var-tmp.mount <<'UNIT'
@@ -131,7 +135,7 @@ Description=Larger tmpfs for /var/tmp on live system
 What=tmpfs
 Where=/var/tmp
 Type=tmpfs
-Options=size=50%,nr_inodes=1m,x-systemd.graceful-option=usrquota
+Options=size=90%,nr_inodes=1m,x-systemd.graceful-option=usrquota
 
 [Install]
 WantedBy=local-fs.target
