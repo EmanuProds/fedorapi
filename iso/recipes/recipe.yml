@@ -76,6 +76,7 @@ modules:
       - 15-mesa-freeworld.sh
       - 16-fonts.sh
       - 17-bun-lsps.sh
+      - 18-rebrand.sh
 
   # 6. Habilitar serviços systemd customizados
   - type: systemd

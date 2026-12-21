@@ -15,6 +15,13 @@
 #   dconf load / < gnome-settings.ini   (ou via /etc/dconf/db/local.d)
 # ============================================================
 
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/fedorapi/fedorapi-light.webp'
+picture-uri-dark='file:///usr/share/backgrounds/fedorapi/fedorapi-dark.webp'
+picture-options='zoom'
+primary-color='#000000'
+shading-type='solid'
+
 [io/github/realmazharhussain/GdmSettings]
 initial-warning=false
 never-applied=false
