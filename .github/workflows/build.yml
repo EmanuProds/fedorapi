@@ -44,7 +44,7 @@ jobs:
       # até a imagem pelo módulo `files` (iso/files/etc -> /etc); os
       # scripts 09/12 leem /etc/fedorapi/releases.env e só recorrem à API
       # se a chave faltar (build local fora do workflow).
-      - name: Resolver releases (usage/FreeLLMAPI) via API autenticada
+      - name: Resolver releases (usage/FreeLLMAPI/LinuxToys) via API autenticada
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -62,9 +62,11 @@ jobs:
           U_TAR="$(resolve jdx/usage "x86_64-unknown-linux-gnu.tar.gz")"
           U_COMP="$(resolve jdx/usage "usage.bash")"
           F_RPM="$(resolve tashfeenahmed/freellmapi ".x86_64.rpm")"
+          LT_RPM="$(resolve psygreg/linuxtoys ".x86_64.rpm")"
           [ -n "${U_TAR:-}" ]  && echo "USAGE_TAR_URL=$U_TAR" >> "$OUT"
           [ -n "${U_COMP:-}" ] && echo "USAGE_BASH_COMP_URL=$U_COMP" >> "$OUT"
           [ -n "${F_RPM:-}" ]  && echo "FREELLMAPI_RPM_URL=$F_RPM" >> "$OUT"
+          [ -n "${LT_RPM:-}" ] && echo "LINUXTOYS_RPM_URL=$LT_RPM" >> "$OUT"
           echo "== releases resolvidas =="
           if [ -s "$OUT" ]; then cut -d= -f1 "$OUT"; else echo "(nenhuma — scripts caem no fallback de API)"; fi
 

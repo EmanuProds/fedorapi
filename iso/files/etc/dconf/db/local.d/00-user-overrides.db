@@ -172,6 +172,7 @@ world-clocks=[{'location': <(uint32 2, <('Tokyo', 'RJTI', true, [(0.621918984309
 [org/gnome/control-center]
 last-panel='privacy'
 
+
 [org/gnome/desktop/app-folders]
 folder-children=['WebApps', 'Multimidia', 'Ferramentas', 'Utilitarios', 'Escritorio', 'Jogos', 'Wine', 'Sistema']
 
@@ -190,7 +191,7 @@ name='Tools'
 translate=false
 
 [org/gnome/desktop/app-folders/folders/Jogos]
-apps=['steam.desktop', 'epic_games_launcher.desktop', 'net.retrodeck.retrodeck.Configurator.desktop', 'com.heroicgameslauncher.hgl.desktop', 'io.github.radiolamp.mangojuice.desktop', 'org.prismlauncher.PrismLauncher.desktop', 'net.retrodeck.retrodeck.desktop']
+apps=['steam.desktop', 'epic_games_launcher.desktop', 'net.retrodeck.retrodeck.Configurator.desktop', 'com.heroicgameslauncher.hgl.desktop', 'io.github.radiolamp.mangojuice.desktop', 'org.prismlauncher.PrismLauncher.desktop', 'net.retrodeck.retrodeck.desktop', 'gay.pancake.lsfg-vk-ui.desktop', 'input-remapper-gtk.desktop']
 categories=@as []
 excluded-apps=@as []
 name='Game.directory'
@@ -204,7 +205,7 @@ name='Media'
 translate=false
 
 [org/gnome/desktop/app-folders/folders/Sistema]
-apps=['org.gnome.tweaks.desktop', 'io.github.flattool.Ignition.desktop', 'net.nokyan.Resources.Devel.desktop', 'org.gnome.DiskUtility.desktop', 'com.github.tchx84.Flatseal.desktop', 'io.github.realmazharhussain.GdmSettings.desktop', 'btrfs-assistant.desktop', 'org.cachyos.scx-manager.desktop', 'org.gnome.Logs.desktop']
+apps=['org.gnome.tweaks.desktop', 'io.github.flattool.Ignition.desktop', 'net.nokyan.Resources.Devel.desktop', 'org.gnome.DiskUtility.desktop', 'com.github.tchx84.Flatseal.desktop', 'io.github.realmazharhussain.GdmSettings.desktop', 'btrfs-assistant.desktop', 'org.cachyos.scx-manager.desktop', 'org.gnome.Logs.desktop', 'system-update.desktop', 'firewall-config.desktop', 'documentation.desktop', 'discourse.desktop']
 categories=@as []
 excluded-apps=@as []
 name='System'
@@ -218,7 +219,7 @@ name='Utilities.directory'
 translate=true
 
 [org/gnome/desktop/app-folders/folders/WebApps]
-apps=['FFPWA-01M378YQ4QKC77CY8TDRSTRW09.desktop', 'FFPWA-01M3790N19MHQ6RVBPX22WCXZD.desktop', 'FFPWA-01M37995BBYNCYMA3BJ369VJDV.desktop', 'FFPWA-01M38J743A09R73EQCQXCH18R6.desktop', 'FFPWA-01M37ASFZW0VNRN2154HPG25DE.desktop', 'FFPWA-01M3A0DMJVCHQKTST36QMF3NKG.desktop', 'FFPWA-01M379N9E0ZZXRYQZN58H6XB9R.desktop', 'FFPWA-01M379TZMCXE69QTJMDJXKV1K6.desktop', 'FFPWA-01M379W8Y0782PB9VW775210Y1.desktop', 'FFPWA-01M37AJW39W87ZWHV1NH25HFQ3.desktop', 'FFPWA-01M37AMJ0RZ7QB1597ZZT5YSHY.desktop', 'FFPWA-01M37APCBSNM1TCF3EHXB4X3CX.desktop', 'FFPWA-01M379M67K8XGH8YXT74CED9JT.desktop', 'FFPWA-01M37AQG6KC7HQASAVAXFYDTAC.desktop', 'FFPWA-01M3VTKF77PNRT2B7F9GNW1WQ6.desktop']
+apps=@as []
 name='WebApps'
 
 [org/gnome/desktop/app-folders/folders/Wine]
@@ -456,7 +457,7 @@ sleep-inactive-battery-timeout=1800
 app-picker-layout=[{'com.mitchellh.ghostty.desktop': <{'position': <0>}>, 'org.gnome.Software.desktop': <{'position': <1>}>, 'org.gnome.Nautilus.desktop': <{'position': <2>}>, 'org.gnome.Calculator.desktop': <{'position': <3>}>, 'org.gnome.TextEditor.desktop': <{'position': <4>}>, 'com.microsoft.Edge.desktop': <{'position': <5>}>, 'com.google.Chrome.desktop': <{'position': <6>}>, 'io.github.giantpinkrobots.varia.desktop': <{'position': <7>}>, 'com.anydesk.Anydesk.desktop': <{'position': <8>}>, 'com.rustdesk.RustDesk.desktop': <{'position': <9>}>, 'freellmapi.desktop': <{'position': <10>}>, 'me.iepure.devtoolbox.desktop': <{'position': <11>}>, 'io.github.shonebinu.Brief.desktop': <{'position': <12>}>, 'es.danirod.Cartero.desktop': <{'position': <13>}>, 'io.github.anil_e.Codd.desktop': <{'position': <14>}>, 'studio.planetpeanut.Bobby.desktop': <{'position': <15>}>, 'WebApps': <{'position': <16>}>, 'Multimidia': <{'position': <17>}>, 'Ferramentas': <{'position': <18>}>, 'Utilitarios': <{'position': <19>}>, 'Escritorio': <{'position': <20>}>, 'Jogos': <{'position': <21>}>, 'Wine': <{'position': <22>}>, 'Sistema': <{'position': <23>}>}]
 disabled-extensions=['tilingshell@ferrarodomenico.com', 'dhruva@narkagni']
 enabled-extensions=['adw-gtk3-colorizer@NiffirgkcaJ.github.com', 'Bluetooth-Battery-Meter@maniacx.github.com', 'caffeine@patapon.info', 'center-window@mmc', 'gtk3-auto-dark@swsnr.de', 'hide-universal-access@akiirui.github.io', 'hotedge@jonathan.jdoda.ca', 'just-perfection-desktop@just-perfection', 'legacyschemeautoswitcher@joshimukul29.gmail.com', 'rounded-window-corners@fxgn', 'shotzy@SamkitJain660.github.com', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'tasks-in-panel@fthx', 'touchpad@gpawru', 'gradia-integration@alexandervanhee.github.io', 'soft-brightness-plus@joelkitching.com', 'gsconnect@andyholmes.github.io']
-favorite-apps=['org.mozilla.firefox.desktop', 'FFPWA-01M8ZK7N2QP6JW43HN85W7RAWE.desktop', 'FFPWA-01M8FB8ZKYRDMSS0Q17JS47M7Y.desktop', 'FFPWA-01M379C8E09QKYJJ6GZYQW0WM1.desktop', 'FFPWA-01M3797JFGWBRTG8MP0KPRDPR4.desktop', 'io.anytype.anytype.desktop', 'org.gnome.gitlab.somas.Apostrophe.desktop', 'dev.zed.Zed.desktop']
+favorite-apps=['google-chrome.desktop', 'opencode-desktop.desktop', 'io.anytype.anytype.desktop', 'org.gnome.gitlab.somas.Apostrophe.desktop', 'dev.zed.Zed.desktop']
 last-selected-power-profile='performance'
 welcome-dialog-last-shown-version='50.0'
 

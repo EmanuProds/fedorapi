@@ -78,6 +78,7 @@ modules:
       - 17-bun-lsps.sh
       - 18-rebrand.sh
       - 19-opt-relocate.sh
+      - 20-linuxtoys.sh
 
   # 6. Habilitar serviços systemd customizados
   - type: systemd
