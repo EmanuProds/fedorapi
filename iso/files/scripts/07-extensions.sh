@@ -10,9 +10,16 @@
 # ja vir no pacote gnome-shell-extensions da base — se o diretorio
 # ja existir, pulamos o download.
 #
-# Metodo: API publica do extensions.gnome.org por UUID + shell_version
-# da imagem -> download_url -> unzip em
+# Metodo: API extension-info do extensions.gnome.org por UUID +
+# shell_version da imagem -> download_url -> unzip em
 # /usr/share/gnome-shell/extensions/<uuid> -> glib-compile-schemas.
+#
+# ATENÇÃO (bug corrigido dez/2026): o endpoint certo é extension-info
+# (resposta FLAT com download_url). O extension-query (busca) devolve
+# {"extensions": [...]} SEM download_url no topo — o parse antigo (.get
+# no dict raiz) retornava vazio pra TODA uuid e o script pulava as 15
+# extensões em silêncio ("sem versao compativel"), e a ISO saía só com
+# as 2 que já vêm na base (caffeine, gradia-integration).
 
 set -uo pipefail
 
@@ -53,7 +60,7 @@ for uuid in "${EXTENSIONS[@]}"; do
     SKIP=$((SKIP + 1))
     continue
   fi
-  API="https://extensions.gnome.org/extension-query/?uuid=${uuid}&shell_version=${SHELL_VER}"
+  API="https://extensions.gnome.org/extension-info/?uuid=${uuid}&shell_version=${SHELL_VER}"
   JSON="$(curl -fsS --retry 2 --connect-timeout 20 "$API" 2>/dev/null || true)"
   URL="$(printf '%s' "$JSON" | python3 -c 'import json,sys
 try:
