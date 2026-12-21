@@ -11,11 +11,12 @@ system:
     - inputplumber.service
     - input-remapper.service   # unit de SISTEMA no Fedora (base Bluefin já habilita; explícito)
     - fedorapi-firstboot.service
-  
-  disabled:
-    # Desabilitar serviços desnecessários
+    # DNS: NÃO desabilitar o resolved — sem ele rodando, o NM não escreve
+    # /etc/resolv.conf e nada resolve nomes (provado no smoke test
+    # 21/12/2026: flatpak first-boot morria com "Could not resolve
+    # hostname" mesmo com rota/ping por IP funcionando).
     - systemd-resolved.service
-  
+
   masked:
     # Mask services que não devem rodar
     - firewalld.service
