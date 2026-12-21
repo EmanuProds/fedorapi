@@ -7,14 +7,15 @@
 #
 # Problema do imutavel: o launcher se auto-atualiza gravando o proprio
 # arquivo. Em /usr (somente leitura) a atualizacao falharia. Solucao:
-# o AppImage oficial vai embutido em /opt (reserva) e o wrapper
+# o AppImage oficial vai embutido em /usr/lib/fedorapi (reserva
+# somente-leitura; /opt e descartado pelo commit ostree) e o wrapper
 # /usr/bin/epic-games-launcher copia para ~/Applications na 1a execucao
 # e a partir daí executa a copia do usuario (mutavel, auto-update OK).
 
 set -uo pipefail
 
 EPIC_URL="https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage"
-EMBEDDED="/opt/fedorapi/EpicGamesLauncher.AppImage"
+EMBEDDED="/usr/lib/fedorapi/EpicGamesLauncher.AppImage"
 
 echo "=== fedorapi Epic Games Launcher (AppImage oficial) ==="
 
@@ -24,9 +25,9 @@ cat > /usr/bin/epic-games-launcher << 'WRAP'
 #!/usr/bin/env bash
 # Wrapper fedorapi: executa a copia do usuario em ~/Applications
 # (mutavel, permite auto-update) provisionada a partir da copia
-# embutida em /opt na primeira execucao.
+# embutida em /usr/lib/fedorapi na primeira execucao.
 set -e
-EMBEDDED="/opt/fedorapi/EpicGamesLauncher.AppImage"
+EMBEDDED="/usr/lib/fedorapi/EpicGamesLauncher.AppImage"
 USER_APP="$HOME/Applications/EpicGamesLauncher.AppImage"
 if [ -f "$EMBEDDED" ] && [ ! -f "$USER_APP" ]; then
   mkdir -p "$(dirname "$USER_APP")"
@@ -45,8 +46,8 @@ fi
 WRAP
 chmod +x /usr/bin/epic-games-launcher
 
-# --- Download do AppImage oficial para /opt ---
-mkdir -p /opt/fedorapi
+# --- Download do AppImage oficial para /usr/lib/fedorapi ---
+mkdir -p /usr/lib/fedorapi
 TMP_APP="$(mktemp)"
 if curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 \
      -o "$TMP_APP" "$EPIC_URL" && [ "$(stat -c%s "$TMP_APP")" -gt 50000000 ]; then

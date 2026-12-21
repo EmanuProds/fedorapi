@@ -197,6 +197,19 @@ install:
     - unrar
     - cabextract
 
+    # --- Apps GNOME do dia a dia (garantir presença; pedidos no smoke
+    # test 21/12/2026 — a base pode omitir/ocultar alguns) ---
+    - baobab                     # uso de disco (Disk Usage Analyzer)
+    - gnome-calendar
+    - gnome-weather
+    - gnome-clocks
+    - loupe                      # visualizador de imagens
+    - showtime                   # player de vídeo
+    - gnome-calculator
+    - gnome-text-editor
+    - simple-scan                # scanner de documentos
+    - cheese                     # câmera
+
     # --- Interface e temas ---
     - starship
     # MoreWaita: complemento do Adwaita usado pelo auto-adwaita-colors

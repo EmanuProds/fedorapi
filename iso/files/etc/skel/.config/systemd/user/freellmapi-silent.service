@@ -14,7 +14,7 @@ Environment=XDG_SESSION_TYPE=wayland
 # Binário do RPM freellmapi-desktop (instalado pelo 09-freellmapi.sh).
 # --no-sandbox: o chrome-sandbox do Electron precisa de setuid, que não
 # existe de forma confiável em imagem imutável/bootc.
-ExecStart=/opt/FreeLLMAPI/freellmapi-desktop --no-sandbox
+ExecStart=/usr/bin/freellmapi-desktop --no-sandbox
 Restart=always
 RestartSec=5
 TimeoutStopSec=15
