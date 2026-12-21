@@ -32,7 +32,10 @@ if [ -d "$STOCK_SPINNER_DIR" ]; then
 else
   echo "WARN: tema spinner stock ausente — Plymouth fedorapi sem animação" >&2
 fi
-# (sem watermark.png de propósito — spinner puro, igual à máquina atual)
+# A base Bluefin traz watermark.png (logo Bluefin) DENTRO do tema
+# spinner stock — removemos para o tema ficar spinner puro, sem logo
+# nenhum (igual à máquina atual do usuário).
+rm -f "$FEDORAPI_PLYMOUTH_DIR/watermark.png"
 if [ -d "$FEDORAPI_PLYMOUTH_DIR" ]; then
   echo "Definindo tema Plymouth fedorapi..."
   plymouth-set-default-theme fedorapi || true

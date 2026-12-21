@@ -150,7 +150,8 @@ install:
     - umu-launcher                     # Proton p/ jogos Windows fora do Steam (Epic etc) — Terra
     - vkBasalt                         # efeitos Vulkan (nome c/ B maiúsculo no Fedora!)
     - vulkan-tools                     # vulkaninfo
-    - protontricks                     # ajustes por jogo (RPM; flatpak tambem na lista)
+    # protontricks: só via FLATPAK (com.github.Matoking.protontricks) — o
+    # RPM duplicava o app FORA da pasta Wine no grid (id diferente).
     - lsfg-vk                          # frame generation (requer Lossless Scaling pago) — COPR jackgreiner
     # Mesa: 3D/games idênticos ao Bazzite 45 (mesa da base Fedora 45).
     # OS DRIVERS CODEC (H.264/HEVC) são freeworld SEMPRE por decisão do

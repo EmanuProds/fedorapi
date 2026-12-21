@@ -33,4 +33,21 @@ for f in /usr/share/backgrounds/fedorapi/fedorapi-light.webp \
          /usr/share/fedorapi/fastfetch-fedora.txt; do
   [ -f "$f" ] || echo "WARN: asset ausente na imagem: $f" >&2
 done
+
+# Cache de ícones: os arquivos shipados pelo módulo files (opencode.svg,
+# fedorapi.png) precisam entrar no cache p/ o GTK/GNOME enxergarem o
+# ícone certo sem depender de scan em runtime.
+gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+
+# Chairlift (Control Center da Bluefin): ícone do menu e logo interno
+# apontavam p/ assets Bluefin — troca pelo logo FedoraPI shipado.
+if [ -f /usr/share/applications/io.projectbluefin.chairlift.desktop ]; then
+  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=fedorapi/' \
+    /usr/share/applications/io.projectbluefin.chairlift.desktop
+fi
+if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
+   && [ -f /usr/share/pixmaps/fedorapi.png ]; then
+  cp /usr/share/pixmaps/fedorapi.png \
+     /usr/share/ublue-os/bluefin-logos/bluefin.png
+fi
 exit 0
