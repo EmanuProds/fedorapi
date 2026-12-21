@@ -83,7 +83,13 @@ case "${1:-}" in
     WORKSPACE="${3:?uso: build-payload <tag> <workspace>}"
     # TMPDIR dentro do loop: camadas de build stageadas no BTRFS
     # (zstd:2) em vez de /var/tmp sem compressão no /.
+    # --network=host: OBRIGATÓRIO no Fedora do usuário — o bridge do
+    # podman ROOT + firewalld bloqueia o NAT/forwarding dos containers
+    # (pull interno do build.sh timeoutava em ghcr.io; o pull externo,
+    # na rede do host, funcionava). Nos runners hospedados da GitHub o
+    # bridge funciona e a flag seria desnecessária.
     env TMPDIR="$MNT/tmp" podman build \
+      --network=host \
       --cap-add sys_admin --security-opt label=disable \
       --build-arg BASE_IMAGE="ghcr.io/emanuprods/fedorapi:${TAG}" \
       --build-arg INSTALL_IMAGE_PAYLOAD="ghcr.io/emanuprods/fedorapi:${TAG}" \
@@ -106,7 +112,10 @@ case "${1:-}" in
       # Mesma invocação do main.sh do titanoboa (pin cb43b4bd): o
       # build_iso.sh roda DENTRO de um container fedora com o payload
       # montado em /rootfs e o diretório de saída em /output.
+      # --network=host: o dnf install do build_iso.sh precisa de rede —
+      # mesmo problema do bridge root + firewalld (ver build-payload).
       podman run --rm -i \
+        --network=host \
         --cap-add sys_admin --security-opt label=disable \
         -v "$TITANOBOA_BUILD_ISO":/src/build_iso.sh:ro \
         --mount "type=image,source=${CTR_IMAGE},dst=/rootfs" \

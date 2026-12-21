@@ -1,5 +1,19 @@
 # Runner local — geração da ISO (fedorapi)
 
+> **STATUS (21/12/2026): NÃO EM USO.** Os workflows (`build.yml` e
+> `iso.yml`) voltaram ao runner **hospedado da GitHub** (ubuntu-latest)
+> — o runner local continua registrado e ocioso (`~/actions-runner/`),
+> e o wrapper permanece instalado na máquina. Este diretório fica
+> documentado caso a geração local seja retomada.
+>
+> **Bug conhecido do 1º teste local (21/12):** o `build-payload` falhou
+> com timeout do pull interno em ghcr.io — o **bridge do podman root +
+> firewalld** do Fedora bloqueia o NAT/forwarding dos containers (o pull
+> externo, na rede do host, funcionava). Correção já aplicada no repo:
+> `--network=host` no `podman build` e no `podman run` do wrapper —
+> **ainda não testada em build real**. Antes de retomar: re-dispatchar o
+> `iso.yml` com `runs-on` local e validar.
+
 A geração da ISO (`gerar-iso` / `iso.yml`) roda no runner **self-hosted
 `fedorapi-notebook`** (este notebook). Diferente do build de imagem
 (`build.yml`, que roda rootless), a ISO **exige root**: o payload é

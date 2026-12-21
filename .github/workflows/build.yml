@@ -7,59 +7,33 @@ on:
       - 'iso/**'
       - '.github/workflows/build.yml'
       - 'cosign.pub'
-  # Gatilho pull_request REMOVIDO de propósito (dez/2026): com runner
-  # self-hosted num repo PÚBLICO, um PR de fork executaria código
-  # arbitrário no notebook do usuário. Reativar JUNTAMENTE com o revert
-  # do runs-on abaixo (volta pro runner hospedado da GitHub).
+  pull_request:
+    branches: [main]
+    paths:
+      - 'iso/**'
   schedule:
     # Reconstrói diariamente às 04:00 UTC (pega updates do Bluefin/Fedora
-    # e publica imagem nova; o uupd atualiza as máquinas sozinho).
-    # Atenção: com runner self-hosted, o notebook precisa estar ligado.
+    # e publica imagem nova; o uupd atualiza as máquinas sozinho)
     - cron: '0 4 * * *'
   workflow_dispatch:
 
 jobs:
   build:
-    # TEMPORÁRIO (dez/2026): runner self-hosted no notebook do usuário
-    # (fedorapi-notebook) — o storage do podman persiste entre runs, então
-    # a base (~8GB) fica em cache e os rebuilds pulam o pull.
-    # PARA REVERTER: `runs-on: ubuntu-latest` + reativar o gatilho
-    # pull_request acima. No runner hospedado a ação oficial
-    # blue-build/github-action voltaria a funcionar (lá há docker+sudo);
-    # no notebook NÃO há — por isso o CLI é chamado direto abaixo.
-    runs-on: [self-hosted, fedorapi-notebook]
+    runs-on: ubuntu-latest
 
     permissions:
       contents: read
       packages: write
 
     steps:
+      # Checkout explícito + skip_checkout na ação: o step seguinte grava
+      # um arquivo que a ação precisa ver durante o build. A ação só faz
+      # checkout interno se skip_checkout=false, e esse fluxo é o suportado
+      # documentadamente ("modify files ... before building").
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      # Runner persistente: o github.token EXPIRA ao fim do job, mas o
-      # login do build anterior deixa a credencial MORTA em
-      # ~/.docker/config.json (o CLI do BlueBuild loga o podman no ghcr.io
-      # com BB_PASSWORD no início do build). O pull seguinte (stage-
-      # modules, anônimo) apresentava o token expirado e levava
-      # "403 Forbidden: Requesting bearer token" (build de 1cdf4d1,
-      # 21/12/2026). Limpamos a entrada do ghcr.io no início de todo job;
-      # o step de build faz login com token fresco antes do push.
-      - name: Limpar credencial stale do GHCR (runner persistente)
-        run: |
-          podman logout ghcr.io >/dev/null 2>&1 || true
-          for f in "$HOME/.docker/config.json" "$HOME/.config/containers/auth.json" "${XDG_RUNTIME_DIR:-/run/user/0}/containers/auth.json"; do
-            if [ -f "$f" ]; then
-              tmp="$(mktemp)"
-              if jq 'del(.auths["ghcr.io"])' "$f" > "$tmp" 2>/dev/null; then
-                mv "$tmp" "$f"
-              else
-                rm -f "$tmp"
-              fi
-            fi
-          done
 
       # Releases com asset versionado (usage, FreeLLMAPI) exigem a URL
       # "latest" resolvida via API do GitHub. Resolvido AQUI, no runner,
@@ -94,39 +68,6 @@ jobs:
           echo "== releases resolvidas =="
           if [ -s "$OUT" ]; then cut -d= -f1 "$OUT"; else echo "(nenhuma — scripts caem no fallback de API)"; fi
 
-      # A ação oficial blue-build/github-action exige docker + sudo
-      # (`sudo docker create/cp` para extrair o CLI; setup-buildx com
-      # driver docker-container) — inviável no runner self-hosted
-      # (Fedora rootless, sem docker, política sem sudo). Então o CLI é
-      # instalado direto: binário extraído da MESMA imagem installer que
-      # a ação usa por padrão (ghcr.io/blue-build/cli:v0.9-installer) via
-      # podman (ou docker, se existir — o runner hospedado da GitHub tem
-      # os dois), + cosign do release oficial (o módulo signing do recipe
-      # chama `cosign` do PATH — cosign_driver.rs usa cmd! direto).
-      # Idempotente: no self-hosted os binários persistem em ~/.local/bin
-      # e os installs são pulados nos runs seguintes.
-      - name: Instalar BlueBuild CLI + cosign
-        run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.local/bin"
-          export PATH="$HOME/.local/bin:$PATH"
-          if ! command -v bluebuild >/dev/null 2>&1; then
-            if command -v podman >/dev/null 2>&1; then CT=podman; else CT=docker; fi
-            "$CT" rm -f bb-installer >/dev/null 2>&1 || true
-            "$CT" create --name bb-installer ghcr.io/blue-build/cli:v0.9-installer
-            "$CT" cp bb-installer:/out/bluebuild "$HOME/.local/bin/bluebuild"
-            "$CT" rm bb-installer >/dev/null
-            chmod +x "$HOME/.local/bin/bluebuild"
-          fi
-          if ! command -v cosign >/dev/null 2>&1; then
-            curl -fsSL --retry 3 -o "$HOME/.local/bin/cosign" \
-              https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
-            chmod +x "$HOME/.local/bin/cosign"
-          fi
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          bluebuild --version
-          cosign version 2>&1 | head -2 || true
-
       # O Containerfile gerado monta os módulos legados (files/script/
       # signing) de um stage "stage-modules" que ele nunca define; o CLI
       # espera um alias local com esse nome. No driver podman ele precisa
@@ -136,24 +77,24 @@ jobs:
           podman pull ghcr.io/blue-build/modules:latest
           podman tag ghcr.io/blue-build/modules:latest docker.io/library/stage-modules:latest
 
-      # Build + push GHCR + assinatura cosign — MESMO env que a ação
-      # oficial passa ao CLI (step "Build Image" do blue-build/github-action).
-      # Diferença deliberada: BB_BUILD_REMOVE_BASE_IMAGE NÃO é definido —
-      # no runner self-hosted queremos MANTER a base no storage do podman
-      # (é o ganho de cache entre builds). O driver podman do CLI chama
-      # `podman build` direto (sem binário buildah, sem sudo: o privileged
-      # do CLI fica false neste caminho — confirmado no podman_driver.rs).
-      - name: Build, push e assinatura (BlueBuild CLI)
-        working-directory: iso
-        env:
-          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
-          GH_TOKEN: ${{ github.token }}
-          BB_BUILD_PUSH: ${{ github.event_name != 'pull_request' }}
-          BB_PASSWORD: ${{ github.token }}
-          BB_USERNAME: ${{ github.repository_owner }}
-          BB_REGISTRY: ghcr.io
-          BB_REGISTRY_NAMESPACE: ${{ github.repository_owner }}
-          GH_PR_EVENT_NUMBER: ${{ github.event.number }}
-          RUST_LOG_STYLE: always
-          CLICOLOR_FORCE: "1"
-        run: bluebuild build -v --build-driver podman ./recipes/recipe.yml
+      # Action oficial do BlueBuild: build (BlueBuild CLI) + push GHCR +
+      # assinatura cosign com o segredo SIGNING_SECRET. A receita fica
+      # em iso/recipes/recipe.yml (working_directory ./iso).
+      # Repo público => runner hospedado sem custo de minutos.
+      - name: Build, push e assinatura (BlueBuild)
+        uses: blue-build/github-action@v1
+        with:
+          recipe: recipe.yml
+          working_directory: ./iso
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+          # O checkout já foi feito acima (antes do step "Resolver
+          # releases", que grava arquivo o build precisa ver).
+          skip_checkout: true
+          push: ${{ github.event_name != 'pull_request' }}
+          # O Containerfile gerado usa um stage "stage-modules" que o CLI
+          # cria como tag local; isso só funciona com o driver podman
+          # (no driver docker-container o buildkit tenta puxar
+          # docker.io/library/stage-modules e falha a resolução).
+          build_opts: "--build-driver podman"

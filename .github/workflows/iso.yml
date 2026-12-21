@@ -7,10 +7,9 @@
 #   1. Payload: installer/ (Containerfile+build.sh) transforma a imagem
 #      publicada num payload bootável (live squashfs + anaconda-live +
 #      kickstart bootc + EFI + iso.yaml + matrícula MOK automática).
-#   2. titanoboa (build_iso.sh vendored, pin cb43b4bd) converte o payload
-#      em ISO live bootável (UEFI+BIOS, shim+grub+mmx64).
-#   3. Artifact fedorapi.iso (+ sha256) — e a ISO fica em
-#      ~/fedorapi-iso/ no notebook (é de lá que se grava o Ventoy).
+#   2. titanoboa (ublue-os/titanoboa, pinado como no Bazzite) converte o
+#      payload em ISO live bootável (UEFI+BIOS, shim+grub+mmx64).
+#   3. Artifact fedorapi.iso (+ sha256) — o usuário grava no Ventoy.
 #
 # A instalação em si é o anaconda padrão: o kickstart do payload roda
 # `bootc --source-imgref=containers-storage:<imagem limpa>` — ou seja, o
@@ -18,17 +17,9 @@
 # matrícula a chave Universal Blue (tela azul MokManager no reboot, senha
 # universalblue).
 #
-# RUNNER LOCAL (dez/2026): o job roda no self-hosted fedorapi-notebook.
-# O build exige root (loop BTRFS + podman root com cap sys_admin — o
-# installer/build.sh monta filesystems internos); o sudo sem senha é
-# restrito a UM script wrapper root-owned via /etc/sudoers.d/fedorapi-iso
-# (instalação uma vez: `bash runner/install.sh` — ver runner/README.md).
-#
 # Disco: o payload carrega a imagem + uma cópia dela no storage de
-# containers (~14GB) + a ISO resultante (~10GB) — o loop BTRFS de 110G
-# (sparse, ~30GB reais) isol o build e é apagado no cleanup; a ISO final
-# fica em ~/fedorapi-iso/. O workflow checa 45GB livres e faz prune só de
-# imagens <none> do storage rootless antes (a base cacheada permanece).
+# containers (~14GB) + a ISO resultante (~10GB) — por isso o free-disk +
+# o loop BTRFS de 110G (sparse) idênticos ao build_iso.yml do Bazzite.
 
 name: gerar-iso
 
@@ -62,52 +53,39 @@ concurrency:
 
 jobs:
   iso:
-    # Runner local (notebook do usuário) — ver runner/README.md. Sem o
-    # wrapper instalado o step de checagem falha com instrução clara.
-    runs-on: [self-hosted, fedorapi-notebook]
+    runs-on: ubuntu-latest
     # workflow_dispatch roda sempre; o automático só após build verde
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v4
+
+      - name: Free Disk Space (Ubuntu)
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
         with:
-          persist-credentials: false
+          preinstalled-runtimes: true
 
-      # O wrapper privilegiado + a linha sudoers precisam existir
-      # (instalação uma vez com senha: `bash runner/install.sh`).
-      - name: Checar wrapper privilegiado instalado
-        run: |
-          if [ ! -x /usr/local/libexec/fedorapi-iso-priv.sh ]; then
-            echo "::error::Wrapper não instalado. Rode uma vez: bash runner/install.sh (ver runner/README.md)"
-            exit 1
-          fi
-          if ! sudo -n /usr/local/libexec/fedorapi-iso-priv.sh status >/dev/null 2>&1; then
-            echo "::error::sudo sem senha não configurado — rode bash runner/install.sh"
-            exit 1
-          fi
-
-      - name: Checar espaço em disco + limpar dangling rootless
-        run: |
-          # O build consome ~30GB (loop real) + ~10GB (ISO). O prune
-          # remove SOMENTE imagens <none> do storage rootless — a base
-          # cacheada (tagged, ganho do runner) permanece.
-          podman image prune -f >/dev/null 2>&1 || true
-          AVAIL_GB=$(( $(df -Pk / | awk 'NR==2 {print $4}') / 1024 / 1024 ))
-          echo "Espaço livre: ${AVAIL_GB}GB"
-          if [ "$AVAIL_GB" -lt 45 ]; then
-            echo "::error::Espaço insuficiente (${AVAIL_GB}GB < 45GB) para o build da ISO"
-            exit 1
-          fi
-
-      # Storage de containers do podman ROOT em loop BTRFS compressido
-      # (110G sparse) — tudo dentro do wrapper (sudoers restrito a ele).
+      # Storage de containers em loop BTRFS compressido (110G sparse) —
+      # o payload + a cópia da imagem + a ISO não cabem no disco padrão
+      # do runner. Mesmo bloco do build_iso.yml do Bazzite.
       - name: Mount Container Storage BTRFS Loopback
-        run: sudo /usr/local/libexec/fedorapi-iso-priv.sh mount-storage
+        run: |
+          sudo truncate -s 110G /mnt/podman-storage.img
+          sudo mkfs.btrfs -f -m single -d single /mnt/podman-storage.img
+          sudo podman system reset --force
+          sudo systemctl stop podman.service
+          LOOP=$(sudo losetup --find --show --direct-io=on /mnt/podman-storage.img)
+          sudo mkdir -p /mnt/podman-storage
+          sudo mount -o compress-force=zstd:2,discard=async,noatime "$LOOP" /mnt/podman-storage
+          sudo mkdir -p /mnt/podman-storage/storage /mnt/podman-storage/tmp
+          sudo mount --bind /mnt/podman-storage/storage /var/lib/containers/storage
+          sudo systemctl start podman.service
 
-      # (Sem step de login GHCR: a imagem é PÚBLICA e o podman root puxa
-      # anonimamente — o login rootless do runner não seria usado de
-      # qualquer forma pelo `sudo podman`.)
+      - name: Login no GHCR (imagem pública, mas garante o pull)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io \
+            -u ${{ github.actor }} --password-stdin || true
 
       # Comportamento real do BlueBuild (conferido no registry):
       # - branch default (main): publica as tags NUAS stable/latest/45,
@@ -134,38 +112,45 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Build do payload ISO
-        run: sudo /usr/local/libexec/fedorapi-iso-priv.sh build-payload "${{ steps.tag.outputs.tag }}" "${{ github.workspace }}"
+        run: |
+          sudo env TMPDIR=/mnt/podman-storage/tmp podman build \
+            --cap-add sys_admin \
+            --security-opt label=disable \
+            --build-arg BASE_IMAGE="${{ env.IMAGE_REPO }}/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
+            --build-arg INSTALL_IMAGE_PAYLOAD="${{ env.IMAGE_REPO }}/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
+            -t localhost/fedorapi-iso-payload:latest installer/
 
       - name: Show disk space
         if: always()
         run: |
-          df -h / | tail -1
-          du -sh /mnt/podman-storage.img 2>/dev/null || true
+          sudo df -h
+          sudo du -sh /mnt/podman-storage.img
 
-      # titanoboa via wrapper (build_iso.sh vendored pin cb43b4bd — mesma
-      # conversão que a ação ublue-os/titanoboa fazia, sem a ação: a ISO
-      # sai direto em ~/fedorapi-iso/, sem o vaivém de diretório da ação).
-      - name: Build da ISO (titanoboa via wrapper)
+      # titanoboa pinado no mesmo commit que o Bazzite usa (dez/2026).
+      # A action move a ISO para o diretório da action (não p/ a raiz do
+      # workspace) — o output iso-dest traz o caminho real; movemos para
+      # a raiz antes do upload (mesma solução do build_iso do Bazzite).
+      - name: Build da ISO (titanoboa)
         id: build
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
+        with:
+          image-ref: localhost/fedorapi-iso-payload:latest
+          iso-dest: fedorapi.iso
+
+      - name: Mover ISO para o workspace + checksum
         run: |
-          mkdir -p "$HOME/fedorapi-iso"
-          ISO_PATH="$(sudo /usr/local/libexec/fedorapi-iso-priv.sh titanoboa localhost/fedorapi-iso-payload:latest "$HOME/fedorapi-iso" "$(id -u):$(id -g)")"
-          echo "ISO gerada em: $ISO_PATH"
-          echo "iso=$ISO_PATH" >> "$GITHUB_OUTPUT"
-          ( cd "$(dirname "$ISO_PATH")" && sha256sum "$(basename "$ISO_PATH")" > "$(basename "$ISO_PATH")-CHECKSUM" )
+          ISO_SRC="${{ steps.build.outputs.iso-dest }}"
+          echo "ISO gerada em: $ISO_SRC"
+          ls -lh "$ISO_SRC"
+          mv "$ISO_SRC" "${{ github.workspace }}/fedorapi.iso"
+          sha256sum "${{ github.workspace }}/fedorapi.iso" | tee "${{ github.workspace }}/fedorapi.iso-CHECKSUM"
 
       - name: Upload da ISO
         uses: actions/upload-artifact@v4
         with:
           name: fedorapi-iso
           path: |
-            ${{ steps.build.outputs.iso }}
-            ${{ steps.build.outputs.iso }}-CHECKSUM
+            ${{ github.workspace }}/fedorapi.iso
+            ${{ github.workspace }}/fedorapi.iso-CHECKSUM
           retention-days: 30
           compression-level: 0
-
-      # Sempre (mesmo em falha): desmonta o loop e APAGA o .img — sem
-      # isso os ~30GB reais ficariam no disco do notebook.
-      - name: Cleanup do loop (sempre)
-        if: always()
-        run: sudo /usr/local/libexec/fedorapi-iso-priv.sh umount-storage
