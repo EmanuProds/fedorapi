@@ -4,6 +4,13 @@
 # COPR conhecido) e o usuário vetou instalação via mise — então o caminho
 # é o binário oficial da release, no padrão dos scripts 03/05/09.
 #
+# A URL do asset muda a cada release (nome versionado), então é resolvida
+# em tempo de build. FONTE PRIMÁRIA: /etc/fedorapi/releases.env, gravado
+# pelo workflow (step "Resolver releases") com github.token AUTENTICADO —
+# a API sem auth do GitHub rate-limita (403) o IP compartilhado dos
+# runners e era a causa da falha silenciosa deste asset (builds de
+# 20/12/2026). A API vira fallback apenas p/ build local fora do workflow.
+#
 # O tarball traz `usage` + a man page; as completions (bash/zsh/fish) são
 # assets separados — instalamos a de bash (o shell da ISO).
 #
@@ -11,13 +18,24 @@
 
 set -uo pipefail
 
+REL_ENV="/etc/fedorapi/releases.env"
 API_URL="https://api.github.com/repos/jdx/usage/releases/latest"
 echo "=== fedorapi usage (binário oficial) ==="
 
 TMP_DIR="$(mktemp -d)"
-JSON="$(curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 "$API_URL" 2>/dev/null || true)"
-resolve_asset() { # resolve_asset <sufixo-do-nome>
-  printf '%s' "$JSON" | python3 -c 'import json,sys
+
+rel_url() { # rel_url <CHAVE> — valor gravado pelo workflow (sem rate-limit)
+  if [ -f "$REL_ENV" ]; then
+    sed -n "s/^$1=//p" "$REL_ENV" | head -1
+  fi
+}
+
+API_JSON=""
+api_resolve() { # api_resolve <sufixo-do-nome> — fallback sem auth (pode dar rate-limit)
+  if [ -z "$API_JSON" ]; then
+    API_JSON="$(curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 "$API_URL" 2>/dev/null || true)"
+  fi
+  printf '%s' "$API_JSON" | python3 -c 'import json,sys
 suffix = sys.argv[1]
 try:
     rel = json.load(sys.stdin)
@@ -28,9 +46,10 @@ except Exception:
     pass' "$1" 2>/dev/null || true
 }
 
-TAR_URL="$(resolve_asset "x86_64-unknown-linux-gnu.tar.gz")"
-if [ -z "${TAR_URL:-}" ]; then
-  echo "WARN: não achei o asset linux x86_64 na última release do usage" >&2
+TAR_URL="$(rel_url USAGE_TAR_URL)"
+[ -n "$TAR_URL" ] || TAR_URL="$(api_resolve "x86_64-unknown-linux-gnu.tar.gz")"
+if [ -z "$TAR_URL" ]; then
+  echo "WARN: não achei o asset linux x86_64 do usage (releases.env nem API)" >&2
   rm -rf "$TMP_DIR"
   exit 0
 fi
@@ -43,8 +62,9 @@ if curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
   [ -f "$TMP_DIR/usage.1" ] && install -m 644 -D "$TMP_DIR/usage.1" \
     /usr/local/share/man/man1/usage.1
   # completion de bash (asset separado; opcional)
-  COMP_URL="$(resolve_asset "usage.bash")"
-  if [ -n "${COMP_URL:-}" ] \
+  COMP_URL="$(rel_url USAGE_BASH_COMP_URL)"
+  [ -n "$COMP_URL" ] || COMP_URL="$(api_resolve "usage.bash")"
+  if [ -n "$COMP_URL" ] \
      && curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
           -o "$TMP_DIR/usage.bash" "$COMP_URL"; then
     install -m 644 -D "$TMP_DIR/usage.bash" \

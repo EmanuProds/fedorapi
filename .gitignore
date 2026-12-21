@@ -6,3 +6,7 @@ package-lock.json
 .tmp/
 *.asar
 cosign.key
+# Gerado pelo workflow (step "Resolver releases") em cada build — as URLs
+# das releases de usage/FreeLLMAPI via API autenticada; os scripts
+# 09/12 leem /etc/fedorapi/releases.env (cópia na imagem via módulo files)
+iso/files/etc/fedorapi/releases.env

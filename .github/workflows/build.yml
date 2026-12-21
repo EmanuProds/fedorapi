@@ -26,6 +26,48 @@ jobs:
       packages: write
 
     steps:
+      # Checkout explícito + skip_checkout na ação: o step seguinte grava
+      # um arquivo que a ação precisa ver durante o build. A ação só faz
+      # checkout interno se skip_checkout=false, e esse fluxo é o suportado
+      # documentadamente ("modify files ... before building").
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Releases com asset versionado (usage, FreeLLMAPI) exigem a URL
+      # "latest" resolvida via API do GitHub. Resolvido AQUI, no runner,
+      # com github.token autenticado (5000 req/h) — os scripts do build
+      # rodam DENTRO do container buildah, sem token, e a API sem auth
+      # rate-limitava (403) o IP compartilhado dos runners, quebrando os
+      # dois assets em silêncio (builds de 20/12/2026). O arquivo viaja
+      # até a imagem pelo módulo `files` (iso/files/etc -> /etc); os
+      # scripts 09/12 leem /etc/fedorapi/releases.env e só recorrem à API
+      # se a chave faltar (build local fora do workflow).
+      - name: Resolver releases (usage/FreeLLMAPI) via API autenticada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          OUT="iso/files/etc/fedorapi/releases.env"
+          mkdir -p "$(dirname "$OUT")"
+          : > "$OUT"
+          resolve() { # resolve <repo> <sufixo-do-asset> -> browser_download_url (1º match)
+            curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$1/releases/latest" 2>/dev/null \
+              | jq -r --arg s "$2" \
+                '[.assets[] | select(.name | endswith($s))][0].browser_download_url // empty'
+          }
+          U_TAR="$(resolve jdx/usage "x86_64-unknown-linux-gnu.tar.gz")"
+          U_COMP="$(resolve jdx/usage "usage.bash")"
+          F_RPM="$(resolve tashfeenahmed/freellmapi ".x86_64.rpm")"
+          [ -n "${U_TAR:-}" ]  && echo "USAGE_TAR_URL=$U_TAR" >> "$OUT"
+          [ -n "${U_COMP:-}" ] && echo "USAGE_BASH_COMP_URL=$U_COMP" >> "$OUT"
+          [ -n "${F_RPM:-}" ]  && echo "FREELLMAPI_RPM_URL=$F_RPM" >> "$OUT"
+          echo "== releases resolvidas =="
+          if [ -s "$OUT" ]; then cut -d= -f1 "$OUT"; else echo "(nenhuma — scripts caem no fallback de API)"; fi
+
       # O Containerfile gerado monta os módulos legados (files/script/
       # signing) de um stage "stage-modules" que ele nunca define; o CLI
       # espera um alias local com esse nome. No driver podman ele precisa
@@ -47,6 +89,9 @@ jobs:
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
+          # O checkout já foi feito acima (antes do step "Resolver
+          # releases", que grava arquivo o build precisa ver).
+          skip_checkout: true
           push: ${{ github.event_name != 'pull_request' }}
           # O Containerfile gerado usa um stage "stage-modules" que o CLI
           # cria como tag local; isso só funciona com o driver podman
