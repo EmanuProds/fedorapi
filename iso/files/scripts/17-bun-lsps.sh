@@ -6,8 +6,8 @@
 # nada via mise" vale; esses especificamente não têm pacote em repo,
 # então o caminho é bun (igual à máquina).
 #
-# Instala system-wide via BUN_INSTALL=/usr/local: os binários vão para
-# /usr/local/bin (já no PATH de todo usuário) em vez do ~/.bun do root de
+# Instala system-wide via BUN_INSTALL=/usr: os binários vão para
+# /usr/bin (já no PATH de todo usuário) em vez do ~/.bun do root de
 # build. Requer o bun (instalado pelo 05-bun.sh). FAIL-SOFT.
 
 set -uo pipefail
@@ -28,8 +28,8 @@ PKGS=(
   yaml-language-server
 )
 
-if BUN_INSTALL=/usr/local bun install -g "${PKGS[@]}"; then
-  echo "LSPs instalados via bun (binários em /usr/local/bin)"
+if BUN_INSTALL=/usr bun install -g "${PKGS[@]}"; then
+  echo "LSPs instalados via bun (binários em /usr/bin)"
 else
   echo "WARN: bun install -g dos LSPs falhou — ver log do build" >&2
 fi

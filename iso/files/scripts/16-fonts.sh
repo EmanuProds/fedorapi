@@ -4,13 +4,13 @@
 # pacotiza a variante Nerd (e o pacote nerd-fonts da Terra não inclui
 # JetBrains Mono — ver lists/phases.txt do fedorapi antigo). Baixamos o
 # release oficial (ryanoasis/nerd-fonts) em tempo de build e instalamos
-# system-wide em /usr/local/share/fonts.
+# system-wide em /usr/share/fonts.
 # FAIL-SOFT: sem a fonte, tudo cai no monospace default (funciona, feio).
 
 set -uo pipefail
 
 URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"
-DEST="/usr/local/share/fonts/JetBrainsMonoNerdFont"
+DEST="/usr/share/fonts/JetBrainsMonoNerdFont"
 
 echo "=== fedorapi JetBrainsMono Nerd Font ==="
 

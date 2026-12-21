@@ -8,12 +8,12 @@
 export GOPATH="$HOME/.go"
 export PATH="$HOME/.go/bin:$PATH"
 
-# Bun: binario do sistema em /usr/local/bin (instalado pela ISO,
+# Bun: binario do sistema em /usr/bin (instalado pela ISO,
 # ver files/scripts/05-bun.sh). Cria compatibilidade ~/.bun/bin/bun
 # (layout que scripts antigos do fedorapi esperavam) se nao existir.
-if [ -x /usr/local/bin/bun ] && [ ! -e "$HOME/.bun/bin/bun" ]; then
+if [ -x /usr/bin/bun ] && [ ! -e "$HOME/.bun/bin/bun" ]; then
   mkdir -p "$HOME/.bun/bin" 2>/dev/null || true
-  ln -s /usr/local/bin/bun "$HOME/.bun/bin/bun" 2>/dev/null || true
+  ln -s /usr/bin/bun "$HOME/.bun/bin/bun" 2>/dev/null || true
 fi
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$HOME/.bun/bin:$PATH"

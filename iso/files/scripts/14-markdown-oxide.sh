@@ -28,8 +28,8 @@ export CARGO_TERM_COLOR=never
 if cargo install --locked --git "$REPO_GIT" markdown-oxide >/dev/null 2>&1; then
   BIN="$CARGO_HOME/bin/markdown-oxide"
   if [ -x "$BIN" ]; then
-    install -m 755 "$BIN" /usr/local/bin/markdown-oxide
-    echo "markdown-oxide instalado: $(/usr/local/bin/markdown-oxide --version 2>/dev/null || echo '?')"
+    install -m 755 "$BIN" /usr/bin/markdown-oxide
+    echo "markdown-oxide instalado: $(/usr/bin/markdown-oxide --version 2>/dev/null || echo '?')"
   else
     echo "WARN: binário markdown-oxide não encontrado após o cargo install" >&2
   fi

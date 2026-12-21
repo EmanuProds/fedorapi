@@ -18,7 +18,7 @@
 set -uo pipefail
 
 SRC_DIR="/usr/lib/fedorapi/gtk-theme-sync"
-DST="/usr/local/bin/gtk-theme-sync"
+DST="/usr/bin/gtk-theme-sync"
 
 echo "=== fedorapi gtk-theme-sync (Go) ==="
 

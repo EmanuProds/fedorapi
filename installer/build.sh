@@ -79,6 +79,12 @@ curl -fsSL --retry 3 \
 imageref="${INSTALL_IMAGE_PAYLOAD%:*}"
 imagetag="${INSTALL_IMAGE_PAYLOAD##*:}"
 
+# Cmdline do sistema instalado: o anaconda NÃO aplica o
+# /etc/kernel/cmdline.d da imagem nas entradas BLS (provado no smoke:
+# sistema instalado bootou sem rhgb nem params do Ideapad). Injeta TODOS
+# os params via bootloader --append no kickstart abaixo.
+CMDLINE_APPEND="$(sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' /etc/kernel/cmdline.d/10-ideapad.conf | tr '\n' ' ' | sed 's/ *$//')"
+
 cat <<EOF >> /usr/share/anaconda/interactive-defaults.ks
 
 # --- fedorapi ISO: instalação via bootc da imagem limpa -------------------
@@ -87,6 +93,7 @@ mkdir -p /tmp/anaconda_custom_logs
 %end
 
 bootc --source-imgref=containers-storage:${imageref}:${imagetag} --target-imgref=${imageref}:${imagetag}
+bootloader --append "${CMDLINE_APPEND}"
 
 # SEM rootflags aqui (removido 21/12/2026): o workaround do Bazzite
 # pressupunha raiz btrfs, mas o anaconda cria a raiz como XFS/LVM — com

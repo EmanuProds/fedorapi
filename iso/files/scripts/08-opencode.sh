@@ -3,7 +3,7 @@
 # (decisao do usuario: SEM as configuracoes pessoais do OpenCode —
 #  nada de ~/.config/opencode vai para a imagem; so os binarios.)
 #
-# CLI: binario standalone oficial (tar.gz) -> /usr/local/bin/opencode
+# CLI: binario standalone oficial (tar.gz) -> /usr/bin/opencode
 # Desktop: RPM oficial p/ Fedora x86_64 (opencode.ai/desktop lista
 # .rpm/.deb/AppImage; no Fedora o canal natural e o .rpm, instalado
 # via dnf no build). Diferente da Epic, aqui existe RPM oficial.
@@ -24,8 +24,8 @@ if curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
   tar -xzf "$TMP_DIR/cli.tar.gz" -C "$TMP_DIR" 2>/dev/null || true
   BIN="$(find "$TMP_DIR" -maxdepth 2 -name opencode -type f | head -1 || true)"
   if [ -n "${BIN:-}" ] && [ -f "$BIN" ]; then
-    install -m 755 "$BIN" /usr/local/bin/opencode
-    echo "opencode CLI instalado: $(/usr/local/bin/opencode --version 2>/dev/null | head -1)"
+    install -m 755 "$BIN" /usr/bin/opencode
+    echo "opencode CLI instalado: $(/usr/bin/opencode --version 2>/dev/null | head -1)"
   else
     echo "WARN: binario opencode nao encontrado no tarball da CLI" >&2
   fi

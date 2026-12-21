@@ -58,9 +58,9 @@ if curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
       -o "$TMP_DIR/usage.tar.gz" "$TAR_URL" \
    && tar -xzf "$TMP_DIR/usage.tar.gz" -C "$TMP_DIR" usage usage.1 2>/dev/null \
    && [ -f "$TMP_DIR/usage" ]; then
-  install -m 755 "$TMP_DIR/usage" /usr/local/bin/usage
+  install -m 755 "$TMP_DIR/usage" /usr/bin/usage
   [ -f "$TMP_DIR/usage.1" ] && install -m 644 -D "$TMP_DIR/usage.1" \
-    /usr/local/share/man/man1/usage.1
+    /usr/share/man/man1/usage.1
   # completion de bash (asset separado; opcional)
   COMP_URL="$(rel_url USAGE_BASH_COMP_URL)"
   [ -n "$COMP_URL" ] || COMP_URL="$(api_resolve "usage.bash")"
@@ -70,7 +70,7 @@ if curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
     install -m 644 -D "$TMP_DIR/usage.bash" \
       /usr/share/bash-completion/completions/usage
   fi
-  echo "usage instalado: $(/usr/local/bin/usage --version 2>/dev/null || echo '?')"
+  echo "usage instalado: $(/usr/bin/usage --version 2>/dev/null || echo '?')"
 else
   echo "WARN: instalação do usage falhou — ver log do build" >&2
 fi

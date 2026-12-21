@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Bun na ISO: o Fedora 45 nao tem pacote 'bun' nos repos padrao
 # (conferido com dnf list). Baixamos o binario oficial do GitHub
-# (oven-sh/bun) em tempo de build e instalamos em /usr/local/bin.
+# (oven-sh/bun) em tempo de build e instalamos em /usr/bin.
 # O PATH/compatibilidade ~/.bun/bin fica em
 # files/etc/profile.d/10-fedorapi-dev.sh.
 # Atualizacoes do bun vem pelos rebuilds semanais da ISO (o
-# `bun upgrade` tentaria gravar em /usr/local, sistema imutavel).
+# `bun upgrade` tentaria gravar em /usr, sistema imutavel).
 
 set -uo pipefail
 
@@ -19,8 +19,8 @@ if curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 \
   python3 -m zipfile -e "$TMP_DIR/bun.zip" "$TMP_DIR/extracted"
   SRC="$(find "$TMP_DIR/extracted" -name bun -type f | head -1 || true)"
   if [ -n "${SRC:-}" ] && [ -f "$SRC" ]; then
-    install -m 755 "$SRC" /usr/local/bin/bun
-    echo "bun instalado: $(/usr/local/bin/bun --version 2>/dev/null || echo '?')"
+    install -m 755 "$SRC" /usr/bin/bun
+    echo "bun instalado: $(/usr/bin/bun --version 2>/dev/null || echo '?')"
   else
     echo "WARN: binario bun nao encontrado no zip baixado" >&2
   fi

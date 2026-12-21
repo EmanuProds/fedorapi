@@ -7,11 +7,12 @@ set -euo pipefail
 echo "=== fedorapi customização ==="
 
 # --- Preparação de base ---
-# A base Bluefin NÃO traz /usr/local/bin pré-criado; os scripts de build
-# (05-bun, 06-mise, 08-opencode, 11-gtk-theme-sync, 12-usage,
-# 14-markdown-oxide, 17-bun-lsps) instalam binários ali. Como este script
-# roda primeiro (ordem da receita), criamos o diretório uma única vez.
-mkdir -p /usr/local/bin /usr/local/share/fonts
+# NOTA (21/12/2026): binários de build NÃO vão para /usr/local — o
+# buildah descarta /usr/local (e /var) ao commitar imagem ostree, então
+# tudo que ia para lá sumia da imagem final (bun/mise/usage/etc. faltavam
+# no sistema instalado). Alvos corretos: /usr/bin (scripts 05/06/08/11/
+# 12/14/17) e /usr/share/fonts (16).
+mkdir -p /usr/share/fonts
 
 # --- Plymouth: tema fedorapi (two-step = réplica do spinner da Fedora) ---
 # O tema fedorapi (fedorapi.plymouth, módulo two-step) replica o spinner
