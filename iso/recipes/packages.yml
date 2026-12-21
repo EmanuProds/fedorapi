@@ -208,7 +208,7 @@ install:
     - gnome-calculator
     - gnome-text-editor
     - simple-scan                # scanner de documentos
-    - cheese                     # câmera
+    - snapshot                   # câmera (novo app do GNOME; cheese foi removido do F45)
 
     # --- Interface e temas ---
     - starship

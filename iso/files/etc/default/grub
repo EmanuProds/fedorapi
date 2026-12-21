@@ -1,0 +1,8 @@
+# Boot silencioso (pedido do usuário, smoke test 21/12/2026): GRUB sem
+# menu visível e sem a linha "Booting ..." nos boots normais. Segurar
+# Shift/Esc ou pressionar seta durante o boot ainda abre o menu.
+GRUB_TIMEOUT=0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_HIDDEN_TIMEOUT_QUIET=true
+GRUB_RECORDFAIL_TIMEOUT=5
+GRUB_SAVEDEFAULT=false

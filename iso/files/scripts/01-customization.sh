@@ -16,12 +16,10 @@ mkdir -p /usr/share/fonts
 
 # --- Plymouth: tema fedorapi (two-step = réplica do spinner da Fedora) ---
 # O tema fedorapi (fedorapi.plymouth, módulo two-step) replica o spinner
-# stock da máquina do usuário: spinner centralizado (.5/.5) + wordmark
-# Fedora como watermark (centro horizontal, 96% vertical — a mesma posição
-# que o spinner stock configura). O two-step carrega o watermark do
-# arquivo FIXO 'watermark.png' dentro do ImageDir (strings do two-step.so:
-# "%s/watermark.png") — por isso copiamos fedora-gdm-logo.png (o mesmo do
-# GDM, já em /usr/share/pixmaps via módulo files) com esse nome. Os frames
+# stock da máquina do usuário: spinner centralizado (.5/.5), SEM watermark
+# (decisão do usuário 21/12/2026: só o spinner, igual à máquina atual —
+# o two-step só exibe watermark se existir watermark.png no ImageDir, e
+# de propósito NÃO copiamos nenhum). Os frames
 # de animação (animation-*/throbber-*) e os assets de tela de bloqueio são
 # copiados do tema spinner stock instalado (plymouth-theme-spinner em
 # packages.yml): ativos casam com a versão do plymouth da imagem e o repo
@@ -34,11 +32,7 @@ if [ -d "$STOCK_SPINNER_DIR" ]; then
 else
   echo "WARN: tema spinner stock ausente — Plymouth fedorapi sem animação" >&2
 fi
-if [ -f /usr/share/pixmaps/fedora-gdm-logo.png ]; then
-  cp /usr/share/pixmaps/fedora-gdm-logo.png "$FEDORAPI_PLYMOUTH_DIR/watermark.png"
-else
-  echo "WARN: fedora-gdm-logo.png ausente — Plymouth sem watermark" >&2
-fi
+# (sem watermark.png de propósito — spinner puro, igual à máquina atual)
 if [ -d "$FEDORAPI_PLYMOUTH_DIR" ]; then
   echo "Definindo tema Plymouth fedorapi..."
   plymouth-set-default-theme fedorapi || true
@@ -73,7 +67,9 @@ module.sig_enforce=1
 lsm=lockdown,yama,integrity,selinux,bpf,landlock,ima
 # Plymouth: sem rhgb/splash o dracut NÃO ativa o splash no boot
 # (confirmado no smoke test 21/12/2026 — boot instalado subia em texto).
-quiet rhgb splash
+# loglevel=3: esconde avisos de kernel/dracut no boot normal (pedido do
+# usuário — boot silencioso; erros críticos ainda aparecem).
+quiet rhgb splash loglevel=3
 EOF
 
 echo "Kernel cmdline configurado para Ideapad 3 15ALC6"
