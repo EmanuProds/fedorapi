@@ -88,9 +88,11 @@ mkdir -p /tmp/anaconda_custom_logs
 
 bootc --source-imgref=containers-storage:${imageref}:${imagetag} --target-imgref=${imageref}:${imagetag}
 
-# rootflags: opção de montagem raiz ignorada nos desktops atômicos 42+
-# (workaround do Bazzite; remover quando o anaconda upstream corrigir)
-bootloader --append "rootflags=compress=zstd:1"
+# SEM rootflags aqui (removido 21/12/2026): o workaround do Bazzite
+# pressupunha raiz btrfs, mas o anaconda cria a raiz como XFS/LVM — com
+# rootflags=compress=zstd:1 o dracut falhava ao montar o sysroot
+# ([FAILED] Failed to mount sysroot.mount -> emergency mode; provado no
+# smoke test, bootou ao remover a flag no GRUB). Não reintroduzir.
 
 # Matrícula MOK da chave Universal Blue (kernel OGC + kmods xone/ryzen_smu).
 # A confirmação final é a tela azul MokManager no próximo reboot (senha

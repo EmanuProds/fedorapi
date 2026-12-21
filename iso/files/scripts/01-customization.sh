@@ -70,6 +70,9 @@ iommu=force
 amd_iommu=on
 module.sig_enforce=1
 lsm=lockdown,yama,integrity,selinux,bpf,landlock,ima
+# Plymouth: sem rhgb/splash o dracut NÃO ativa o splash no boot
+# (confirmado no smoke test 21/12/2026 — boot instalado subia em texto).
+quiet rhgb splash
 EOF
 
 echo "Kernel cmdline configurado para Ideapad 3 15ALC6"
