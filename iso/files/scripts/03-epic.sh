@@ -53,16 +53,23 @@ if curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 \
      -o "$TMP_APP" "$EPIC_URL" && [ "$(stat -c%s "$TMP_APP")" -gt 50000000 ]; then
   install -m 755 "$TMP_APP" "$EMBEDDED"
   echo "Epic Games Launcher embutido: $EMBEDDED ($(du -h "$EMBEDDED" | cut -f1))"
-  # Icone: tenta extrair do AppImage; se falhar, .desktop usa generico.
-  (cd /tmp && APPIMAGE_EXTRACT_AND_RUN=1 "$EMBEDDED" --appimage-extract \
-      '*.png' '*.svg' >/dev/null 2>&1) || true
-  ICON_SRC="$(find /tmp/squashfs-root -name '*.png' -o -name '*.svg' 2>/dev/null | head -1 || true)"
-  if [ -n "${ICON_SRC:-}" ]; then
-    mkdir -p /usr/share/icons/hicolor/256x256/apps
-    cp "$ICON_SRC" /usr/share/icons/hicolor/256x256/apps/epic-games-launcher.png 2>/dev/null || true
-    rm -rf /tmp/squashfs-root
-    echo "icone extraido do AppImage"
+  # Icone: extrai via 7z (o --appimage-extract precisa de FUSE, ausente
+  # no build; o AppImage traz usr/share/icons/hicolor/256x256/apps/
+  # EpicGamesLauncher.png no squashfs). Sem icone, o .desktop fica com
+  # o generico — por isso o WARN visivel.
+  EXTRACT_DIR="$(mktemp -d)"
+  if command -v 7z >/dev/null 2>&1; then
+    7z x -y "$EMBEDDED" -o"$EXTRACT_DIR" >/dev/null 2>&1 || true
   fi
+  ICON_SRC="$(find "$EXTRACT_DIR" -name '*.png' -printf '%s %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)"
+  if [ -n "${ICON_SRC:-}" ] && [ -f "$ICON_SRC" ]; then
+    mkdir -p /usr/share/icons/hicolor/256x256/apps
+    cp "$ICON_SRC" /usr/share/icons/hicolor/256x256/apps/epic-games-launcher.png
+    echo "icone extraido do AppImage: $(basename "$ICON_SRC")"
+  else
+    echo "WARN: icone do Epic nao extraido (fica generico)" >&2
+  fi
+  rm -rf "$EXTRACT_DIR"
 else
   echo "WARN: download do Epic Games Launcher falhou — ISO sai sem ele;" >&2
   echo "WARN: baixe manualmente em https://launcher.epicgames.com/ (AppImage)." >&2
