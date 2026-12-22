@@ -34,6 +34,14 @@ for f in /usr/share/backgrounds/fedorapi/fedorapi-light.webp \
   [ -f "$f" ] || echo "WARN: asset ausente na imagem: $f" >&2
 done
 
+# Ícone customizado do OpenCode: remover os PNGs raster do tema p/ o
+# SVG embarcado vencer em qualquer tamanho (a 48px o GTK prefere o PNG
+# de tamanho exato ao escalável — o dash mostrava o ícone original do
+# RPM e o grid o customizado; confirmado via Gtk.IconTheme.choose_icon).
+for sz in 48x48 64x64 128x128 256x256 512x512; do
+  rm -f "/usr/share/icons/hicolor/$sz/apps/opencode.png"
+done
+
 # Cache de ícones: os arquivos shipados pelo módulo files (opencode.svg,
 # fedorapi.png) precisam entrar no cache p/ o GTK/GNOME enxergarem o
 # ícone certo sem depender de scan em runtime.
