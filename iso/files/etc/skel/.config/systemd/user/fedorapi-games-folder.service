@@ -1,0 +1,11 @@
+[Unit]
+Description=Ícone da pasta ~/Games (folder-games do tema de ícones)
+After=graphical-session-pre.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/mkdir -p %h/Games
+ExecStart=/usr/bin/gio set %h/Games metadata::custom-icon-name folder-games
+
+[Install]
+WantedBy=default.target
