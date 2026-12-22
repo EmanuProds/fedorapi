@@ -16,6 +16,7 @@ yelp
 
 ## Substituídos
 gnome-terminal
+ptyxis
 htop
 vim
 

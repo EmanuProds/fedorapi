@@ -31,6 +31,7 @@ REMOVALS=(
   yelp
   # --- Substituídos ---
   gnome-terminal
+  ptyxis                         # terminal padrão é o Ghostty (pedido do usuário)
   htop
   vim
   # --- Shells alternativos (também no remove: de recipes/packages.yml) ---

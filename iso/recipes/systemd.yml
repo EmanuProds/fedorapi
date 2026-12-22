@@ -16,10 +16,15 @@ system:
     # 21/12/2026: flatpak first-boot morria com "Could not resolve
     # hostname" mesmo com rota/ping por IP funcionando).
     - systemd-resolved.service
+    # Flatpaks de sistema: instala UMA vez (com rede), via flag em
+    # /var/lib/fedorapi/flatpaks-done — substitui o timer do módulo
+    # default-flatpaks, que acordava a cada boot (ver unit shipada).
+    - fedorapi-flatpaks.service
 
   masked:
     # Mask services que não devem rodar
     - firewalld.service
+    - system-flatpak-setup.timer
 
 # Serviços do usuário (nenhum por ora — input-remapper é de sistema)
 user:

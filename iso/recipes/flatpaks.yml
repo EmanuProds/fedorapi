@@ -64,9 +64,6 @@ configurations:
       - it.mijorus.gearlever
       - com.github.tchx84.Flatseal
       - com.mattjakeman.ExtensionManager
-      - io.missioncenter.MissionCenter   # atalho Ctrl+Shift+Esc do host
-      - com.jeffser.Alpaca               # atalho do host (AI local)
-      - it.mijorus.smile                 # emoji picker (atalhos do host)
       - io.github.flattool.Ignition
       - io.github.realmazharhussain.GdmSettings
 

@@ -1,0 +1,18 @@
+[Unit]
+Description=Instala os flatpaks de sistema uma única vez (com rede)
+After=network-online.target
+Wants=network-online.target
+# Flag de conclusão: depois que o setup do módulo default-flatpaks
+# termina com sucesso, este serviço nunca mais roda (o timer do
+# módulo está mascarado na receita — este é o único gatilho).
+ConditionPathExists=!/var/lib/fedorapi/flatpaks-done
+
+[Service]
+Type=oneshot
+# O && é a flag: só toca o marcador se o setup terminar com sucesso
+# (sem rede no primeiro boot ele falha, não marca, e o próximo boot
+# tenta de novo — sem notificação repetida).
+ExecStart=/bin/sh -c 'systemctl start system-flatpak-setup.service && touch /var/lib/fedorapi/flatpaks-done'
+
+[Install]
+WantedBy=multi-user.target
