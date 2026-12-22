@@ -9,8 +9,9 @@
 # arquivo. Em /usr (somente leitura) a atualizacao falharia. Solucao:
 # o AppImage oficial vai embutido em /usr/lib/fedorapi (reserva
 # somente-leitura; /opt e descartado pelo commit ostree) e o wrapper
-# /usr/bin/epic-games-launcher copia para ~/Applications na 1a execucao
-# e a partir daí executa a copia do usuario (mutavel, auto-update OK).
+# /usr/bin/epic-games-launcher copia para ~/.appimages na 1a execucao
+# e a partir daí executa a copia do usuario (mutavel, auto-update OK;
+# ~/.appimages é o local padrão de AppImages do usuário).
 
 set -uo pipefail
 
@@ -23,12 +24,12 @@ echo "=== fedorapi Epic Games Launcher (AppImage oficial) ==="
 mkdir -p /usr/bin
 cat > /usr/bin/epic-games-launcher << 'WRAP'
 #!/usr/bin/env bash
-# Wrapper fedorapi: executa a copia do usuario em ~/Applications
+# Wrapper fedorapi: executa a copia do usuario em ~/.appimages
 # (mutavel, permite auto-update) provisionada a partir da copia
 # embutida em /usr/lib/fedorapi na primeira execucao.
 set -e
 EMBEDDED="/usr/lib/fedorapi/EpicGamesLauncher.AppImage"
-USER_APP="$HOME/Applications/EpicGamesLauncher.AppImage"
+USER_APP="$HOME/.appimages/EpicGamesLauncher.AppImage"
 if [ -f "$EMBEDDED" ] && [ ! -f "$USER_APP" ]; then
   mkdir -p "$(dirname "$USER_APP")"
   cp "$EMBEDDED" "$USER_APP"

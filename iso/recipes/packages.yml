@@ -189,6 +189,7 @@ install:
     - earlyoom
     - sbsigntools                # sbverify (checks do ujust check-anticheat)
     - grubby                     # edita entradas BLS (check-anticheat --set-kargs)
+    - hunspell-pt-BR             # dicionário pt-BR (spellcheck OpenCode/Chromium)
     - tesseract
     - tesseract-langpack-por
     - inotify-tools
