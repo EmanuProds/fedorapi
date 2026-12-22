@@ -2,7 +2,7 @@ name: build-image-slim
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, main]
     paths:
       - 'iso/recipes/recipe-slim.yml'
       - 'iso/recipes/packages-slim.yml'
