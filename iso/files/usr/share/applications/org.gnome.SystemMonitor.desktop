@@ -1,8 +1,7 @@
 [Desktop Entry]
 Name=System Monitor
 GenericName=Resource Monitor
-Comment=fedorapi: mantido instalado para a extensão de monitoramento,
-mas oculto do menu/lista de apps (NoDisplay=true)
+Comment=fedorapi: mantido instalado para a extensão de monitoramento, mas oculto do menu/lista de apps (NoDisplay=true)
 Exec=gnome-system-monitor
 Icon=org.gnome.SystemMonitor
 Terminal=false
