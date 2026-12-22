@@ -1,11 +1,14 @@
 # Layered RPM packages in the fedorapi-slim image
-# Base: Bluefin Classic (Fedora 45). This is the DEV-ONLY subset.
-# Removed vs full: games, virtualization, Steam/Epic, Sunshine, Wine,
-# gaming stacks, printing (cups-pdf), Chrome PWAs.
+# Base: Bluefin Classic (Fedora 45) — dev-only variant.
+# Removed vs full: games, virtualization (libvirt/qemu/virt-manager),
+# Steam/Epic, Sunshine, Wine, gaming stacks, printing (cups-pdf).
 # Kept: dev tools, GNOME core, Chrome RPM, decibels/kooha/showtime,
 # Gear Lever, calendar/weather/file-roller.
 
 type: dnf
+# dnf module: same pattern as packages.yml (full). Repos: RPM Fusion
+# nonfree, COPRs by name, official repo files. Keys imported so dnf does
+# not fail with NOKEY during the build.
 repos:
   nonfree: rpmfusion
   keys:
