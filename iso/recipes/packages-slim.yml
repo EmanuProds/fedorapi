@@ -1,128 +1,20 @@
-# Layered RPM packages in the fedorapi-slim image
-# Base: Bluefin Classic (Fedora 45) — dev-only variant.
-# Removed vs full: games, virtualization (libvirt/qemu/virt-manager),
-# Steam/Epic, Sunshine, Wine, gaming stacks, printing (cups-pdf).
-# Kept: dev tools, GNOME core, Chrome RPM, decibels/kooha/showtime,
-# Gear Lever, calendar/weather/file-roller.
-
+# Layered RPM packages in the fedorapi-slim image (minimal test)
 type: dnf
 repos:
-  # cleanup=false (default): docker/rpmfusion/terra/google-chrome stay in
-  # the image; the COPRs are deleted at the end of the build by
-  # 02-slim-removals.sh.
   nonfree: rpmfusion
-  # Explicitly imported keys: the module's dnf did not import the
-  # COPR/Docker/Google repo keys into the install-root keyring and the
-  # apply failed with NOKEY. Terra included: the new terra45 key is served
-  # at terra<version>/key.asc (the terra-gpg-keys package stopped at 43 and
-  # does not carry it).
   keys:
-    - https://repos.fyralabs.com/terra%OS_VERSION%/key.asc
-    - https://download.copr.fedorainfracloud.org/results/scottames/ghostty/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/pgdev/zed/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/atim/starship/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/shadowblip/InputPlumber/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/jackgreiner/lsfg-vk-git/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/atim/lazydocker/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/atim/resources/pubkey.gpg
     - https://dl.google.com/linux/linux_signing_key.pub
-    - https://pkgs.tailscale.com/stable/fedora/repo.gpg
-    - https://download.docker.com/linux/fedora/gpg
   copr:
     - scottames/ghostty
-    - pgdev/zed
-    - atim/starship
-    - shadowblip/InputPlumber
-    - jackgreiner/lsfg-vk-git
-    - rivenirvana/morewaita-icon-theme
-    - atim/lazydocker
-    - atim/resources
   files:
     add:
-      - https://download.docker.com/linux/fedora/docker-ce.repo
-      - terra.repo
-      - google-chrome.repo
-      - tailscale.repo
+      - https://dl.google.com/linux/linux_signing_key.pub
 install:
   allow-erasing: true
   exclude:
     - ghostty-shell-integration
-    - ghostty-terminfo
-    - ghostty-bash-completion
-    - ghostty-vim-plugin
-    - ghostty-bat-syntax
   packages:
-    # --- Terminal and editors ---
     - ghostty
-    - zed
-    - btop
-
-    # --- Browsers ---
-    - google-chrome-stable
-
-    # --- Essentials the base may not have / dev needs ---
-    - gnome-system-monitor
-    - papers
-    - plymouth-plugin-two-step
-    - plymouth-theme-spinner
-
-    # --- Development ---
-    - git
-    - gh
-    - golang
-    - uv
-    - dnf-plugins-core
-    - podman-compose
-    - lazydocker
-    - android-tools
-    - gopls
-
-    # --- Docker (official repository, kept even though virtualization out) ---
-    - docker-ce
-    - docker-ce-cli
-    - containerd.io
-    - docker-buildx-plugin
-    - docker-compose-plugin
-
-    # --- Multimedia (light, user-requested) ---
-    - decibels
-    - kooha
-    - gimp
-    - inkscape
-
-    # --- Everyday GNOME apps (user-requested: calendar, weather, file-roller) ---
-    - gnome-calendar
-    - gnome-weather
-    - file-roller
-
-    # --- System ---
-    - earlyoom
-    - sbsigntools
-    - grubby
-    - hunspell-pt-BR
-    - tesseract
-    - tesseract-langpack-por
-    - inotify-tools
-    - icoutils
-
-    # --- Interface and themes ---
-    - starship
-    - morewaita-icon-theme
-    - adw-gtk3-theme
-    - resources
-
-    # --- Network and sharing ---
-    - tailscale
-
-    # --- GNOME integration ---
-    - grilo-plugins
-    - gnome-shell-extension-gsconnect
-
   remove:
     packages:
       - fish
-      - zsh
-      - htop
-      - vim
-      - borgbackup
