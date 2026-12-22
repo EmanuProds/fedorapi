@@ -4051,7 +4051,7 @@ setup-sunshine ACTION="":
       echo "Service is $SERVICE_STATE"
       OPTION=$(Choose "Enable (Flatpak)" "Enable (Brew)" "Enable (RPM)" "Update" "Disable Service" "Uninstall" "Open Portal" "Configure Virtual Monitor" "Exit")
     fi
-    if [[ "${OPTION,,}" =~ ^enable[ -]\(rpm\) ]]; then
+    if [[ "${OPTION,,}" == "enable (rpm)" || "${OPTION,,}" == "enable-rpm" ]]; then
       if rpm -q Sunshine >/dev/null 2>&1; then
         systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
         echo "Sunshine (RPM) habilitado. Portal: http://localhost:47990"
