@@ -204,7 +204,6 @@ install:
 
     # --- Everyday GNOME apps (guarantee presence; requested in the smoke
     # test 2026-12-21 — the base may omit/hide some) ---
-    - baobab                     # disk usage (Disk Usage Analyzer)
     - gnome-calendar
     - gnome-weather
     - gnome-clocks
@@ -275,6 +274,7 @@ install:
       # firefox-langpacks does NOT go here: the Bluefin base already excludes
       # it and rpm-ostree aborts the build when removing a missing package
       # (seen in CI).
+      - borgbackup               # duplicate backup — restic chosen instead
 
   # ---------------------------------------------------------------------------
   # EXTRA REMOVAL SUGGESTIONS (NOT applied — uncomment after testing)
