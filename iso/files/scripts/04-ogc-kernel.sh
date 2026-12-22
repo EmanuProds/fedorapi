@@ -191,10 +191,13 @@ for k in $(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | 
 done
 
 # ryzen_smu (TDP/fan curve do Ideapad) — do akmods-extra, apenas se a
-# versão do kernel casar (as tags flutuantes podem defasar entre imagens)
+# versão do kernel casar (as tags flutuantes podem defasar entre imagens).
+# O pré-buildado ASSINADO (ublue kernel) fica em rpms/kmods/; rpms/extra/
+# só traz fonte akmod (DKMS compila sem a chave ublue -> módulo rejeitado
+# com module.sig_enforce=1: "Key was rejected by service", smoke 21/12).
 KVER="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)"
 SMU_RPM=""
-for d in "$TMP/akmods-extra/rpms/kmods-extra" "$TMP/akmods-extra/rpms/extra"; do
+for d in "$TMP/akmods-extra/rpms/kmods" "$TMP/akmods-extra/rpms/kmods-extra" "$TMP/akmods-extra/rpms/extra"; do
   [ -d "$d" ] || continue
   for f in "$d"/*ryzen_smu*.rpm; do
     [ -f "$f" ] || continue
