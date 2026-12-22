@@ -187,7 +187,7 @@ install:
 
     # --- Sistema ---
     - earlyoom
-    - sbsigntool                 # sbverify (checks do ujust check-anticheat)
+    - sbsigntools                # sbverify (checks do ujust check-anticheat)
     - grubby                     # edita entradas BLS (check-anticheat --set-kargs)
     - tesseract
     - tesseract-langpack-por
