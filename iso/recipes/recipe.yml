@@ -80,12 +80,11 @@ modules:
       - 19-opt-relocate.sh
       - 20-linuxtoys.sh
 
-  # 6. Habilitar serviços systemd customizados
-  - type: systemd
-    source: local
-    system:
-      enabled:
-        - fedorapi-firstboot.service
+  # Serviços systemd: SOMENTE via módulo from-file systemd.yml acima
+  # (já habilita fedorapi-firstboot.service). O bloco inline duplicado
+  # foi removido: o schema atual do BlueBuild rejeita `source: local`
+  # em módulo inline ("Additional properties are not allowed") —
+  # builds pós-14:45 falhavam na validação já no início.
 
   # 7. Assinatura cosign: instala políticas de verificação na imagem.
   #    Lê a chave pública de cosign.pub (raiz do projeto iso/ e do repo).
