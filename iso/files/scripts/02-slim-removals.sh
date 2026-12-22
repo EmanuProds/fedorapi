@@ -68,6 +68,34 @@ REMOVALS=(
   gnome-2048
   # --- Duplicate backup ---
   borgbackup
+  # --- Slim-only removals (games, virtualization, streaming, printing) ---
+  # Gaming / Steam / Epic (user decision: no games in slim)
+  steam
+  steam-devices
+  fdk-aac-free
+  gamescope
+  mangohud
+  umu-launcher
+  vkBasalt
+  vulkan-tools
+  lsfg-vk
+  inputplumber
+  ryzenadj
+  bees
+  duperemove
+  # Wine and Windows compatibility
+  wine-core
+  wine-desktop
+  wine-mono
+  winetricks
+  # Virtualization (Docker is kept for dev use)
+  virt-manager
+  libvirt
+  qemu-kvm
+  # Gameplay streaming
+  Sunshine
+  # Printing
+  cups-pdf
   # --- Asian fonts ---
   google-noto-sans-cjk-fonts
   google-noto-sans-balinese-fonts
