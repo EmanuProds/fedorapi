@@ -75,7 +75,6 @@ ffmpegthumbnailer                  # video thumbnails
 fastfetch                          # system information in the terminal
 ddcutil                            # monitor brightness control (aliases m10..m100)
 earlyoom                           # prevents the OOM killer from freezing the desktop
-compat-openssl3                    # OpenSSL 3.x libs (libssl.so.3 / libcrypto.so.3) needed by Zed's package-version-server LSP
 fuse                               # AppImage execution
 tesseract                          # OCR
 tesseract-langpack-por             # Portuguese OCR data

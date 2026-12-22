@@ -188,7 +188,6 @@ install:
 
     # --- System ---
     - earlyoom
-    - compat-openssl3            # OpenSSL 3.x libs (libssl.so.3 / libcrypto.so.3) needed by Zed's package-version-server LSP
     - sbsigntools                # sbverify (ujust check-anticheat checks)
     - grubby                     # edits BLS entries (check-anticheat --set-kargs)
     - hunspell-pt-BR             # pt-BR dictionary (OpenCode/Chromium spellcheck)
