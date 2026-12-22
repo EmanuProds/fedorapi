@@ -97,6 +97,8 @@ jobs:
           # step, which writes a file the build needs to see).
           skip_checkout: true
           push: ${{ github.event_name != 'pull_request' }}
+          # Reuse unchanged image layers across builds (faster iteration)
+          use_cache: true
           # The generated Containerfile uses a "stage-modules" stage
           # that the CLI creates as a local tag; this only works with
           # the podman driver (with docker-container the buildkit tries

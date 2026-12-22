@@ -80,4 +80,6 @@ jobs:
           pr_event_number: ${{ github.event.number }}
           skip_checkout: true
           push: ${{ github.event_name != 'pull_request' }}
+          # Reuse unchanged image layers across builds (faster iteration)
+          use_cache: true
           build_opts: "--build-driver podman"
