@@ -6,5 +6,5 @@ Exec=gnome-system-monitor
 Icon=org.gnome.SystemMonitor
 Terminal=false
 Type=Application
-Categories=Utility;Monitor;System;
+Categories=Utility;Monitor;
 NoDisplay=true
