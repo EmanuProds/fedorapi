@@ -38,8 +38,19 @@ done
 # SVG embarcado vencer em qualquer tamanho (a 48px o GTK prefere o PNG
 # de tamanho exato ao escalável — o dash mostrava o ícone original do
 # RPM e o grid o customizado; confirmado via Gtk.IconTheme.choose_icon).
-for sz in 48x48 64x64 128x128 256x256 512x512; do
+for sz in 16x16 24x24 32x32 48x48 64x64 128x128 256x256 512x512; do
   rm -f "/usr/share/icons/hicolor/$sz/apps/opencode.png"
+done
+
+# Icon= absoluto nos dois .desktop do OpenCode (desktop RPM + CLI):
+# garante o SVG customizado no dash, no menu e nas pastas independente
+# da precedência por tamanho do GTK (mesmo workaround aplicado à mão
+# na instalação atual, agora comportamento de fábrica da imagem).
+for d in /usr/share/applications/opencode-desktop.desktop \
+         /usr/share/applications/ai.opencode.desktop.desktop; do
+  if [ -f "$d" ]; then
+    sed -i 's|^Icon=opencode$|Icon=/usr/share/icons/hicolor/scalable/apps/opencode.svg|' "$d"
+  fi
 done
 
 # Cache de ícones: os arquivos shipados pelo módulo files (opencode.svg,
