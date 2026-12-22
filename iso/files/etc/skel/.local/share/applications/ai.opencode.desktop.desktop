@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenCode
+Exec=/usr/bin/opencode %u
+Icon=/usr/share/icons/hicolor/scalable/apps/opencode.svg
+StartupWMClass=ai.opencode.desktop
+Categories=Development;
+Terminal=false
+MimeType=x-scheme-handler/opencode;
