@@ -1,27 +1,27 @@
-// gtk-theme-sync sincroniza o tema GTK e o accent do GNOME com Zed,
-// Ghostty e Flatpak.
+// gtk-theme-sync syncs the GTK theme and GNOME accent with Zed,
+// Ghostty and Flatpak.
 //
-// Port em Go do gtk_theme_sync.py, com paridade de comportamento
-// (mesmas mensagens, mesma lógica de reescrita, mesmo algoritmo de
-// assinatura dos temas Flatpak).
+// Go port of gtk_theme_sync.py, with behavior parity
+// (same messages, same rewrite logic, same Flatpak theme signing
+// algorithm).
 //
-// Lê o color-scheme e o accent-color em org.gnome.desktop.interface e:
-//   - regrava as chaves de accent do tema do Zed (zedwaita.json)
-//   - regrava a chave `background` dos temas do Ghostty
-//   - define gtk-theme (adw-gtk3/adw-gtk3-dark) e settings.ini GTK3/4
-//   - copia temas GTK3 para ~/.local/share/themes (Flatpak)
-//   - sincroniza o icon-theme com a variante Adwaita-<accent>
+// Reads color-scheme and accent-color from org.gnome.desktop.interface and:
+//   - rewrites the Zed theme accent keys (zedwaita.json)
+//   - rewrites the `background` key of the Ghostty themes
+//   - sets gtk-theme (adw-gtk3/adw-gtk3-dark) and GTK3/4 settings.ini
+//   - copies GTK3 themes to ~/.local/share/themes (Flatpak)
+//   - syncs the icon-theme with the Adwaita-<accent> variant
 //     (auto adwaita colors + MoreWaita)
 //
-// O tint é sempre recalculado a partir de bases neutras fixas, nunca do
-// valor já gravado, então o binário é idempotente: rodar mil vezes dá o
-// mesmo resultado e trocar de cor não acumula tom.
+// The tint is always recalculated from fixed neutral bases, never from the
+// value already written, so the binary is idempotent: run it a thousand
+// times and get the same result; changing color does not accumulate hue.
 //
-// Uso:
+// Usage:
 //
-//	gtk-theme-sync            regrava os arquivos
-//	gtk-theme-sync --dry-run  só mostra o que mudaria
-//	gtk-theme-sync --monitor  daemon: reaplica quando as chaves mudam
+//	gtk-theme-sync            rewrites the files
+//	gtk-theme-sync --dry-run  only shows what would change
+//	gtk-theme-sync --monitor  daemon: reapplies when keys change
 package main
 
 import (
@@ -56,10 +56,9 @@ var (
 	ghosttyThemes = filepath.Join(home, ".config/ghostty/themes")
 )
 
-// accents mapeia o accent do GNOME para (accent_bg_color, variante
-// clareada para texto em dark). A primeira é a cor base, a que o Nautilus
-// e os demais apps GTK usam; a segunda é o que o libadwaita usa para
-// texto sobre fundo escuro.
+// accents maps the GNOME accent to (accent_bg_color, lightened variant
+// for dark text). The first is the base color, used by Nautilus and other
+// GTK apps; the second is what libadwaita uses for text on dark background.
 var accents = map[string][2]string{
 	"blue":   {"#3584e4", "#81d0ff"},
 	"teal":   {"#2190a4", "#7bdff4"},
@@ -94,10 +93,10 @@ var zedAlpha = map[string]string{
 	"editor.document_highlight.read_background": "15",
 }
 
-// zedSelection: estados de seleção. Usa o accent BASE (como o Nautilus),
-// não a variante de texto: com a variante de texto a seleção fica num
-// cinza-arroxeado sem relação com o resto do desktop. 35% no active, 22%
-// no selected (para manter hierarquia).
+// zedSelection: selection states. Uses the accent BASE (like Nautilus),
+// not the text variant: with the text variant the selection turns a
+// purple-gray unrelated to the rest of the desktop. 35% on active, 22%
+// on selected (to keep hierarchy).
 var zedSelection = map[string]string{
 	"element.active":         "59",
 	"element.selected":       "38",
@@ -105,15 +104,16 @@ var zedSelection = map[string]string{
 	"ghost_element.selected": "38",
 }
 
-// zedSurfaces: superfícies, sem tint. Bases medidas no Nautilus com o CSS
-// real do sistema (accent slate, sem ChromaLeon): sidebar #2e2e32, área de
-// conteúdo #1d1d20, chrome #222226. São exatamente as cores que a paleta
-// Adwaita define (sidebar_bg_color, view_bg_color e window_bg_color), então
-// o Zed fica com o mesmo tom dos apps GTK4 do sistema em vez de mais claro.
+// zedSurfaces: surfaces, without tint. Bases measured in Nautilus with the
+// system's real CSS (accent slate, without ChromaLeon): sidebar #2e2e32,
+// content area #1d1d20, chrome #222226. They are exactly the colors the
+// Adwaita palette defines (sidebar_bg_color, view_bg_color and
+// window_bg_color), so Zed ends up with the same tone as the system's GTK4
+// apps instead of lighter.
 //
-// Sem tint de propósito: o adw-gtk3-colorizer mexe só no accent, e um tint
-// de accent sobre superfície escura clareia tudo, deixando o Zed ~5 pontos
-// acima dos demais apps.
+// No tint on purpose: adw-gtk3-colorizer only touches the accent, and an
+// accent tint over a dark surface lightens everything, leaving Zed ~5
+// points above the other apps.
 var zedSurfaces = []struct {
 	key         string
 	dark, light string
@@ -125,7 +125,7 @@ var zedSurfaces = []struct {
 	{"title_bar.background", "#222226", "#ffffff"},
 	{"title_bar.inactive_background", "#222226", "#ebebeb"},
 	{"terminal.background", "#222226", "#fcfcfc"},
-	// meio nível: sidebar, painéis e superfícies elevadas
+	// mid level: sidebar, panels and elevated surfaces
 	{"surface.background", "#2e2e32", "#ffffff"},
 	{"elevated_surface.background", "#2e2e32", "#ffffff"},
 	{"panel.background", "#2e2e32", "#ebebeb"},
@@ -134,14 +134,14 @@ var zedSurfaces = []struct {
 	{"tab.active_background", "#2e2e32", "#ffffff"},
 	{"editor.subheader.background", "#2e2e32", "#ebebeb"},
 	{"editor.active_line.background", "#2e2e32", "#f6f5f4"},
-	// nível mais escuro: o editor
+	// darker level: the editor
 	{"editor.background", "#1d1d20", "#fcfcfc"},
 	{"editor.gutter.background", "#1d1d20", "#fcfcfc"},
 }
 
-// ghosttyBackground: base do background e intensidade do tint por
-// aparência. Cursor e seleção de texto ficam neutros de propósito (como no
-// Zed): o accent não deve colorir o conteúdo do usuário.
+// ghosttyBackground: background base and tint intensity per
+// appearance. Cursor and text selection stay neutral on purpose (like in
+// Zed): the accent should not color the user's content.
 var ghosttyBackground = []struct {
 	appearance string
 	base       string
@@ -151,7 +151,7 @@ var ghosttyBackground = []struct {
 	{"light", "#ffffff", 0.07},
 }
 
-// gsettings lê uma chave do dconf e devolve o valor sem aspas.
+// gsettings reads a dconf key and returns the value without quotes.
 func gsettings(key string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -166,13 +166,13 @@ func gsettings(key string) string {
 	return s
 }
 
-// gsettingsSet grava uma chave do dconf; devolve true em sucesso.
+// gsettingsSet writes a dconf key; returns true on success.
 func gsettingsSet(key, value string) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "gsettings", "set", "org.gnome.desktop.interface", key, value)
 	if err := cmd.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "gsettings: falha ao gravar %s: %v\n", key, err)
+		fmt.Fprintf(os.Stderr, "gsettings: failed to write %s: %v\n", key, err)
 		return false
 	}
 	return true
@@ -180,7 +180,7 @@ func gsettingsSet(key, value string) bool {
 
 var hex6Re = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
-// mixHex mistura accent sobre base na proporção ratio (0-1).
+// mixHex mixes accent over base at the given ratio (0-1).
 func mixHex(base, accent string, ratio float64) string {
 	parse := func(value string) ([]int, bool) {
 		h := strings.TrimPrefix(value, "#")
@@ -217,14 +217,14 @@ func mixHex(base, accent string, ratio float64) string {
 	return sb.String()
 }
 
-// resolveAccent devolve (base, texto) do accent atual, ou false se não
-// reconhecível.
+// resolveAccent returns (base, text) of the current accent, or false if not
+// recognizable.
 func resolveAccent() ([2]string, bool) {
 	name := gsettings("accent-color")
 	if pair, ok := accents[name]; ok {
 		return pair, true
 	}
-	// GNOME 47+ aceita hex direto; nesse caso base e texto são a mesma cor
+	// GNOME 47+ accepts hex directly; in that case base and text are the same color
 	if hex6Re.MatchString(name) {
 		return [2]string{name, name}, true
 	}
@@ -235,10 +235,10 @@ func escapeKey(key string) string {
 	return strings.ReplaceAll(key, ".", `\.`)
 }
 
-// rewrite substitui o valor de key em todas as ocorrências.
+// rewrite replaces the value of key in all occurrences.
 //
-// alpha fixa o sufixo de transparência. first permite usar cores diferentes
-// na 1ª ocorrência (tema dark) e nas seguintes (tema light).
+// alpha fixes the transparency suffix. first allows using different colors
+// on the 1st occurrence (dark theme) and the following ones (light theme).
 func rewrite(content, key string, alpha *string, first func(n int) string) (string, int) {
 	suffix := ""
 	if alpha != nil {
@@ -248,8 +248,8 @@ func rewrite(content, key string, alpha *string, first func(n int) string) (stri
 	count := 0
 	out := pattern.ReplaceAllStringFunc(content, func(match string) string {
 		count++
-		// prefixo = tudo até o `#` (a chave e a abertura do valor); o hex
-		// antigo é descartado e substituído pela cor nova
+		// prefix = everything up to the `#` (the key and value opening); the
+		// old hex is discarded and replaced by the new color
 		prefix := match[:strings.Index(match, "#")]
 		alphaOut := ""
 		if alpha != nil {
@@ -262,18 +262,18 @@ func rewrite(content, key string, alpha *string, first func(n int) string) (stri
 
 func syncZed(baseHex, textHex string, dryRun bool) {
 	if _, err := os.Stat(zedTheme); err != nil {
-		fmt.Printf("zed: %s não existe, pulando\n", zedTheme)
+		fmt.Printf("zed: %s does not exist, skipping\n", zedTheme)
 		return
 	}
 	raw, err := os.ReadFile(zedTheme)
 	if err != nil {
-		fmt.Printf("zed: falha ao ler %s: %v\n", zedTheme, err)
+		fmt.Printf("zed: failed to read %s: %v\n", zedTheme, err)
 		return
 	}
 	content := string(raw)
 	original := content
 
-	// accent puro: dark usa a variante de texto, light usa a base
+	// pure accent: dark uses the text variant, light uses the base
 	textFirst := func(n int) string {
 		if n == 1 {
 			return textHex
@@ -283,41 +283,41 @@ func syncZed(baseHex, textHex string, dryRun bool) {
 	for _, key := range zedPlain {
 		content, _ = rewrite(content, key, nil, textFirst)
 	}
-	// accent com alpha: mesma regra de cor, alpha fixo
-	// (as chaves acima usam a variante de texto no tema dark, porque ali o
-	// accent precisa de contraste sobre fundo escuro)
+	// accent with alpha: same color rule, fixed alpha
+	// (the keys above use the text variant on the dark theme, because there
+	// the accent needs contrast over a dark background)
 	for key, alpha := range zedAlpha {
 		a := alpha
 		content, _ = rewrite(content, key, &a, textFirst)
 	}
-	// estados de seleção: sempre o accent base
+	// selection states: always the accent base
 	baseFirst := func(int) string { return baseHex }
 	for key, alpha := range zedSelection {
 		a := alpha
 		content, _ = rewrite(content, key, &a, baseFirst)
 	}
-	// superfícies: base pura, sem tint (para casar com os apps GTK4 do sistema)
+	// surfaces: pure base, without tint (to match the system's GTK4 apps)
 	for _, s := range zedSurfaces {
 		content = rewriteSurface(content, s)
 	}
 
 	if content == original {
-		fmt.Println("zed: já estava em dia")
+		fmt.Println("zed: already up to date")
 		return
 	}
 	if dryRun {
-		fmt.Println("zed: (dry-run) mudaria")
+		fmt.Println("zed: (dry-run) would change")
 		return
 	}
 	if err := os.WriteFile(zedTheme, []byte(content), 0o644); err != nil {
-		fmt.Printf("zed: falha ao gravar %s: %v\n", zedTheme, err)
+		fmt.Printf("zed: failed to write %s: %v\n", zedTheme, err)
 		return
 	}
-	fmt.Printf("zed: tema atualizado (accent base %s, texto %s)\n", baseHex, textHex)
+	fmt.Printf("zed: theme updated (accent base %s, text %s)\n", baseHex, textHex)
 }
 
-// rewriteSurface reescreve uma chave de superfície com cores fixas
-// (1ª ocorrência = dark, demais = light), descartando o alpha.
+// rewriteSurface rewrites a surface key with fixed colors
+// (1st occurrence = dark, the rest = light), discarding the alpha.
 func rewriteSurface(content string, s struct{ key, dark, light string }) string {
 	pattern := regexp.MustCompile(`"` + escapeKey(s.key) + `":\s*"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"`)
 	count := 0
@@ -335,43 +335,43 @@ func syncGhostty(baseHex string, dryRun bool) {
 	for _, g := range ghosttyBackground {
 		path := filepath.Join(ghosttyThemes, "gtk-theme-sync-"+g.appearance)
 		if _, err := os.Stat(path); err != nil {
-			fmt.Printf("ghostty: %s não existe, pulando\n", path)
+			fmt.Printf("ghostty: %s does not exist, skipping\n", path)
 			continue
 		}
 		raw, err := os.ReadFile(path)
 		if err != nil {
-			fmt.Printf("ghostty: falha ao ler %s: %v\n", path, err)
+			fmt.Printf("ghostty: failed to read %s: %v\n", path, err)
 			continue
 		}
 		content := string(raw)
 		tinted := mixHex(g.base, baseHex, g.ratio)
 		updated := regexp.MustCompile(`(?m)^background = #[0-9a-fA-F]{6}$`).ReplaceAllString(content, "background = "+tinted)
 		if updated == content {
-			fmt.Printf("ghostty/%s: já estava em dia\n", g.appearance)
+			fmt.Printf("ghostty/%s: already up to date\n", g.appearance)
 			continue
 		}
 		if dryRun {
-			fmt.Printf("ghostty/%s: (dry-run) mudaria\n", g.appearance)
+			fmt.Printf("ghostty/%s: (dry-run) would change\n", g.appearance)
 			continue
 		}
 		if err := os.WriteFile(path, []byte(updated), 0o644); err != nil {
-			fmt.Printf("ghostty: falha ao gravar %s: %v\n", path, err)
+			fmt.Printf("ghostty: failed to write %s: %v\n", path, err)
 			continue
 		}
 		fmt.Printf("ghostty/%s: background -> %s\n", g.appearance, tinted)
 	}
 }
 
-// syncFlatpakThemes copia os temas GTK3 do sistema para
+// syncFlatpakThemes copies the system GTK3 themes to
 // ~/.local/share/themes.
 //
-// Apps Flatpak não enxergam /usr/share/themes (o Flatpak monta o host em
-// /run/host, fora do XDG_DATA_DIRS do app) e um symlink também não resolve,
-// porque o alvo fica fora do sandbox. A única via que funciona é ter uma
-// cópia real dentro de um diretório concedido.
+// Flatpak apps cannot see /usr/share/themes (Flatpak mounts the host at
+// /run/host, outside the app's XDG_DATA_DIRS) and a symlink does not help
+// either, because the target ends up outside the sandbox. The only way that
+// works is to have a real copy inside a granted directory.
 //
-// Recopia só quando a assinatura do tema de origem muda, ou seja, quando o
-// pacote do sistema é atualizado.
+// Recopies only when the source theme's signature changes, i.e. when the
+// system package is updated.
 func syncFlatpakThemes() {
 	srcRoot := "/usr/share/themes"
 	dstRoot := filepath.Join(home, ".local/share/themes")
@@ -383,7 +383,7 @@ func syncFlatpakThemes() {
 		source := filepath.Join(srcRoot, name)
 		info, err := os.Stat(source)
 		if err != nil || !info.IsDir() {
-			fmt.Printf("flatpak: %s ausente, pulando\n", source)
+			fmt.Printf("flatpak: %s missing, skipping\n", source)
 			return
 		}
 		digest := sha256.New()
@@ -424,17 +424,17 @@ func syncFlatpakThemes() {
 		temporary := filepath.Join(dstRoot, "."+name+".tmp")
 		os.RemoveAll(temporary)
 		if err := copyTree(filepath.Join(srcRoot, name), temporary); err != nil {
-			fmt.Printf("flatpak: falha ao copiar %s: %v\n", name, err)
+			fmt.Printf("flatpak: failed to copy %s: %v\n", name, err)
 			continue
 		}
 		os.RemoveAll(destination)
 		if err := os.Rename(temporary, destination); err != nil {
-			fmt.Printf("flatpak: falha ao mover %s: %v\n", name, err)
+			fmt.Printf("flatpak: failed to move %s: %v\n", name, err)
 		}
 	}
 
 	if err := os.MkdirAll(filepath.Dir(stampFile), 0o755); err != nil {
-		fmt.Printf("flatpak: falha ao criar dir do stamp: %v\n", err)
+		fmt.Printf("flatpak: failed to create stamp dir: %v\n", err)
 		return
 	}
 	var sb strings.Builder
@@ -442,10 +442,10 @@ func syncFlatpakThemes() {
 		fmt.Fprintf(&sb, "%s=%s\n", name, signatures[name])
 	}
 	if err := os.WriteFile(stampFile, []byte(sb.String()), 0o644); err != nil {
-		fmt.Printf("flatpak: falha ao gravar stamp: %v\n", err)
+		fmt.Printf("flatpak: failed to write stamp: %v\n", err)
 		return
 	}
-	fmt.Println("flatpak: temas GTK3 copiados para ~/.local/share/themes")
+	fmt.Println("flatpak: GTK3 themes copied to ~/.local/share/themes")
 }
 
 func mapsEqual(a, b map[string]string) bool {
@@ -460,8 +460,8 @@ func mapsEqual(a, b map[string]string) bool {
 	return true
 }
 
-// copyTree copia src para dst (dst não precisa existir). Symlinks são
-// recriados como symlinks.
+// copyTree copies src to dst (dst does not need to exist). Symlinks are
+// recreated as symlinks.
 func copyTree(src, dst string) error {
 	return filepath.WalkDir(src, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -541,17 +541,17 @@ func iconThemeForAccent(name string) (string, bool) {
 	return "", false
 }
 
-// syncIconTheme sincroniza o icon-theme com a variante Adwaita-<accent>
+// syncIconTheme syncs the icon-theme with the Adwaita-<accent> variant
 // (auto adwaita colors).
 func syncIconTheme(accentName string, dryRun bool) bool {
 	target, ok := iconThemeForAccent(accentName)
 	if !ok {
-		fmt.Printf("icon-theme: variante Adwaita-%s ausente, pulando\n", accentName)
+		fmt.Printf("icon-theme: Adwaita-%s variant missing, skipping\n", accentName)
 		return false
 	}
 	current := gsettings("icon-theme")
 	if current == target {
-		fmt.Printf("icon-theme: já estava em '%s'\n", target)
+		fmt.Printf("icon-theme: already at '%s'\n", target)
 		return false
 	}
 	if dryRun {
@@ -562,7 +562,7 @@ func syncIconTheme(accentName string, dryRun bool) bool {
 		fmt.Printf("icon-theme: '%s' -> '%s'\n", current, target)
 		return true
 	}
-	fmt.Printf("icon-theme: não foi possível gravar (atual '%s')\n", current)
+	fmt.Printf("icon-theme: could not write (current '%s')\n", current)
 	return false
 }
 
@@ -576,7 +576,7 @@ func updateSettingsIni(path, theme string, preferDark bool) (bool, error) {
 	if raw, err := os.ReadFile(path); err == nil {
 		lines = strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
 	}
-	// localiza ou cria a seção [Settings]
+	// locates or creates the [Settings] section
 	sectionIndex := -1
 	for i, line := range lines {
 		if strings.EqualFold(strings.TrimSpace(line), "[settings]") {
@@ -592,7 +592,7 @@ func updateSettingsIni(path, theme string, preferDark bool) (bool, error) {
 		sectionIndex = len(lines) - 1
 	}
 
-	// coleta chaves existentes na seção (até a próxima seção ou fim)
+	// collects existing keys in the section (until the next section or end)
 	end := len(lines)
 	for j := sectionIndex + 1; j < len(lines); j++ {
 		trimmed := strings.TrimSpace(lines[j])
@@ -621,7 +621,7 @@ func updateSettingsIni(path, theme string, preferDark bool) (bool, error) {
 		}
 	}
 
-	// insere as que faltam logo após o cabeçalho da seção
+	// inserts the missing ones right after the section header
 	insertAt := sectionIndex + 1
 	for _, key := range []string{"gtk-theme-name", "gtk-application-prefer-dark-theme"} {
 		if !present[key] {
@@ -645,14 +645,13 @@ func updateSettingsIni(path, theme string, preferDark bool) (bool, error) {
 	return true, nil
 }
 
-// syncGtkTheme sincroniza gtk-theme (apps legados) com o color-scheme do
-// GNOME.
+// syncGtkTheme syncs gtk-theme (legacy apps) with the GNOME color-scheme.
 //
-// O GNOME 50 não tem mais Adwaita-dark em /usr/share/themes, então um
-// gtk-theme 'Adwaita-dark' (valor antigo) cai em HighContrast. Aqui
-// forçamos o par adw-gtk3/adw-gtk3-dark, que é o que o gtk-theme-sync
-// copia para Flatpak, e mantemos o settings.ini dos apps GTK3/GTK4 em dia
-// (bug do GNOME 50 em que GTK4 ignora prefer-dark via gsettings).
+// GNOME 50 no longer has Adwaita-dark in /usr/share/themes, so an old
+// gtk-theme 'Adwaita-dark' value falls back to HighContrast. Here we force
+// the adw-gtk3/adw-gtk3-dark pair, which is what gtk-theme-sync copies to
+// Flatpak, and keep the GTK3/GTK4 settings.ini up to date (GNOME 50 bug
+// where GTK4 ignores prefer-dark via gsettings).
 func syncGtkTheme(dryRun bool) bool {
 	scheme := gsettings("color-scheme")
 	target := gtkThemeForScheme(scheme)
@@ -668,11 +667,11 @@ func syncGtkTheme(dryRun bool) bool {
 				fmt.Printf("gtk-theme: '%s' -> '%s'\n", current, target)
 				changed = true
 			} else {
-				fmt.Printf("gtk-theme: não foi possível gravar (atual '%s')\n", current)
+				fmt.Printf("gtk-theme: could not write (current '%s')\n", current)
 			}
 		}
 	} else {
-		fmt.Printf("gtk-theme: já estava em '%s'\n", target)
+		fmt.Printf("gtk-theme: already at '%s'\n", target)
 	}
 
 	darkValue := "0"
@@ -690,7 +689,7 @@ func syncGtkTheme(dryRun bool) bool {
 				currentContent = string(raw)
 			}
 			if currentContent == desired {
-				fmt.Printf("settings.ini: %s já estava em dia\n", path)
+				fmt.Printf("settings.ini: %s already up to date\n", path)
 			} else {
 				fmt.Printf("settings.ini: (dry-run) atualizaria %s\n", path)
 			}
@@ -698,14 +697,14 @@ func syncGtkTheme(dryRun bool) bool {
 		}
 		updated, err := updateSettingsIni(path, target, dark)
 		if err != nil {
-			fmt.Printf("settings.ini: falha em %s: %v\n", path, err)
+			fmt.Printf("settings.ini: failure in %s: %v\n", path, err)
 			continue
 		}
 		if updated {
-			fmt.Printf("settings.ini: %s atualizado\n", path)
+			fmt.Printf("settings.ini: %s updated\n", path)
 			changed = true
 		} else {
-			fmt.Printf("settings.ini: %s já estava em dia\n", path)
+			fmt.Printf("settings.ini: %s already up to date\n", path)
 		}
 	}
 	return changed
@@ -719,7 +718,7 @@ func runOnce(dryRun bool) int {
 		if name == "" {
 			name = "?"
 		}
-		fmt.Fprintf(os.Stderr, "accent '%s' não reconhecido; nada alterado\n", name)
+		fmt.Fprintf(os.Stderr, "accent '%s' not recognized; nothing changed\n", name)
 		return 1
 	}
 	baseHex, textHex := pair[0], pair[1]
@@ -742,14 +741,14 @@ type monitorEvent struct {
 	dead bool
 }
 
-// monitor é o daemon: reaplica o tema/accent sempre que uma chave
-// relevante mudar.
+// monitor is the daemon: reapplies the theme/accent whenever a relevant
+// key changes.
 //
-// O GNOME 50 redefine gtk-theme independentemente do color-scheme (e às
-// vezes sem mudar o accent), então monitorar só essas duas chaves deixa o
-// tema errado preso na tela. O gatilho por mtime do dconf também não é
-// confiável; aqui usamos `gsettings monitor` para cada chave que o sync
-// escreve.
+// GNOME 50 redefines gtk-theme independently of color-scheme (and
+// sometimes without changing the accent), so monitoring only those two
+// keys leaves the wrong theme stuck on screen. The dconf mtime trigger is
+// also unreliable; here we use `gsettings monitor` for each key the sync
+// writes.
 func monitor() int {
 	runOnce(false)
 
@@ -759,11 +758,11 @@ func monitor() int {
 		cmd := exec.Command("gsettings", "monitor", "org.gnome.desktop.interface", key)
 		stdout, err := cmd.StdoutPipe()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "monitor: falha ao monitorar %s: %v\n", key, err)
+			fmt.Fprintf(os.Stderr, "monitor: failed to monitor %s: %v\n", key, err)
 			continue
 		}
 		if err := cmd.Start(); err != nil {
-			fmt.Fprintf(os.Stderr, "monitor: falha ao monitorar %s: %v\n", key, err)
+			fmt.Fprintf(os.Stderr, "monitor: failed to monitor %s: %v\n", key, err)
 			continue
 		}
 		streams++
@@ -778,7 +777,7 @@ func monitor() int {
 	}
 
 	if streams == 0 {
-		fmt.Fprintln(os.Stderr, "monitor: nenhuma chave monitorada")
+		fmt.Fprintln(os.Stderr, "monitor: no key monitored")
 		return 1
 	}
 
@@ -786,7 +785,7 @@ func monitor() int {
 		if ev.dead {
 			return 1
 		}
-		fmt.Printf("monitor: %s mudou (%s)\n", ev.key, ev.line)
+		fmt.Printf("monitor: %s changed (%s)\n", ev.key, ev.line)
 		runOnce(false)
 	}
 	return 0

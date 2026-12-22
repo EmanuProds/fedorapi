@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
-# mesa-freeworld: drivers Vulkan/VAAPI com os codecs H.264/HEVC (decisão
-# do usuário, dez/2026: manter os drivers freeworld SEMPRE, mesmo com a
-# versão do rpmfusion defasada vs a base — hoje: mesa 26.3.x na base
-# Fedora 45 vs 26.2.x no rpmfusion-free).
+# mesa-freeworld: Vulkan/VAAPI drivers with the H.264/HEVC codecs (user
+# decision, Dec 2026: always keep the freeworld drivers, even with
+# rpmfusion's version lagging the base — today: mesa 26.3.x on the
+# Fedora 45 base vs 26.2.x in rpmfusion-free).
 #
-# Por que não está no packages.yml: o mesa-vulkan-drivers-freeworld
-# CONFLICTA com o mesa-vulkan-drivers da base e Requires
-# mesa-filesystem = versão EXATA — com as versões desencontradas o
-# depsolve do dnf falha (foi o que aconteceu na primeira tentativa). O
-# repo rpmfusion-free já vem habilitado pelo módulo (nonfree: rpmfusion
-# instala os dois release packages), então os RPMs estão acessíveis.
+# Why it is not in packages.yml: mesa-vulkan-drivers-freeworld CONFLICTS
+# with the base mesa-vulkan-drivers and Requires mesa-filesystem = EXACT
+# version — with mismatched versions the dnf depsolve fails (that is
+# what happened on the first attempt). The rpmfusion-free repo is
+# already enabled by the module (nonfree: rpmfusion installs both
+# release packages), so the RPMs are reachable.
 #
-# Dois caminhos:
-#   A) swap limpo (dnf swap) — quando o rpmfusion empatar a versão da
-#      base (aí tudo resolve com deps corretas, sem truque);
-#   B) caminho forçado (o que roda enquanto houver defasagem) — baixa os
-#      RPMs (x86_64 + i686), remove os drivers da base com --nodeps e
-#      instala os freeworld com --nodeps: tolera a defasagem de versão
-#      (o ICD Vulkan é semiautônomo em relação às mesa-libs; o
-#      mesa-filesystem fica na versão da base).
+# Two paths:
+#   A) clean swap (dnf swap) — when rpmfusion ties the base version
+#      (everything resolves with correct deps, no trickery);
+#   B) forced path (what runs while there is a lag) — download the RPMs
+#      (x86_64 + i686), remove the base drivers with --nodeps and install
+#      freeworld with --nodeps: tolerates the version lag (the Vulkan
+#      ICD is semi-autonomous from mesa-libs; mesa-filesystem stays at
+#      the base version).
 #
-# O i686 só é removido da base quando o freeworld i686 foi baixado
-# (Steam/Proton 32-bit precisam de driver Vulkan de 32 bits).
+# i686 is only removed from the base when the freeworld i686 was
+# downloaded (32-bit Steam/Proton needs a 32-bit Vulkan driver).
 #
-# FAIL-SOFT: se o rpmfusion não tiver os pacotes, a ISO segue com o mesa
-# da base (WARN alto no log).
+# FAIL-SOFT: if rpmfusion lacks the packages, the ISO ships with the
+# base mesa (loud WARN in the log).
 
 set -uo pipefail
 
-echo "=== fedorapi mesa-freeworld (codecs H.264/HEVC) ==="
+echo "=== fedorapi mesa-freeworld (H.264/HEVC codecs) ==="
 
 BASE_VK="mesa-vulkan-drivers"
 BASE_VA="mesa-va-drivers"
@@ -36,10 +36,10 @@ FW_VK="mesa-vulkan-drivers-freeworld"
 FW_VA="mesa-va-drivers-freeworld"
 ICD="/usr/share/vulkan/icd.d/radeon_icd.x86_64.json"
 
-# --- Caminho A: swap limpo (só quando as versões empatam) ------------------
+# --- Path A: clean swap (only when versions tie) ----------------------------
 a_ok=1
 if dnf -y swap "$BASE_VK" "$FW_VK" >/dev/null 2>&1; then
-  # i686 (Steam/Proton 32-bit): swap também, se presente
+  # i686 (32-bit Steam/Proton): swap too, if present
   if rpm -q "${BASE_VK}.i686" >/dev/null 2>&1; then
     dnf -y swap "${BASE_VK}.i686" "${FW_VK}.i686" >/dev/null 2>&1 || true
   fi
@@ -50,16 +50,16 @@ if dnf -y swap "$BASE_VK" "$FW_VK" >/dev/null 2>&1; then
 fi
 
 if [ "$a_ok" = 0 ] && [ -f "$ICD" ]; then
-  echo "mesa freeworld: swap limpo OK ($FW_VK $(rpm -q --queryformat '%{VERSION}-%{RELEASE}' "$FW_VK" 2>/dev/null || echo '?'))"
+  echo "mesa freeworld: clean swap OK ($FW_VK $(rpm -q --queryformat '%{VERSION}-%{RELEASE}' "$FW_VK" 2>/dev/null || echo '?'))"
   exit 0
 fi
 
-# --- Caminho B: forçado (defasagem de versão) -------------------------------
-echo "-- swap limpo indisponível (defasagem?) — instalação forçada"
+# --- Path B: forced (version lag) ---------------------------------------------
+echo "-- clean swap unavailable (lag?) — forced install"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# baixa x86_64 + i686 (o que o rpmfusion tiver)
+# download x86_64 + i686 (whatever rpmfusion has)
 dnf -y download "$FW_VK" "$FW_VA" --destdir="$TMP" >/dev/null 2>&1 || true
 dnf -y download --forcearch=i686 "${FW_VK}.i686" "${FW_VA}.i686" --destdir="$TMP" >/dev/null 2>&1 || true
 
@@ -75,28 +75,28 @@ has_rpm "${FW_VA}-*.x86_64" && VA_X86=1
 has_rpm "${FW_VA}-*.i686"   && VA_I686=1
 
 if [ $((VK_X86 + VK_I686 + VA_X86 + VA_I686)) -eq 0 ]; then
-  echo "WARN: rpmfusion-free sem os pacotes freeworld — ISO segue com o mesa da base" >&2
+  echo "WARN: rpmfusion-free has no freeworld packages — ISO ships with the base mesa" >&2
   exit 0
 fi
 
-# remove os drivers da base SÓ quando o freeworld correspondente veio
-# (manter o i686 da base se o fw i686 não existir — Steam 32-bit)
+# remove the base drivers ONLY when the corresponding freeworld arrived
+# (keep the base i686 if freeworld i686 does not exist — 32-bit Steam)
 [ "$VK_X86" = 1 ] && { rpm -q "$BASE_VK" >/dev/null 2>&1 && rpm -e --nodeps "$BASE_VK" || true; }
 [ "$VK_I686" = 1 ] && { rpm -q "${BASE_VK}.i686" >/dev/null 2>&1 && rpm -e --nodeps "${BASE_VK}.i686" || true; }
 [ "$VA_X86" = 1 ] && { rpm -q "$BASE_VA" >/dev/null 2>&1 && rpm -e --nodeps "$BASE_VA" || true; }
 [ "$VA_I686" = 1 ] && { rpm -q "${BASE_VA}.i686" >/dev/null 2>&1 && rpm -e --nodeps "${BASE_VA}.i686" || true; }
 
-# instala os freeworld (nodeps: ignora o Require de versão exata do
-# mesa-filesystem — é ISSO que permite "mesmo defasado")
+# install freeworld (--nodeps: ignores the exact-version Require on
+# mesa-filesystem — that is what allows "even while lagging")
 if ! rpm -Uvh --nodeps --force "${RPMS[@]}" >"$TMP/rpm.log" 2>&1; then
-  echo "WARN: rpm forçado falhou — ISO segue sem freeworld; log:" >&2
+  echo "WARN: forced rpm failed — ISO ships without freeworld; log:" >&2
   cat "$TMP/rpm.log" >&2
   exit 0
 fi
 
 if [ -f "$ICD" ]; then
-  echo "mesa freeworld: ativo ($FW_VK $(rpm -q --queryformat '%{VERSION}' "$FW_VK" 2>/dev/null || echo '?'), mesa-filesystem da base: $(rpm -q --queryformat '%{VERSION}' mesa-filesystem 2>/dev/null || echo '?'))"
+  echo "mesa freeworld: active ($FW_VK $(rpm -q --queryformat '%{VERSION}' "$FW_VK" 2>/dev/null || echo '?'), base mesa-filesystem: $(rpm -q --queryformat '%{VERSION}' mesa-filesystem 2>/dev/null || echo '?'))"
 else
-  echo "WARN: ICD radeon não encontrado após a instalação forçada" >&2
+  echo "WARN: radeon ICD not found after the forced install" >&2
 fi
 exit 0

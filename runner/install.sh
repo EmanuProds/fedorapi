@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Instala (uma vez, com senha) os artefatos do runner local da fedorapi:
-# wrapper privilegiado do pipeline de ISO + entrada sudoers mínima.
-# Rode da raiz do repo:  bash runner/install.sh
+# Installs (once, with a password prompt) the local-runner artifacts of
+# fedorapi: privileged ISO-pipeline wrapper + minimal sudoers entry.
+# Run from the repo root:  bash runner/install.sh
 #
-# O que instala:
+# What it installs:
 #   /usr/local/libexec/fedorapi-iso-priv.sh        (wrapper, 0755 root)
 #   /usr/local/libexec/fedorapi-titanoboa-build_iso.sh (vendored, 0440 root)
-#   /etc/sudoers.d/fedorapi-iso                    (1 linha, 0440 root)
+#   /etc/sudoers.d/fedorapi-iso                    (1 line, 0440 root)
 #
-# Para DESINSTALAR:
+# To UNINSTALL:
 #   sudo rm /usr/local/libexec/fedorapi-iso-priv.sh \
 #           /usr/local/libexec/fedorapi-titanoboa-build_iso.sh \
 #           /etc/sudoers.d/fedorapi-iso
@@ -29,10 +29,10 @@ sudo install -D -m 0440 -o root -g root \
   "$REPO_ROOT/runner/fedorapi-iso.sudoers" \
   /etc/sudoers.d/fedorapi-iso
 
-# Valida a sintaxe do sudoers (falha aqui = nada foi liberado de facto,
-# mas o arquivo já está instalado; visudo -c avisa).
+# Validate sudoers syntax (failing here = nothing was actually granted,
+# even though the file is already installed; visudo -c warns).
 sudo visudo -c
 
 echo
-echo "== instalado. Teste (não pede senha): =="
+echo "== installed. Test (no password prompt): =="
 sudo -n /usr/local/libexec/fedorapi-iso-priv.sh status

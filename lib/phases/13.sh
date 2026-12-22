@@ -28,7 +28,7 @@ else
   ok "suspend-to-idle enabled"
 fi
 
-# iommu para EAC (AMD)
+# IOMMU for EAC (AMD)
 if grubby --info=ALL 2>/dev/null | grep -q 'amd_iommu=on'; then
   ok "amd_iommu=on already applied — skipping"
 else

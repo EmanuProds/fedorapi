@@ -1,25 +1,26 @@
 #!/usr/bin/env bash
-# Extensoes GNOME do usuario instaladas NA IMAGEM (sistema), a partir
-# dos UUIDs dos dotfiles (lists/extensions.txt do fedorapi — excluidos
-# os 404 conhecidos: gradia-integration e mosaicwm).
+# User's GNOME extensions installed IN THE IMAGE (system-wide), from the
+# UUIDs in the dotfiles (lists/extensions.txt of fedorapi — excluding the
+# known 404s: gradia-integration and mosaicwm).
 #
-# GSConnect NAO entra aqui: a versao do extensions.gnome.org tem
-# caminhos hardcoded de usuario; usamos o RPM do sistema
-# (gnome-shell-extension-gsconnect no packages.yml).
-# system-monitor@gnome-shell-extensions.gcampax.github.com costuma
-# ja vir no pacote gnome-shell-extensions da base — se o diretorio
-# ja existir, pulamos o download.
+# GSConnect does NOT go here: the extensions.gnome.org version has
+# hardcoded user paths; we use the system RPM
+# (gnome-shell-extension-gsconnect in packages.yml).
+# system-monitor@gnome-shell-extensions.gcampax.github.com usually ships
+# in the base's gnome-shell-extensions package — if the directory
+# already exists, skip the download.
 #
-# Metodo: API extension-info do extensions.gnome.org por UUID +
-# shell_version da imagem -> download_url -> unzip em
+# Method: extensions.gnome.org extension-info API by UUID +
+# image shell_version -> download_url -> unzip into
 # /usr/share/gnome-shell/extensions/<uuid> -> glib-compile-schemas.
 #
-# ATENÇÃO (bug corrigido dez/2026): o endpoint certo é extension-info
-# (resposta FLAT com download_url). O extension-query (busca) devolve
-# {"extensions": [...]} SEM download_url no topo — o parse antigo (.get
-# no dict raiz) retornava vazio pra TODA uuid e o script pulava as 15
-# extensões em silêncio ("sem versao compativel"), e a ISO saía só com
-# as 2 que já vêm na base (caffeine, gradia-integration).
+# WARNING (bug fixed Dec 2026): the right endpoint is extension-info
+# (FLAT response with download_url). extension-query (search) returns
+# {"extensions": [...]} WITHOUT download_url at the top — the old parse
+# (.get on the root dict) returned empty for EVERY uuid and the script
+# silently skipped all 15 extensions ("no compatible version"), and the
+# ISO shipped with only the 2 already in the base (caffeine,
+# gradia-integration).
 
 set -uo pipefail
 
@@ -41,14 +42,14 @@ EXTENSIONS=(
   dhruva@narkagni
   gradia-integration@alexandervanhee.github.io
   soft-brightness-plus@joelkitching.com
-  # tilingshell removido a pedido do usuário (dez/2026)
+  # tilingshell removed at the user's request (Dec 2026)
 )
 
-echo "=== fedorapi GNOME extensions (sistema) ==="
+echo "=== fedorapi GNOME extensions (system-wide) ==="
 
 SHELL_VER="$(gnome-shell --version 2>/dev/null | awk '{print $NF}' | cut -d. -f1,2)"
 [ -n "${SHELL_VER:-}" ] || SHELL_VER="51"
-echo "GNOME Shell na imagem: $SHELL_VER"
+echo "GNOME Shell in the image: $SHELL_VER"
 
 OK=0
 SKIP=0
@@ -56,7 +57,7 @@ FAIL=0
 for uuid in "${EXTENSIONS[@]}"; do
   DEST="/usr/share/gnome-shell/extensions/$uuid"
   if [ -d "$DEST" ]; then
-    echo "ja na base (ok): $uuid"
+    echo "already in base (ok): $uuid"
     SKIP=$((SKIP + 1))
     continue
   fi
@@ -68,7 +69,7 @@ try:
 except Exception:
     print("")' 2>/dev/null || true)"
   if [ -z "${URL:-}" ]; then
-    echo "WARN: sem versao compativel em extensions.gnome.org: $uuid" >&2
+    echo "WARN: no compatible version on extensions.gnome.org: $uuid" >&2
     FAIL=$((FAIL + 1))
     continue
   fi
@@ -76,24 +77,24 @@ except Exception:
   if curl -fsSL --retry 2 --connect-timeout 30 -o "$TMP_ZIP" "https://extensions.gnome.org${URL}" 2>/dev/null; then
     mkdir -p "$DEST"
     if python3 -m zipfile -e "$TMP_ZIP" "$DEST" 2>/dev/null; then
-      echo "instalada: $uuid"
+      echo "installed: $uuid"
       OK=$((OK + 1))
     else
-      echo "WARN: unzip falhou: $uuid" >&2
+      echo "WARN: unzip failed: $uuid" >&2
       FAIL=$((FAIL + 1))
     fi
   else
-    echo "WARN: download falhou: $uuid" >&2
+    echo "WARN: download failed: $uuid" >&2
     FAIL=$((FAIL + 1))
   fi
   rm -f "$TMP_ZIP"
 done
 
-# Schemas: global (padrao) + por-extensao quando existir schemas/
+# Schemas: global (default) + per-extension when a schemas/ dir exists
 glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 for d in /usr/share/gnome-shell/extensions/*/schemas; do
   [ -d "$d" ] && glib-compile-schemas "$d" 2>/dev/null || true
 done
 
-echo "extensions: ${OK} instaladas, ${SKIP} ja na base, ${FAIL} falhas (ver avisos acima)"
-echo "NOTA: habilitacao/lista vem do dconf (enabled-extensions no dump)."
+echo "extensions: ${OK} installed, ${SKIP} already in base, ${FAIL} failed (see warnings above)"
+echo "NOTE: enablement/list comes from dconf (enabled-extensions in the dump)."

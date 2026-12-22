@@ -1,51 +1,51 @@
-# fedorapi-iso — receita principal BlueBuild
-# Imagem imutável baseada no Bluefin Classic (Fedora 45+)
-# GNOME, dev, dia a dia e games — Lenovo Ideapad 3 15ALC6
+# fedorapi-iso — main BlueBuild recipe
+# Immutable image based on Bluefin Classic (Fedora 45+)
+# GNOME, dev, everyday use and gaming — Lenovo Ideapad 3 15ALC6
 
-# Schema v1 atual do BlueBuild (name/description/image-version obrigatórios)
+# Current BlueBuild schema v1 (name/description/image-version required)
 version: 1
 name: fedorapi
-description: "Fedora imutável (Bluefin Classic) para desenvolvimento, dia a dia e games — Lenovo Ideapad 3 15ALC6"
+description: "Immutable Fedora (Bluefin Classic) for development, everyday use and gaming — Lenovo Ideapad 3 15ALC6"
 
-# Imagem base + tag dela (image-version = tag da base)
+# Base image + its tag (image-version = base tag)
 base-image: ghcr.io/ublue-os/bluefin
 image-version: stable
 
-# Tags extras da imagem final (substitui latest+timestamp padrão)
+# Extra tags of the final image (replaces the default latest+timestamp)
 alt-tags:
   - latest
   - "45"
   - stable
 
-# Metadados OCI
+# OCI metadata
 labels:
   org.opencontainers.image.title: fedorapi
-  org.opencontainers.image.description: "Fedora imutável para dev, dia a dia e games"
+  org.opencontainers.image.description: "Immutable Fedora for dev, everyday use and gaming"
   org.opencontainers.image.vendor: fedorapi
   org.opencontainers.image.licenses: MIT
   org.opencontainers.image.source: https://github.com/EmanuProds/fedorapi
 
-# Módulos executados em ordem
+# Modules executed in order
 modules:
-  # 1. Instalar pacotes RPM layered
+  # 1. Install layered RPM packages
   - from-file: packages.yml
 
-  # (O módulo akmods saiu: o kernel agora é o OGC — Open Gaming Collective,
-  #  o mesmo do Bazzite — trocado pelo 04-ogc-kernel.sh, que instala o
-  #  kernel + kmods (xone, ryzen_smu) da MESMA tag akmods:ogc-45. Com o
-  #  módulo akmods padrão os kmods seriam buildados p/ o kernel stock e
-  #  ficariam inúteis após a troca.)
+  # (The akmods module is gone: the kernel is now the OGC — Open Gaming
+  #  Collective, the same as Bazzite's — swapped in by 04-ogc-kernel.sh,
+  #  which installs the kernel + kmods (xone, ryzen_smu) from the SAME
+  #  akmods:ogc-45 tag. With the stock akmods module the kmods would be
+  #  built for the stock kernel and become useless after the swap.)
 
-  # 2. Instalar flatpaks do sistema
+  # 2. Install system flatpaks
   - from-file: flatpaks.yml
 
-  # 3. Configurar serviços systemd
+  # 3. Configure systemd services
   - from-file: systemd.yml
 
-  # 4. Copiar arquivos customizados (skel, dconf, plymouth, gdm, vendor Go)
-  #   /etc cobre skel/profile.d/dconf/kernel; /usr cobre plymouth/pixmaps/
-  #    applications e o vendor Go em usr/lib/fedorapi (nada em /opt:
-  #    lá vira symlink p/ /var/opt no runtime)
+  # 4. Copy custom files (skel, dconf, plymouth, gdm, vendored Go)
+  #   /etc covers skel/profile.d/dconf/kernel; /usr covers plymouth/pixmaps/
+  #   applications and the Go vendor tree in usr/lib/fedorapi (nothing in
+  #   /opt: it becomes a symlink to /var/opt at runtime)
   - type: files
     files:
       - source: etc
@@ -53,10 +53,10 @@ modules:
       - source: usr
         destination: /usr
 
-  # 5. Executar scripts de customização
-  #    ATENÇÃO: a lista `scripts:` é OBRIGATÓRIA — sem ela o módulo não
-  #    executa NENHUM script (em silêncio, build verde). Cada script sai
-  #    de files/scripts/ e roda em ordem.
+  # 5. Run customization scripts
+  #    WARNING: the `scripts:` list is MANDATORY — without it the module
+  #    runs NO script at all (silently, green build). Each script comes
+  #    from files/scripts/ and runs in order.
   - type: script
     scripts:
       - 01-customization.sh
@@ -80,13 +80,13 @@ modules:
       - 19-opt-relocate.sh
       - 20-linuxtoys.sh
 
-  # Serviços systemd: SOMENTE via módulo from-file systemd.yml acima
-  # (já habilita fedorapi-firstboot.service). O bloco inline duplicado
-  # foi removido: o schema atual do BlueBuild rejeita `source: local`
-  # em módulo inline ("Additional properties are not allowed") —
-  # builds pós-14:45 falhavam na validação já no início.
+  # Systemd services: ONLY via the from-file systemd.yml module above
+  # (it already enables fedorapi-firstboot.service). The duplicated
+  # inline block was removed: the current BlueBuild schema rejects
+  # `source: local` on inline modules ("Additional properties are not
+  # allowed") — builds after 14:45 failed at validation on the spot.
 
-  # 7. Assinatura cosign: instala políticas de verificação na imagem.
-  #    Lê a chave pública de cosign.pub (raiz do projeto iso/ e do repo).
-  #    A chave privada vive só no segredo SIGNING_SECRET do GitHub.
+  # 7. cosign signing: installs verification policies in the image.
+  #    Reads the public key from cosign.pub (iso/ project root and repo
+  #    root). The private key lives only in the GitHub SIGNING_SECRET.
   - type: signing

@@ -1,39 +1,40 @@
-# Geração da ISO fedorapi — pipeline titanoboa (o mesmo do Bazzite/Bluefin
-# desde o arquivamento do isogenerator/build-container-installer, que não
-# tinha tag F45 e cuja cadeia anaconda-ostreecontainer morreu com a
-# migração Fedora Lorax→Kiwi).
+# fedorapi ISO generation — titanoboa pipeline (the same one used by
+# Bazzite/Bluefin since the archival of isogenerator/
+# build-container-installer, which had no F45 tag and whose
+# anaconda-ostreecontainer chain died with the Fedora Lorax->Kiwi
+# migration).
 #
-# Fluxo:
-#   1. Payload: installer/ (Containerfile+build.sh) transforma a imagem
-#      publicada num payload bootável (live squashfs + anaconda-live +
-#      kickstart bootc + EFI + iso.yaml + matrícula MOK automática).
-#   2. titanoboa (ublue-os/titanoboa, pinado como no Bazzite) converte o
-#      payload em ISO live bootável (UEFI+BIOS, shim+grub+mmx64).
-#   3. Artifact fedorapi.iso (+ sha256) — o usuário grava no Ventoy.
+# Flow:
+#   1. Payload: installer/ (Containerfile+build.sh) turns the published
+#      image into a bootable payload (live squashfs + anaconda-live +
+#      kickstart bootc + EFI + iso.yaml + automatic MOK enrollment).
+#   2. titanoboa (ublue-os/titanoboa, pinned as in Bazzite) converts the
+#      payload into a bootable live ISO (UEFI+BIOS, shim+grub+mmx64).
+#   3. Artifact fedorapi.iso (+ sha256) — the user flashes it to Ventoy.
 #
-# A instalação em si é o anaconda padrão: o kickstart do payload roda
-# `bootc --source-imgref=containers-storage:<imagem limpa>` — ou seja, o
-# sistema gravado é a imagem publicada (sem os tweaks de live), e o %post
-# matrícula a chave Universal Blue (tela azul MokManager no reboot, senha
-# universalblue).
+# The install itself is stock anaconda: the payload kickstart runs
+# `bootc --source-imgref=containers-storage:<clean image>` — i.e. the
+# written system is the published image (without the live tweaks), and
+# its %post enrolls the Universal Blue key (MokManager blue screen on
+# reboot, password universalblue).
 #
-# Disco: o payload carrega a imagem + uma cópia dela no storage de
-# containers (~14GB) + a ISO resultante (~10GB) — por isso o free-disk +
-# o loop BTRFS de 110G (sparse) idênticos ao build_iso.yml do Bazzite.
+# Disk: the payload carries the image + a copy of it in container
+# storage (~14GB) + the resulting ISO (~10GB) — hence the free-disk step
+# and the 110G (sparse) BTRFS loop identical to Bazzite's build_iso.yml.
 
-name: gerar-iso
+name: generate-iso
 
 on:
   workflow_run:
-    workflows: ["build-imagem"]
+    workflows: ["build-image"]
     types: [completed]
-    # Só a main gera ISO (canal de produção; a develop atualiza só a
-    # imagem br-develop-stable-45)
+    # Only main produces an ISO (production channel; develop updates
+    # only the br-develop-stable-45 image)
     branches: [main]
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Tag da imagem usada no payload (vazio = automática)"
+        description: "Image tag used in the payload (empty = automatic)"
         required: false
         default: ""
 
@@ -45,16 +46,17 @@ permissions:
   contents: read
   packages: read
 
-# Agrupa por evento disparador (run do build que originou): re-dispatch
-# do mesmo evento cancela o anterior; eventos diferentes não se cancelam.
+# Group by triggering event (the build run that originated it):
+# re-dispatching the same event cancels the previous run; different
+# events do not cancel each other.
 concurrency:
-  group: gerar-iso-${{ github.event.workflow_run.id || github.run_id }}
+  group: generate-iso-${{ github.event.workflow_run.id || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   iso:
     runs-on: ubuntu-latest
-    # workflow_dispatch roda sempre; o automático só após build verde
+    # workflow_dispatch always runs; the automatic path only after a green build
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
 
     steps:
@@ -66,9 +68,9 @@ jobs:
         with:
           preinstalled-runtimes: true
 
-      # Storage de containers em loop BTRFS compressido (110G sparse) —
-      # o payload + a cópia da imagem + a ISO não cabem no disco padrão
-      # do runner. Mesmo bloco do build_iso.yml do Bazzite.
+      # Container storage on a compressed BTRFS loopback (110G sparse) —
+      # the payload + image copy + ISO do not fit on the runner's
+      # default disk. Same block as Bazzite's build_iso.yml.
       - name: Mount Container Storage BTRFS Loopback
         run: |
           sudo truncate -s 110G /mnt/podman-storage.img
@@ -82,18 +84,18 @@ jobs:
           sudo mount --bind /mnt/podman-storage/storage /var/lib/containers/storage
           sudo systemctl start podman.service
 
-      - name: Login no GHCR (imagem pública, mas garante o pull)
+      - name: Login to GHCR (public image, but guarantees the pull)
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io \
             -u ${{ github.actor }} --password-stdin || true
 
-      # Comportamento real do BlueBuild (conferido no registry):
-      # - branch default (main): publica as tags NUAS stable/latest/45,
-      #   atualizadas a cada build da main;
-      # - demais branches: prefixa (br-<branch>-stable-45 etc.);
-      # - sempre também <sha>-stable-45 por commit.
-      # O input do dispatch força outra tag quando necessário.
-      - name: Resolver tag da imagem
+      # Real BlueBuild behavior (verified in the registry):
+      # - default branch (main): publishes the BARE stable/latest/45
+      #   tags, updated on every main build;
+      # - other branches: prefixed (br-<branch>-stable-45 etc.);
+      # - always also <sha>-stable-45 per commit.
+      # The dispatch input forces another tag when needed.
+      - name: Resolve image tag
         id: tag
         run: |
           tag="${{ github.event.inputs.image_tag }}"
@@ -111,7 +113,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Build do payload ISO
+      - name: Build the ISO payload
         run: |
           sudo env TMPDIR=/mnt/podman-storage/tmp podman build \
             --cap-add sys_admin \
@@ -126,26 +128,26 @@ jobs:
           sudo df -h
           sudo du -sh /mnt/podman-storage.img
 
-      # titanoboa pinado no mesmo commit que o Bazzite usa (dez/2026).
-      # A action move a ISO para o diretório da action (não p/ a raiz do
-      # workspace) — o output iso-dest traz o caminho real; movemos para
-      # a raiz antes do upload (mesma solução do build_iso do Bazzite).
-      - name: Build da ISO (titanoboa)
+      # titanoboa pinned to the same commit Bazzite uses (Dec 2026).
+      # The action moves the ISO into its own action directory (not the
+      # workspace root) — the iso-dest output carries the real path; we
+      # move it to the root before upload (same fix as Bazzite's build_iso).
+      - name: Build the ISO (titanoboa)
         id: build
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
         with:
           image-ref: localhost/fedorapi-iso-payload:latest
           iso-dest: fedorapi.iso
 
-      - name: Mover ISO para o workspace + checksum
+      - name: Move ISO to workspace + checksum
         run: |
           ISO_SRC="${{ steps.build.outputs.iso-dest }}"
-          echo "ISO gerada em: $ISO_SRC"
+          echo "ISO generated at: $ISO_SRC"
           ls -lh "$ISO_SRC"
           mv "$ISO_SRC" "${{ github.workspace }}/fedorapi.iso"
           sha256sum "${{ github.workspace }}/fedorapi.iso" | tee "${{ github.workspace }}/fedorapi.iso-CHECKSUM"
 
-      - name: Upload da ISO
+      - name: Upload the ISO
         uses: actions/upload-artifact@v4
         with:
           name: fedorapi-iso

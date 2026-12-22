@@ -1,28 +1,30 @@
-# Flatpaks do sistema (módulo default-flatpaks v2).
-# Instalados no primeiro boot pelo serviço do módulo (escopo system);
-# repo Flathub é o padrão do módulo e já vem da base Bluefin.
+# System flatpaks (default-flatpaks v2 module).
+# Installed on first boot by the module's service (system scope);
+# the Flathub remote is the module default and already comes from the
+# Bluefin base.
 # Ref: https://blue-build.org/reference/modules/default-flatpaks/
-# Baseado na lista do fedorapi original.
+# Based on the original fedorapi list.
 
 type: default-flatpaks@v2
 configurations:
   - scope: system
-    # notify:false — sem notificação a cada boot enquanto pendente (1o
-    # boot sem Wi-Fi conectado falhava e repetia o aviso a cada reboot).
-    # O serviço segue tentando em silêncio a cada boot até instalar;
-    # instalado = estado flatpak (identificador natural), sem retries.
+    # notify:false — no notification on every boot while pending (a 1st
+    # boot without Wi-Fi connected used to fail and repeat the warning on
+    # every reboot). The service keeps retrying silently on each boot
+    # until installed; installed = flatpak state (natural identifier),
+    # no retries.
     notify: false
     install:
       # --- Browsers ---
-      # Google Chrome migrou p/ RPM oficial do repo do Google
-      # (google-chrome-stable no packages.yml) — navegador padrão da ISO,
-      # definido via skel ~/.config/mimeapps.list. Edge continua flatpak.
+      # Google Chrome moved to the official RPM from Google's repo
+      # (google-chrome-stable in packages.yml) — ISO default browser,
+      # set via skel ~/.config/mimeapps.list. Edge stays flatpak.
       - com.microsoft.Edge
-      # Firefox RPM foi REMOVIDO da imagem (decisão do usuário).
-      # Se um dia quiser Firefox sem RPM, descomente a linha abaixo:
+      # The Firefox RPM was REMOVED from the image (user decision).
+      # If you ever want Firefox without the RPM, uncomment below:
       # - org.mozilla.firefox
 
-      # --- Desenvolvimento ---
+      # --- Development ---
       - io.github.anil_e.Codd
       - studio.planetpeanut.Bobby
       - me.iepure.devtoolbox
@@ -33,9 +35,9 @@ configurations:
       # --- Remote access ---
       - com.anydesk.Anydesk
       - org.remmina.Remmina
-      - com.rustdesk.RustDesk          # remote desktop (sync máquina atual)
+      - com.rustdesk.RustDesk          # remote desktop (sync'd from current machine)
 
-      # --- Notas e documentos ---
+      # --- Notes and documents ---
       - io.anytype.anytype
       - org.gnome.gitlab.somas.Apostrophe
       - page.codeberg.libre_menu_editor.LibreMenuEditor
@@ -43,10 +45,10 @@ configurations:
       - com.calibre_ebook.calibre
       - io.github.diegoivan.pdf_metadata_editor
 
-      # (Decibels migrou p/ RPM do repo Fedora — igual à máquina atual —
-      #  ver packages.yml; não precisa do flatpak.)
+      # (Decibels moved to the Fedora repo RPM — same as the current
+      #  machine — see packages.yml; no flatpak needed.)
 
-      # --- Imagem, vídeo e discos ---
+      # --- Image, video and disks ---
       - io.gitlab.theevilskeleton.Upscaler
       - org.pitivi.Pitivi
       - io.gitlab.adhami3310.Impression
@@ -59,7 +61,7 @@ configurations:
       - io.github.radiolamp.mangojuice
       - com.steamgriddb.SGDBoop
 
-      # --- Gerenciamento ---
+      # --- Management ---
       - io.github.flattool.Warehouse
       - it.mijorus.gearlever
       - com.github.tchx84.Flatseal
@@ -71,9 +73,9 @@ configurations:
       - io.github.giantpinkrobots.varia
       - org.nickvision.tubeconverter
 
-      # --- Temas e runtimes ---
-      # Branch explícita no ffmpeg-full: sem ela o install em lote aborta
-      # ("Multiple refs match" em modo não-interativo).
+      # --- Themes and runtimes ---
+      # Explicit branch on ffmpeg-full: without it the batch install
+      # aborts ("Multiple refs match" in non-interactive mode).
       - org.freedesktop.Platform.ffmpeg-full/x86_64/24.08
       - org.gtk.Gtk3theme.adw-gtk3
       - org.gtk.Gtk3theme.adw-gtk3-dark

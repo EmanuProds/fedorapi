@@ -1,18 +1,18 @@
-# Tema fedorapi — REPLICA do tema spinner stock da Fedora (mesmo módulo
-# two-step, mesmas posições): spinner centralizado (HorizontalAlignment/
-# VerticalAlignment=.5) + wordmark Fedora como watermark no centro
-# horizontal e 96% na vertical (WatermarkVerticalAlignment=.96 — a mesma
-# posição que o spinner stock configura, só que com imagem: o two-step
-# carrega o watermark do arquivo FIXO 'watermark.png' no ImageDir, cópia
-# de fedora-gdm-logo.png, o mesmo do GDM).
+# fedorapi theme — REPLICA of Fedora's stock spinner theme (same two-step
+# module, same positions): centered spinner (HorizontalAlignment/
+# VerticalAlignment=.5) + Fedora wordmark as watermark centered horizontally
+# and at 96% vertically (WatermarkVerticalAlignment=.96 — the same position
+# the stock spinner sets, but with an image: two-step loads the watermark
+# from the FIXED 'watermark.png' file in ImageDir, a copy of
+# fedora-gdm-logo.png, the same one used by GDM).
 #
-# Os PNGs de animação (animation-*/throbber-*) e de tela de bloqueio NÃO
-# vivem no repo: o 01-customization.sh os copia em tempo de build do tema
-# spinner stock instalado (plymouth-theme-spinner em packages.yml), então
-# os assets casam sempre com a versão do plymouth da imagem.
+# The animation PNGs (animation-*/throbber-*) and lock-screen assets do NOT
+# live in the repo: 01-customization.sh copies them at build time from the
+# installed stock spinner theme (plymouth-theme-spinner in packages.yml), so
+# the assets always match the image's plymouth version.
 [Plymouth Theme]
 Name=fedorapi
-Description=Tema de boot fedorapi — spinner centralizado + wordmark Fedora (réplica do spinner da Fedora com watermark)
+Description=fedorapi boot theme — centered spinner + Fedora wordmark (replica of Fedora's spinner with watermark)
 ModuleName=two-step
 
 [two-step]

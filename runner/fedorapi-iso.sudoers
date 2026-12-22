@@ -1,10 +1,10 @@
-# fedorapi — geração da ISO no runner local (self-hosted fedorapi-notebook).
+# fedorapi — ISO generation on the local runner (self-hosted fedorapi-notebook).
 #
-# UMA entrada só: o wrapper root-owned
-# /usr/local/libexec/fedorapi-iso-priv.sh (repo: runner/). Todas as
-# operações privilegiadas (loop BTRFS, podman root com cap sys_admin,
-# chown) estão DENTRO dele — ao atualizar o repo, revise o script e
-# reinstale (runner/install.sh).
+# ONE single entry: the root-owned wrapper
+# /usr/local/libexec/fedorapi-iso-priv.sh (repo: runner/). All privileged
+# operations (BTRFS loop, root podman with cap sys_admin, chown) live
+# INSIDE it — when updating the repo, review the script and reinstall
+# (runner/install.sh).
 #
-# Para remover: sudo rm /etc/sudoers.d/fedorapi-iso
+# To remove: sudo rm /etc/sudoers.d/fedorapi-iso
 emanuel ALL=(root) NOPASSWD: /usr/local/libexec/fedorapi-iso-priv.sh *

@@ -6,14 +6,14 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# Electron precisa de display; wayland-0/:0 são os valores típicos da
-# primeira sessão GNOME do usuário novo (igual à máquina de referência).
+# Electron needs a display; wayland-0/:0 are the typical values for
+# a new user's first GNOME session (same as the reference machine).
 Environment=DISPLAY=:0
 Environment=WAYLAND_DISPLAY=wayland-0
 Environment=XDG_SESSION_TYPE=wayland
-# Binário do RPM freellmapi-desktop (instalado pelo 09-freellmapi.sh).
-# --no-sandbox: o chrome-sandbox do Electron precisa de setuid, que não
-# existe de forma confiável em imagem imutável/bootc.
+# freellmapi-desktop RPM binary (installed by 09-freellmapi.sh).
+# --no-sandbox: Electron's chrome-sandbox needs setuid, which does not
+# exist reliably in an immutable/bootc image.
 ExecStart=/usr/bin/freellmapi-desktop --no-sandbox
 Restart=always
 RestartSec=5

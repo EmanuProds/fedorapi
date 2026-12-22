@@ -1,42 +1,42 @@
 #!/usr/bin/env bash
-# Build do payload da ISO fedorapi — espelha o installer/ do Bazzite
-# (que por sua vez segue o contrato "Container-native ISO" v0.1.0):
-# transforma a imagem publicada num payload bootável (live squashfs +
-# anaconda-live + kickstart bootc) consumido pelo titanoboa.
+# fedorapi ISO payload build — mirrors Bazzite's installer/
+# (which follows the "Container-native ISO" v0.1.0 contract):
+# turns the published image into a bootable payload (live squashfs +
+# anaconda-live + kickstart bootc) consumed by titanoboa.
 #
-# O que o payload adiciona sobre a imagem publicada:
-#   1. A imagem LIMPA no storage de containers (o anaconda instala DELA
-#      via kickstart — os tweaks de live abaixo NÃO vão pro disco).
-#   2. dracut-live + initramfs com dmsquash-live (boot do squashfs).
-#   3. livesys-scripts (sessão live GNOME) + anaconda-live (instalador).
-#   4. Binários EFI (shim/mmx64/gcdx64) em /boot/efi/EFI + módulos
-#      grub i386-pc (o titanoboa monta a cadeia de boot a partir daí).
-#   5. iso.yaml (label + entradas grub) e a chave Secure Boot da ublue.
-#   6. Kickstart: bootc source/target + matrícula MOK automática
-#      (senha pública universalblue) no %post da instalação.
-#   7. Tweaks de live: tmpfs maior p/ /var/tmp (ostree precisa),
-#      /var/lib/flatpak read-only, uupd desligado, steam fora do live
-#      (economia de espaço; o sistema instalado vem da imagem limpa).
+# What the payload adds on top of the published image:
+#   1. The CLEAN image in container storage (anaconda installs FROM it
+#      via kickstart — the live tweaks below do NOT reach the disk).
+#   2. dracut-live + initramfs with dmsquash-live (squashfs boot).
+#   3. livesys-scripts (GNOME live session) + anaconda-live (installer).
+#   4. EFI binaries (shim/mmx64/gcdx64) in /boot/efi/EFI + i386-pc grub
+#      modules (titanoboa assembles the boot chain from there).
+#   5. iso.yaml (label + grub entries) and the ublue Secure Boot key.
+#   6. Kickstart: bootc source/target + automatic MOK enrollment
+#      (public password universalblue) in the install %post.
+#   7. Live tweaks: larger tmpfs for /var/tmp (ostree needs it),
+#      read-only /var/lib/flatpak, uupd off, steam out of the live
+#      (space saving; the installed system comes from the clean image).
 
 set -exo pipefail
 
 BASE_IMAGE=${BASE_IMAGE:?}
 INSTALL_IMAGE_PAYLOAD=${INSTALL_IMAGE_PAYLOAD:?}
 
-# bwrap (usado pelo anaconda/live) escreve em /proc/sys/user/max_user_namespaces
+# bwrap (used by anaconda/live) writes to /proc/sys/user/max_user_namespaces
 mount -o remount,rw /proc/sys 2>/dev/null || true
 
-# O container de build pode não ter /var/tmp (a base Bluefin não o cria
-# fora do boot — systemd-tmpfiles só roda em sistema iniciado); o podman
-# interno precisa dele p/ diretórios temporários no pull. Idem o alvo do
-# symlink /root (o Bazzite faz o mesmo).
+# The build container may not have /var/tmp (the Bluefin base does not
+# create it outside boot — systemd-tmpfiles only runs on a booted
+# system); the inner podman needs it for temp dirs during pull. Same
+# for the /root symlink target (Bazzite does the same).
 mkdir -p /var/tmp && chmod 1777 /var/tmp
 mkdir -p "$(realpath /root 2>/dev/null || echo /root)"
 
-# --- 1. Imagem limpa no storage (vai pro squashfs; é o alvo do bootc) ----
+# --- 1. Clean image in storage (goes into the squashfs; bootc target) ----
 podman pull "$INSTALL_IMAGE_PAYLOAD"
 
-# --- 2. Ferramentas do live ISO -------------------------------------------
+# --- 2. Live ISO tools ------------------------------------------------------
 dnf -y install \
   dracut-live \
   livesys-scripts \
@@ -45,27 +45,28 @@ dnf -y install \
   libblockdev-btrfs libblockdev-lvm libblockdev-dm udisks2-btrfs \
   gparted
 
-# --- 2b. Logo do instalador (sem Bluefin) ----------------------------------
-# O welcome/anaconda usa a logo da distro em /usr/share/pixmaps
-# (distro-logo) e do sidebar em /usr/share/anaconda/pixmaps — na payload
-# vinha o logo Bluefin (dinossauro, herdado da imagem base). Substitui
-# pelos assets FedoraPI embarcados neste diretório (installer/).
-for alvo in /usr/share/pixmaps/distro-logo.png \
+# --- 2b. Installer logo (no Bluefin) ----------------------------------------
+# The welcome/anaconda uses the distro logo in /usr/share/pixmaps
+# (distro-logo) and the sidebar one in /usr/share/anaconda/pixmaps — the
+# payload carried the Bluefin logo (dinosaur, inherited from the base
+# image). Replace with the FedoraPI assets shipped in this directory
+# (installer/).
+for target in /usr/share/pixmaps/distro-logo.png \
             /usr/share/pixmaps/fedora-logo.png \
             /usr/share/pixmaps/fedora-logo-icon.png \
             /usr/share/pixmaps/system-logo-white.png \
             /usr/share/anaconda/pixmaps/sidebar-logo.png \
             /usr/share/anaconda/pixmaps/product-logo.png; do
-  if [ -f "$alvo" ] && [ -f /src/fedorapi-logo.png ]; then
-    cp /src/fedorapi-logo.png "$alvo"
-    echo "logo do instalador: $alvo <- fedorapi-logo.png"
+  if [ -f "$target" ] && [ -f /src/fedorapi-logo.png ]; then
+    cp /src/fedorapi-logo.png "$target"
+    echo "installer logo: $target <- fedorapi-logo.png"
   fi
 done
 gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 
-# Welcome do live (fedora-welcome do anaconda-live): botão e texto sem
-# o nome do produto ("Install" / "to install", pedido do usuário), e o
-# nome do app no desktop file alinhado ao título da janela.
+# Live welcome (anaconda-live's fedora-welcome): button and text without
+# the product name ("Install" / "to install", per user request), and the
+# desktop entry name aligned with the window title.
 WELCOME=/usr/share/anaconda/gnome/fedora-welcome
 if [ -f "$WELCOME" ]; then
   python3 - "$WELCOME" <<'PYEOF'
@@ -78,9 +79,9 @@ b = a.replace("description: _('This live media can be used to install %s or as a
               "description: _('This live media can be used to install or as a temporary system. Installation can be started at any time by launching the install app.')")
 if b != s:
     io.open(p, "w", encoding="utf-8").write(b)
-    print("fedora-welcome: strings ajustadas (Install / to install)")
+    print("fedora-welcome: strings adjusted (Install / to install)")
 else:
-    print("AVISO: strings do fedora-welcome nao encontradas (mudou?)")
+    print("WARNING: fedora-welcome strings not found (changed upstream?)")
 PYEOF
 fi
 WELCOME_DESKTOP=/usr/share/anaconda/gnome/org.fedoraproject.welcome-screen.desktop
@@ -88,49 +89,49 @@ if [ -f "$WELCOME_DESKTOP" ]; then
   sed -i 's/^Name=Welcome to Fedora$/Name=Welcome to FedoraPI/' "$WELCOME_DESKTOP"
 fi
 
-# --- 3. Initramfs com módulos live ----------------------------------------
-# (o initramfs da imagem é "normal"; o live precisa do dmsquash-live
-#  p/ montar o squashfs como root overlay)
+# --- 3. Initramfs with live modules -----------------------------------------
+# (the image initramfs is "normal"; live needs dmsquash-live
+#  to mount the squashfs as root overlay)
 KVER="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)"
 DRACUT_NO_XATTR=1 dracut -v --force --reproducible --no-hostonly \
   --add "dmsquash-live dmsquash-live-autooverlay" \
   "/usr/lib/modules/${KVER}/initramfs.img" "${KVER}"
 
-# --- 4. Sessão live GNOME --------------------------------------------------
+# --- 4. GNOME live session ----------------------------------------------------
 sed -i "s/^livesys_session=.*/livesys_session=gnome/" /etc/sysconfig/livesys
 systemctl enable livesys.service livesys-late.service
 
-# --- 5. Binários EFI no lugar que o titanoboa espera ------------------------
-# Os pacotes shim/grub2 instalam em /usr/lib/efi/*/*/EFI (convenção nova
-# das imagens atômicas); o titanoboa espera em /boot/efi/EFI/$VENDOR.
+# --- 5. EFI binaries where titanoboa expects them -----------------------------
+# The shim/grub2 packages install to /usr/lib/efi/*/*/EFI (new atomic
+# image convention); titanoboa expects them in /boot/efi/EFI/$VENDOR.
 mkdir -p /boot/efi
 cp -av /usr/lib/efi/*/*/EFI /boot/efi/
-# fallback de boot (mesmo passo do Bazzite; remover se quebrar bootloader)
+# boot fallback (same step as Bazzite; remove if it breaks the bootloader)
 cp -v /boot/efi/EFI/fedora/grubx64.efi /boot/efi/EFI/BOOT/fbx64.efi
 
-# --- 6. iso.yaml -----------------------------------------------------------
+# --- 6. iso.yaml ---------------------------------------------------------------
 mkdir -p /usr/lib/bootc-image-builder
 cp /src/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 
-# --- 7. Chave Secure Boot + kickstart do anaconda ---------------------------
+# --- 7. Secure Boot key + anaconda kickstart -----------------------------------
 mkdir -p /usr/share/ublue-os
 curl -fsSL --retry 3 \
   -o /usr/share/ublue-os/sb_pubkey.der \
   https://github.com/ublue-os/akmods/raw/main/certs/public_key.der
 
-# ref/tag da imagem limpa (o kickstart grava ELA no disco, não o live)
+# clean image ref/tag (the kickstart writes IT to disk, not the live)
 imageref="${INSTALL_IMAGE_PAYLOAD%:*}"
 imagetag="${INSTALL_IMAGE_PAYLOAD##*:}"
 
-# Cmdline do sistema instalado: o anaconda NÃO aplica o
-# /etc/kernel/cmdline.d da imagem nas entradas BLS (provado no smoke:
-# sistema instalado bootou sem rhgb nem params do Ideapad). Injeta TODOS
-# os params via bootloader --append no kickstart abaixo.
+# Installed-system cmdline: anaconda does NOT apply the image's
+# /etc/kernel/cmdline.d to BLS entries (proven in smoke: the installed
+# system booted without rhgb nor the Ideapad params). Inject ALL params
+# via bootloader --append in the kickstart below.
 CMDLINE_APPEND="$(sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' /etc/kernel/cmdline.d/10-ideapad.conf | tr '\n' ' ' | sed 's/ *$//')"
 
 cat <<EOF >> /usr/share/anaconda/interactive-defaults.ks
 
-# --- fedorapi ISO: instalação via bootc da imagem limpa -------------------
+# --- fedorapi ISO: install via bootc of the clean image ----------------------
 %pre
 mkdir -p /tmp/anaconda_custom_logs
 %end
@@ -138,59 +139,61 @@ mkdir -p /tmp/anaconda_custom_logs
 bootc --source-imgref=containers-storage:${imageref}:${imagetag} --target-imgref=${imageref}:${imagetag}
 bootloader --append "${CMDLINE_APPEND}"
 
-# SEM rootflags aqui (removido 21/12/2026): o workaround do Bazzite
-# pressupunha raiz btrfs, mas o anaconda cria a raiz como XFS/LVM — com
-# rootflags=compress=zstd:1 o dracut falhava ao montar o sysroot
-# ([FAILED] Failed to mount sysroot.mount -> emergency mode; provado no
-# smoke test, bootou ao remover a flag no GRUB). Não reintroduzir.
+# NO rootflags here (removed 2026-12-21): Bazzite's workaround assumed a
+# btrfs root, but anaconda creates the root as XFS/LVM — with
+# rootflags=compress=zstd:1 dracut failed to mount the sysroot
+# ([FAILED] Failed to mount sysroot.mount -> emergency mode; proven in
+# the smoke test, booted after removing the flag in GRUB). Do not
+# reintroduce.
 
-# Matrícula MOK da chave Universal Blue (kernel OGC + kmods xone/ryzen_smu).
-# A confirmação final é a tela azul MokManager no próximo reboot (senha
-# pública universalblue) — exigência do firmware, não dá para automatizar.
+# MOK enrollment of the Universal Blue key (OGC kernel + xone/ryzen_smu
+# kmods). Final confirmation is the MokManager blue screen on next
+# reboot (public password universalblue) — a firmware requirement,
+# cannot be automated.
 %post --erroronfail --nochroot --log=/tmp/anaconda_custom_logs/secureboot-enroll-key.log
 set -oue pipefail
 readonly ENROLLMENT_PASSWORD="universalblue"
 readonly SECUREBOOT_KEY="/usr/share/ublue-os/sb_pubkey.der"
 
-# Boot silencioso: o grub.cfg gerado pelo bootc vem com
-# timeout_style=menu + timeout=1 (imprime "Booting ...") e NÃO lê
-# /etc/default/grub. Esconde o menu no boot normal; o bloco
-# menu_show_once (updates mostram o menu uma vez) continua intacto.
+# Silent boot: the bootc-generated grub.cfg comes with
+# timeout_style=menu + timeout=1 (prints "Booting ...") and does NOT
+# read /etc/default/grub. Hide the menu on normal boot; the
+# menu_show_once block (updates show the menu once) stays intact.
 GRUB_CFG=""
 for c in /mnt/sysimage/boot/grub2/grub.cfg; do
   [ -f "\$c" ] && GRUB_CFG="\$c" && break
 done
 if [ -n "\$GRUB_CFG" ]; then
-  # /boot pode vir montado RO neste %post --nochroot no layout real
-  # (particao /boot separada do autopart; na VM do smoke nao vinha).
-  # sed -i cria o temporario no mesmo diretorio -> EROFS, e com
-  # set -e + --erroronfail um tweak cosmetico abortava a instalacao
-  # inteira apos o bootc ja ter gravado o sistema. Remonta RW e,
-  # se o sed -i ainda falhar, edita via copia em /tmp + cat >
-  # (truncate no inode existente, sem ./sedXXXX); nunca aborta:
-  # sem o tweak o boot segue com o timeout=1 gerado pelo bootc.
+  # /boot may arrive mounted RO in this %post --nochroot on the real
+  # layout (separate /boot partition from autopart; the smoke VM did
+  # not have one). sed -i creates its temp file in the same directory
+  # -> EROFS, and with set -e + --erroronfail a cosmetic tweak aborted
+  # the whole install AFTER bootc had already written the system.
+  # Remount RW and, if sed -i still fails, edit via a /tmp copy + cat >
+  # (truncate the existing inode, no ./sedXXXX); never abort: without
+  # the tweak boot simply keeps bootc's timeout=1.
   mount -o remount,rw /mnt/sysimage/boot 2>/dev/null || true
   mount -o remount,rw /mnt/sysimage 2>/dev/null || true
   if sed -i 's/^set timeout_style=menu/set timeout_style=hidden/; s/^set timeout=1\$/set timeout=0/' "\$GRUB_CFG" 2>/dev/null; then
-    echo "grub silencioso aplicado: \$GRUB_CFG"
+    echo "silent grub applied: \$GRUB_CFG"
   else
     tmpcfg="\$(mktemp 2>/dev/null || echo /tmp/grub.cfg.\$\$)"
     if sed 's/^set timeout_style=menu/set timeout_style=hidden/; s/^set timeout=1\$/set timeout=0/' "\$GRUB_CFG" > "\$tmpcfg" \
        && cat "\$tmpcfg" > "\$GRUB_CFG" 2>/dev/null; then
-      echo "grub silencioso aplicado (via tmp+cat): \$GRUB_CFG"
+      echo "silent grub applied (via tmp+cat): \$GRUB_CFG"
     else
-      echo "AVISO: nao foi possivel editar \$GRUB_CFG (boot RO?) - seguindo com o timeout do bootc"
+      echo "WARNING: could not edit \$GRUB_CFG (RO boot?) - continuing with bootc timeout"
     fi
     rm -f "\$tmpcfg"
   fi
 
-  # Measured boot: NÃO inserimos `insmod tpm` aqui — no hardware real
-  # os PCRs 8/9 já são populados (stub do kernel/shim mede sem ele,
-  # 22/12/2026: binary_bios_measurements com PCR8/9 presentes) e o
-  # módulo pode nem existir no layout bootupd (/boot sem x86_64-efi/),
-  # o que só imprimiria erro no boot. O bloqueio do Fortnite era
-  # outra chave MOK não reconhecida (Ventoy) na MokList — ver
-  # memoria fedorapi:iso:fortnite-eac-v2-requisitos.
+  # Measured boot: do NOT add `insmod tpm` here — on real hardware PCRs
+  # 8/9 are already populated (kernel/shim stub measures without it,
+  # 2026-12-22: binary_bios_measurements with PCR8/9 present) and the
+  # module may not even exist in the bootupd layout (/boot without
+  # x86_64-efi/), which would only print an error at boot. The Fortnite
+  # blocker was another, unrecognized MOK key (Ventoy) in the MokList —
+  # see memory fedorapi:iso:fortnite-eac-v2-requisitos.
 fi
 
 if [[ ! -d "/sys/firmware/efi" ]]; then
@@ -208,16 +211,16 @@ echo -e "\$ENROLLMENT_PASSWORD\n\$ENROLLMENT_PASSWORD" | mokutil --import "\$SEC
 %end
 EOF
 
-# --- 8. Tweaks de live (NÃO chegam ao sistema instalado) --------------------
-# o live não deve tentar se auto-atualizar
+# --- 8. Live tweaks (do NOT reach the installed system) -------------------------
+# live must not try to auto-update itself
 systemctl disable uupd.timer 2>/dev/null || true
 
-# /var/tmp do live fica em /run (tmpfs pequeno); ostree/bootc precisa de
-# espaço para descompactar durante o install — tmpfs maior via mount unit.
-# 90% (não 50%): o bootc grava cada layer descomprimida num temporário em
-# /var/tmp (GetRawBlob) — com 50% da RAM estourava ENOSPC numa VM de 6GB
-# (21/12/2026, smoke test). tmpfs só aloca páginas conforme o uso, então
-# o limite alto não reserva RAM: só evita o teto artificial.
+# live /var/tmp lives on /run (small tmpfs); ostree/bootc needs room to
+# unpack during install — bigger tmpfs via mount unit.
+# 90% (not 50%): bootc writes each decompressed layer to a temp file in
+# /var/tmp (GetRawBlob) — at 50% of RAM it hit ENOSPC on a 6GB VM
+# (2026-12-21, smoke test). tmpfs only allocates pages as used, so the
+# high limit reserves no RAM: it only avoids the artificial ceiling.
 rm -rf /var/tmp
 mkdir -p /var/tmp
 cat > /etc/systemd/system/var-tmp.mount <<'UNIT'
@@ -235,7 +238,7 @@ WantedBy=local-fs.target
 UNIT
 systemctl enable var-tmp.mount
 
-# flatpak read-only no live: evita taint dos arquivos ao instalar no disco
+# read-only flatpak on live: avoids tainting files when installing to disk
 cat > /etc/systemd/system/var-lib-flatpak.mount <<'UNIT'
 [Unit]
 Description=/var/lib/flatpak read-only on live system
@@ -251,12 +254,12 @@ WantedBy=multi-user.target
 UNIT
 systemctl enable var-lib-flatpak.mount
 
-# steam não é usado na sessão live (economia de ~2-4GB no ISO; o
-# sistema instalado vem da imagem limpa, com steam)
+# steam is not used in the live session (~2-4GB saving on the ISO; the
+# installed system comes from the clean image, with steam)
 dnf -y remove steam steam-devices || true
 
-# o live nunca deve rodar rpm-ostree (imagem é bootc)
+# live must never run rpm-ostree (image is bootc)
 rm -f /usr/bin/rpm-ostree 2>/dev/null || true
 
-# espaço: limpa cache do dnf
+# space: clear dnf cache
 dnf clean all

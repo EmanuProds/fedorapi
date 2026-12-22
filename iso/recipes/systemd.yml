@@ -1,31 +1,31 @@
-# Configuração de serviços systemd
+# systemd service configuration
 
 type: systemd
 
-# Serviços do sistema
+# System services
 system:
   enabled:
     - tailscaled.service
     - docker.service
     - libvirtd.service
     - inputplumber.service
-    - input-remapper.service   # unit de SISTEMA no Fedora (base Bluefin já habilita; explícito)
+    - input-remapper.service   # SYSTEM unit on Fedora (Bluefin base already enables it; explicit)
     - fedorapi-firstboot.service
-    # DNS: NÃO desabilitar o resolved — sem ele rodando, o NM não escreve
-    # /etc/resolv.conf e nada resolve nomes (provado no smoke test
-    # 21/12/2026: flatpak first-boot morria com "Could not resolve
-    # hostname" mesmo com rota/ping por IP funcionando).
+    # DNS: do NOT disable resolved — without it running, NM does not
+    # write /etc/resolv.conf and nothing resolves names (proven in the
+    # 2026-12-21 smoke test: flatpak first-boot died with "Could not
+    # resolve hostname" even with route/ping-by-IP working).
     - systemd-resolved.service
-    # Flatpaks de sistema: instala UMA vez (com rede), via flag em
-    # /var/lib/fedorapi/flatpaks-done — substitui o timer do módulo
-    # default-flatpaks, que acordava a cada boot (ver unit shipada).
+    # System flatpaks: installed ONCE (with network), via the flag in
+    # /var/lib/fedorapi/flatpaks-done — replaces the default-flatpaks
+    # module timer, which woke on every boot (see the shipped unit).
     - fedorapi-flatpaks.service
 
   masked:
-    # Mask services que não devem rodar
+    # Mask services that must not run
     - firewalld.service
     - system-flatpak-setup.timer
 
-# Serviços do usuário (nenhum por ora — input-remapper é de sistema)
+# User services (none for now — input-remapper is a system service)
 user:
   enabled: []

@@ -1,17 +1,17 @@
 [Unit]
-Description=Instala os flatpaks de sistema uma única vez (com rede)
+Description=Installs the system flatpaks exactly once (with network)
 After=network-online.target
 Wants=network-online.target
-# Flag de conclusão: depois que o setup do módulo default-flatpaks
-# termina com sucesso, este serviço nunca mais roda (o timer do
-# módulo está mascarado na receita — este é o único gatilho).
+# Completion flag: after the default-flatpaks module setup finishes
+# successfully, this service never runs again (the module's timer is
+# masked in the recipe — this is the only trigger).
 ConditionPathExists=!/var/lib/fedorapi/flatpaks-done
 
 [Service]
 Type=oneshot
-# O && é a flag: só toca o marcador se o setup terminar com sucesso
-# (sem rede no primeiro boot ele falha, não marca, e o próximo boot
-# tenta de novo — sem notificação repetida).
+# The && is the flag: only touch the marker if setup succeeds
+# (with no network on first boot it fails, does not mark, and the next
+# boot retries — no repeated notification).
 ExecStart=/bin/sh -c 'systemctl start system-flatpak-setup.service && touch /var/lib/fedorapi/flatpaks-done'
 
 [Install]

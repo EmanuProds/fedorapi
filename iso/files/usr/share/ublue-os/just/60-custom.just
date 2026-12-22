@@ -1,4 +1,4 @@
-# Portado do Bazzite (96-bazzite-anticheat.just) p/ FedoraPI/bootc: kargs via grubby + fragmento cmdline.d (dura entre updates bootc), em vez de rpm-ostree kargs.
+# Ported from Bazzite (96-bazzite-anticheat.just) to FedoraPI/bootc: kargs via grubby + a cmdline.d fragment (survives bootc updates), instead of rpm-ostree kargs.
 # Check whether this system meets the requirements of Easy Anti-Cheat Linux v2 (Fortnite and other EAC v2 games). --set-kargs or --unset-kargs adds or removes EAC's kernel arguments
 [group("gaming")]
 [positional-arguments]
@@ -106,8 +106,8 @@ check-anticheat ACTION="":
         KARGS_KEPT=()
         IOMMU_OFF=()
         REBOOT_PENDING=0
-        # bootc: os args do próximo boot vivem nas entradas BLS (grubby);
-        # rpm-ostree kargs não é o mecanismo aqui.
+        # bootc: next-boot args live in the BLS entries (grubby);
+        # rpm-ostree kargs is not the mechanism here.
         next_kargs=$(grubby --info=DEFAULT 2>/dev/null | sed -n 's/^options="\(.*\)"$/\1/p' | head -1)
         if [[ -z $next_kargs ]]; then
             local ent
@@ -164,10 +164,10 @@ check-anticheat ACTION="":
         fi
     }
 
-    # Aplica KARGS_FIX (--append-if-missing=X / --delete-if-present=X):
-    # 1) grubby nas entradas BLS atuais (vale no próximo boot);
-    # 2) fragmento /etc/kernel/cmdline.d/20-anticheat.conf (dura entre
-    #    updates bootc, que regeneram as entradas a partir dos fragmentos).
+    # Apply KARGS_FIX (--append-if-missing=X / --delete-if-present=X):
+    # 1) grubby on the current BLS entries (takes effect next boot);
+    # 2) the /etc/kernel/cmdline.d/20-anticheat.conf fragment (survives
+    #    bootc updates, which regenerate entries from the fragments).
     apply_kargs_fix() {
         local arg val
         for arg in "${KARGS_FIX[@]}"; do
@@ -185,7 +185,7 @@ check-anticheat ACTION="":
         local frag=/etc/kernel/cmdline.d/20-anticheat.conf tmp
         tmp=$(mktemp)
         {
-            echo "# Kernel arguments do EAC Linux v2 (gerenciado por 'ujust check-anticheat')"
+            echo "# EAC Linux v2 kernel arguments (managed by 'ujust check-anticheat')"
             if [[ $ACTION == --set-kargs ]]; then
                 printf '%s\n' "${EAC_KARGS[@]}"
                 for arg in "${KARGS_FIX[@]}"; do
@@ -583,7 +583,7 @@ check-anticheat ACTION="":
     fi
 
 
-# --- Receitas do Bazzite (desktop/shared) portadas, sem duplicar as do Bluefin ---
+# --- Bazzite recipes (desktop/shared) ported, without duplicating Bluefin's ---
 
 # Show the testing (pre-release) changelog
 [group("system")]
@@ -4054,9 +4054,9 @@ setup-sunshine ACTION="":
     if [[ "${OPTION,,}" == "enable (rpm)" || "${OPTION,,}" == "enable-rpm" ]]; then
       if rpm -q Sunshine >/dev/null 2>&1; then
         systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
-        echo "Sunshine (RPM) habilitado. Portal: http://localhost:47990"
+        echo "Sunshine (RPM) enabled. Portal: http://localhost:47990"
       else
-        echo "${yellow}Sunshine (RPM) não encontrado nesta imagem.${n}"
+        echo "${yellow}Sunshine (RPM) not found in this image.${n}"
       fi
     elif [[ "${OPTION,,}" =~ ^enable.*brew ]]; then
       if [[ $(cat /etc/bazzite/image_name) =~ deck ]]; then

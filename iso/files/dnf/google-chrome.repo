@@ -1,7 +1,7 @@
-# Repo oficial do Google Chrome (RPM stable x86_64). Vendorizado como os
-# demais repos do build (mesmo mecanismo do terra.repo: o módulo dnf lê
-# $CONFIG_DIRECTORY/dnf/<arquivo>); a chave linux_signing_key.pub é
-# importada via repos.keys do packages.yml.
+# Official Google Chrome repo (stable RPM x86_64). Vendored like the
+# other build repos (same mechanism as terra.repo: the dnf module reads
+# $CONFIG_DIRECTORY/dnf/<file>); the linux_signing_key.pub key is
+# imported via packages.yml's repos.keys.
 [google-chrome]
 name=google-chrome
 baseurl=https://dl.google.com/linux/chrome/rpm/stable/$basearch

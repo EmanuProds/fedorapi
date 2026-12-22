@@ -1,5 +1,5 @@
 [Unit]
-Description=Ícone da pasta ~/Games (folder-games do tema de ícones)
+Description=~/Games folder icon (folder-games from the icon theme)
 After=graphical-session-pre.target
 
 [Service]

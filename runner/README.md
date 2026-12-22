@@ -1,108 +1,110 @@
-# Runner local — geração da ISO (fedorapi)
+# Local runner — ISO generation (fedorapi)
 
-> **STATUS (21/12/2026): NÃO EM USO.** Os workflows (`build.yml` e
-> `iso.yml`) voltaram ao runner **hospedado da GitHub** (ubuntu-latest)
-> — o runner local continua registrado e ocioso (`~/actions-runner/`),
-> e o wrapper permanece instalado na máquina. Este diretório fica
-> documentado caso a geração local seja retomada.
+> **STATUS (2026-12-21): NOT IN USE.** The workflows (`build.yml` and
+> `iso.yml`) went back to the **GitHub-hosted runner** (ubuntu-latest)
+> — the local runner stays registered and idle (`~/actions-runner/`),
+> and the wrapper remains installed on the machine. This directory
+> stays documented in case local generation is resumed.
 >
-> **Bug conhecido do 1º teste local (21/12):** o `build-payload` falhou
-> com timeout do pull interno em ghcr.io — o **bridge do podman root +
-> firewalld** do Fedora bloqueia o NAT/forwarding dos containers (o pull
-> externo, na rede do host, funcionava). Correção já aplicada no repo:
-> `--network=host` no `podman build` e no `podman run` do wrapper —
-> **ainda não testada em build real**. Antes de retomar: re-dispatchar o
-> `iso.yml` com `runs-on` local e validar.
+> **Known bug from the 1st local test (2026-12-21):** `build-payload`
+> failed with a timeout on the inner pull to ghcr.io — the Fedora
+> **root-podman bridge + firewalld** blocks container NAT/forwarding
+> (the outer pull, on the host network, worked). Fix already applied
+> in the repo: `--network=host` on the wrapper's `podman build` and
+> `podman run` — **not yet tested in a real build**. Before resuming:
+> re-dispatch `iso.yml` with a local `runs-on` and validate.
 
-A geração da ISO (`gerar-iso` / `iso.yml`) roda no runner **self-hosted
-`fedorapi-notebook`** (este notebook). Diferente do build de imagem
-(`build.yml`, que roda rootless), a ISO **exige root**: o payload é
-buildado com `podman build --cap-add sys_admin` (o `installer/build.sh`
-monta filesystems internos) e o titanoboa roda `podman run
---cap-add sys_admin` com a imagem vinda do storage do **podman root**
-(loop BTRFS bindado em `/var/lib/containers/storage`).
+ISO generation (`generate-iso` / `iso.yml`) runs on the self-hosted
+runner `fedorapi-notebook` (this notebook). Unlike the image build
+(`build.yml`, which runs rootless), the ISO **requires root**: the
+payload is built with `podman build --cap-add sys_admin` (`installer/
+build.sh` mounts internal filesystems) and titanoboa runs `podman run
+--cap-add sys_admin` with the image from the **root podman** storage
+(BTRFS loop bind-mounted onto `/var/lib/containers/storage`).
 
-## Segurança (política sem sudo)
+## Security (no-sudo policy)
 
-Em vez de liberar sudo para uma bateria de binários, existe **uma única
-entrada** em `/etc/sudoers.d/fedorapi-iso`:
+Instead of granting sudo to a battery of binaries, there is **one**
+entry in `/etc/sudoers.d/fedorapi-iso`:
 
 ```
 emanuel ALL=(root) NOPASSWD: /usr/local/libexec/fedorapi-iso-priv.sh *
 ```
 
-Ou seja: o sudo sem senha só executa o **wrapper**
-`fedorapi-iso-priv.sh` — script **root-owned** (0755) com subcomandos
-fixos (`mount-storage`, `build-payload`, `titanoboa`, `umount-storage`,
-`status`). O workflow não consegue alterar o script (é root); ao
-atualizá-lo no repo, é preciso **reinstalar** (abaixo).
+I.e. passwordless sudo only executes the **wrapper**
+`fedorapi-iso-priv.sh` — a **root-owned** (0755) script with fixed
+subcommands (`mount-storage`, `build-payload`, `titanoboa`,
+`umount-storage`, `status`). The workflow cannot alter the script (it
+is root-owned); when updating it in the repo, you must **reinstall**
+(below).
 
-## Instalação (uma vez, pede a senha uma única vez)
+## Installation (once, asks for the password once)
 
 ```bash
 cd ~/Projects/Scripts/fedorapi
 bash runner/install.sh
 ```
 
-Instala:
+Installs:
 
-| Arquivo | Permissão | Função |
+| File | Permissions | Purpose |
 |---|---|---|
-| `/usr/local/libexec/fedorapi-iso-priv.sh` | 0755 root | wrapper privilegiado |
-| `/usr/local/libexec/fedorapi-titanoboa-build_iso.sh` | 0440 root | `build_iso.sh` vendored do titanoboa (pin `cb43b4bd`) |
-| `/etc/sudoers.d/fedorapi-iso` | 0440 root | a linha sudoers acima |
+| `/usr/local/libexec/fedorapi-iso-priv.sh` | 0755 root | privileged wrapper |
+| `/usr/local/libexec/fedorapi-titanoboa-build_iso.sh` | 0440 root | titanoboa's vendored `build_iso.sh` (pin `cb43b4bd`) |
+| `/etc/sudoers.d/fedorapi-iso` | 0440 root | the sudoers line above |
 
-O `install.sh` roda `visudo -c` (valida sintaxe) e um `sudo -n ... status`
-ao final (teste sem senha).
+`install.sh` runs `visudo -c` (syntax check) and a `sudo -n ... status`
+at the end (passwordless test).
 
-**Para desinstalar:**
+**To uninstall:**
 ```bash
 sudo rm /usr/local/libexec/fedorapi-iso-priv.sh \
         /usr/local/libexec/fedorapi-titanoboa-build_iso.sh \
         /etc/sudoers.d/fedorapi-iso
 ```
 
-## Como o pipeline roda
+## How the pipeline runs
 
-1. `mount-storage` — loop BTRFS **110G sparse** em `/mnt/podman-storage.img`
-   (montado com `compress-force=zstd:2`), bind em
-   `/var/lib/containers/storage`; reseta o storage do podman root
-   (deve estar vazio — o podman do dia a dia é rootless). Self-healing:
-   limpa montagens/loops órfãos de runs interrompidos.
-2. `build-payload <tag> <workspace>` — build do payload
-   (`installer/`) no podman root, com `TMPDIR` dentro do loop (camadas
-   stageadas comprimidas em zstd em vez de `/var/tmp`).
-3. `titanoboa <img> <outdir> <uid:gid>` — container `quay.io/fedora`
-   rodando o `build_iso.sh` vendored: mksquashfs (zstd-19) do payload
-   montado em `/rootfs` + kernel/initrd/grub/EFI + xorriso →
-   `<outdir>/<label>.iso`. A ISO final fica em **`~/fedorapi-iso/`**
-   (é de lá que você grava o Ventoy).
-4. `umount-storage` (sempre no fim, `if: always()`) — desmonta, solta o
-   loop e **apaga o .img** (libera os ~30GB reais).
+1. `mount-storage` — **110G sparse** BTRFS loop at
+   `/mnt/podman-storage.img` (mounted with `compress-force=zstd:2`),
+   bind-mounted onto `/var/lib/containers/storage`; resets the root
+   podman storage (should be empty — everyday podman is rootless).
+   Self-healing: cleans orphan mounts/loops from interrupted runs.
+2. `build-payload <tag> <workspace>` — builds the payload (`installer/`)
+   in root podman, with `TMPDIR` inside the loop (layers staged
+   compressed with zstd instead of `/var/tmp`).
+3. `titanoboa <img> <outdir> <uid:gid>` — `quay.io/fedora` container
+   running the vendored `build_iso.sh`: mksquashfs (zstd-19) of the
+   payload mounted at `/rootfs` + kernel/initrd/grub/EFI + xorriso →
+   `<outdir>/<label>.iso`. The final ISO lands in **`~/fedorapi-iso/`**
+   (that is where you flash it to Ventoy from).
+4. `umount-storage` (always at the end, `if: always()`) — unmounts,
+   detaches the loop and **deletes the .img** (frees the ~30GB really
+   used).
 
-## Disco
+## Disk
 
-- Durante o build: ~30GB reais dentro do loop (sparse — o `truncate
-  110G` não aloca) + ~10GB da ISO.
-- O workflow **checa 45GB livres** antes (e faz `podman image prune -f`,
-  removendo só imagens `<none>` do storage rootless — a base cacheada
-  tagged permanece).
-- A ISO (~10GB) fica em `~/fedorapi-iso/` até a próxima geração
-  (o wrapper apaga a anterior antes de criar a nova).
+- During the build: ~30GB really used inside the loop (sparse — the
+  `truncate 110G` does not allocate) + ~10GB for the ISO.
+- The workflow **checks for 45GB free** beforehand (and runs `podman
+  image prune -f`, removing only `<none>` images from the rootless
+  storage — the cached tagged base stays).
+- The ISO (~10GB) stays in `~/fedorapi-iso/` until the next generation
+  (the wrapper deletes the previous one before creating a new one).
 
 ## Troubleshooting
 
-- `sudo -n /usr/local/libexec/fedorapi-iso-priv.sh status` — monta/loop/
-  disco sem efeito colateral.
-- Mount/loop pendurado após reboot: o `mount-storage` se autocura
+- `sudo -n /usr/local/libexec/fedorapi-iso-priv.sh status` — mounts/
+  loop/disk with no side effects.
+- Dangling mount/loop after a reboot: `mount-storage` self-heals
   (cleanup_stale).
-- O runner morre em reboot (processo de usuário): reative com
+- The runner dies at reboot (user process): reactivate with
   `cd ~/actions-runner/fedorapi && ./run.sh`.
-- Wrapper atualizado no repo mas build usando versão antiga: rode
-  `bash runner/install.sh` de novo.
+- Wrapper updated in the repo but the build uses the old version: run
+  `bash runner/install.sh` again.
 
-## Reverter para a GitHub (quando quiser)
+## Reverting to GitHub (whenever you want)
 
-No `iso.yml`: `runs-on: ubuntu-latest` + reinstalar o step de free-disk
-e a ação `ublue-os/titanoboa` (ver histórico do arquivo) + desinstalar
-os três arquivos acima.
+In `iso.yml`: `runs-on: ubuntu-latest` + reinstall the free-disk step
+and the `ublue-os/titanoboa` action (see the file's history) +
+uninstall the three files above.

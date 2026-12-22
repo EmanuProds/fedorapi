@@ -1,7 +1,8 @@
-# Terra — arquivo de repo USADO SÓ NO BUILD (gpgcheck=0).
-# O pacote terra-release (instalado na mesma transação) sobrescreve
-# este arquivo pelo oficial com gpgcheck=1 na imagem final.
-# Necessário hoje só p/ umu-launcher (demais pacotes migraram p/ COPR).
+# Terra — repo file USED ONLY AT BUILD (gpgcheck=0).
+# The terra-release package (installed in the same transaction)
+# overwrites this file with the official one, gpgcheck=1, in the final
+# image.
+# Needed today only for umu-launcher (other packages migrated to COPR).
 [terra]
 name=Terra Repo $releasever
 baseurl=https://repos.fyralabs.com/terra$releasever/

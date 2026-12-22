@@ -2,13 +2,13 @@
 Containerfile
 *.iso
 
-# Imagens locais
+# Local images
 *.tar
 *.qcow2
 
 # Logs
 *.log
 
-# Temporários
+# Temporaries
 .tmp/
 .bluebuild-scripts_*/

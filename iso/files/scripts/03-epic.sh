@@ -1,32 +1,33 @@
 #!/usr/bin/env bash
-# Epic Games Launcher na ISO fedorapi.
+# Epic Games Launcher in the fedorapi ISO.
 #
-# Pesquisa (dez/2026): a Epic NÃO publica .rpm oficial. Para Fedora 43+
-# o formato oficial e suportado é o AppImage (o .deb é só Ubuntu/Debian).
-# Existe RPM comunitario (DXVSI/egl-fedora), mas nao-oficial — nao usamos.
+# Research (Dec 2026): Epic does NOT publish an official .rpm. For
+# Fedora 43+ the official, supported format is the AppImage (the .deb is
+# Ubuntu/Debian only). A community RPM exists (DXVSI/egl-fedora) but is
+# unofficial — we do not use it.
 #
-# Problema do imutavel: o launcher se auto-atualiza gravando o proprio
-# arquivo. Em /usr (somente leitura) a atualizacao falharia. Solucao:
-# o AppImage oficial vai embutido em /usr/lib/fedorapi (reserva
-# somente-leitura; /opt e descartado pelo commit ostree) e o wrapper
-# /usr/bin/epic-games-launcher copia para ~/.appimages na 1a execucao
-# e a partir daí executa a copia do usuario (mutavel, auto-update OK;
-# ~/.appimages é o local padrão de AppImages do usuário).
+# Immutable-system problem: the launcher self-updates by writing its own
+# file. Under /usr (read-only) the update would fail. Solution: the
+# official AppImage ships embedded in /usr/lib/fedorapi (read-only
+# reserve; /opt is discarded by the ostree commit) and the
+# /usr/bin/epic-games-launcher wrapper copies it to ~/.appimages on
+# first run and from then on executes the user copy (mutable,
+# auto-update OK; ~/.appimages is the user's default AppImage folder).
 
 set -uo pipefail
 
 EPIC_URL="https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage"
 EMBEDDED="/usr/lib/fedorapi/EpicGamesLauncher.AppImage"
 
-echo "=== fedorapi Epic Games Launcher (AppImage oficial) ==="
+echo "=== fedorapi Epic Games Launcher (official AppImage) ==="
 
-# --- Wrapper (sempre criado, mesmo se o download falhar) ---
+# --- Wrapper (always created, even if the download fails) ---
 mkdir -p /usr/bin
 cat > /usr/bin/epic-games-launcher << 'WRAP'
 #!/usr/bin/env bash
-# Wrapper fedorapi: executa a copia do usuario em ~/.appimages
-# (mutavel, permite auto-update) provisionada a partir da copia
-# embutida em /usr/lib/fedorapi na primeira execucao.
+# fedorapi wrapper: runs the user copy in ~/.appimages
+# (mutable, allows auto-update) provisioned from the copy
+# embedded in /usr/lib/fedorapi on first run.
 set -e
 EMBEDDED="/usr/lib/fedorapi/EpicGamesLauncher.AppImage"
 USER_APP="$HOME/.appimages/EpicGamesLauncher.AppImage"
@@ -40,24 +41,24 @@ if [ -x "$USER_APP" ]; then
 elif [ -x "$EMBEDDED" ]; then
   exec "$EMBEDDED" "$@"
 else
-  echo "Epic Games Launcher: AppImage nao encontrado (login necessario?)." >&2
-  echo "Baixe em: https://launcher.epicgames.com/ (Fedora = AppImage)" >&2
+  echo "Epic Games Launcher: AppImage not found (login required?)." >&2
+  echo "Download at: https://launcher.epicgames.com/ (Fedora = AppImage)" >&2
   exit 1
 fi
 WRAP
 chmod +x /usr/bin/epic-games-launcher
 
-# --- Download do AppImage oficial para /usr/lib/fedorapi ---
+# --- Download of the official AppImage to /usr/lib/fedorapi ---
 mkdir -p /usr/lib/fedorapi
 TMP_APP="$(mktemp)"
 if curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 \
      -o "$TMP_APP" "$EPIC_URL" && [ "$(stat -c%s "$TMP_APP")" -gt 50000000 ]; then
   install -m 755 "$TMP_APP" "$EMBEDDED"
-  echo "Epic Games Launcher embutido: $EMBEDDED ($(du -h "$EMBEDDED" | cut -f1))"
-  # Icone: extrai via 7z (o --appimage-extract precisa de FUSE, ausente
-  # no build; o AppImage traz usr/share/icons/hicolor/256x256/apps/
-  # EpicGamesLauncher.png no squashfs). Sem icone, o .desktop fica com
-  # o generico — por isso o WARN visivel.
+  echo "Epic Games Launcher embedded: $EMBEDDED ($(du -h "$EMBEDDED" | cut -f1))"
+  # Icon: extract via 7z (--appimage-extract needs FUSE, absent at
+  # build time; the AppImage carries usr/share/icons/hicolor/256x256/apps/
+  # EpicGamesLauncher.png in its squashfs). Without an icon the .desktop
+  # falls back to the generic one — hence the visible WARN.
   EXTRACT_DIR="$(mktemp -d)"
   if command -v 7z >/dev/null 2>&1; then
     7z x -y "$EMBEDDED" -o"$EXTRACT_DIR" >/dev/null 2>&1 || true
@@ -66,15 +67,15 @@ if curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 \
   if [ -n "${ICON_SRC:-}" ] && [ -f "$ICON_SRC" ]; then
     mkdir -p /usr/share/icons/hicolor/256x256/apps
     cp "$ICON_SRC" /usr/share/icons/hicolor/256x256/apps/epic-games-launcher.png
-    echo "icone extraido do AppImage: $(basename "$ICON_SRC")"
+    echo "icon extracted from AppImage: $(basename "$ICON_SRC")"
   else
-    echo "WARN: icone do Epic nao extraido (fica generico)" >&2
+    echo "WARN: Epic icon not extracted (falls back to generic)" >&2
   fi
   rm -rf "$EXTRACT_DIR"
 else
-  echo "WARN: download do Epic Games Launcher falhou — ISO sai sem ele;" >&2
-  echo "WARN: baixe manualmente em https://launcher.epicgames.com/ (AppImage)." >&2
+  echo "WARN: Epic Games Launcher download failed — ISO ships without it;" >&2
+  echo "WARN: download manually at https://launcher.epicgames.com/ (AppImage)." >&2
 fi
 rm -f "$TMP_APP"
 
-echo "Epic Games Launcher configurado (wrapper: /usr/bin/epic-games-launcher)"
+echo "Epic Games Launcher configured (wrapper: /usr/bin/epic-games-launcher)"

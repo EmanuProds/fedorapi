@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Módulo BlueBuild customizado para personalizações específicas
-# Executado durante o build da imagem
+# Custom BlueBuild module for specific customizations
+# Runs during the image build
 
 set -euo pipefail
 
-echo "=== módulo customization ==="
+echo "=== customization module ==="
 
-# Plymouth: instalar tema se os arquivos existirem
+# Plymouth: install theme if the files exist
 if [ -d /usr/share/plymouth/themes/fedorapi ]; then
-  echo "Tema Plymouth fedorapi encontrado"
+  echo "fedorapi Plymouth theme found"
   plymouth-set-default-theme fedorapi 2>/dev/null || true
 fi
 
-# Kernel cmdline: garantir que o arquivo do Ideapad exista
+# Kernel cmdline: make sure the Ideapad file exists
 mkdir -p /etc/kernel/cmdline.d
 if [ ! -f /etc/kernel/cmdline.d/10-ideapad.conf ]; then
   cat > /etc/kernel/cmdline.d/10-ideapad.conf << 'EOF'
@@ -23,13 +23,13 @@ iommu.passthrough=0
 lockdown=integrity
 sysctl.kernel.kexec_load_disabled=1
 EOF
-  echo "Kernel cmdline do Ideapad criado"
+  echo "Ideapad kernel cmdline created"
 fi
 
-# dconf: atualizar banco de dados
+# dconf: refresh the database
 if [ -d /etc/dconf/db/local.d ]; then
   dconf update 2>/dev/null || true
-  echo "dconf atualizado"
+  echo "dconf updated"
 fi
 
-echo "módulo customization concluído"
+echo "customization module done"

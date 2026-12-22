@@ -1,5 +1,5 @@
 [Unit]
-Description=Sincroniza o accent e o tema GTK do GNOME com Zed, Ghostty e Flatpak
+Description=Syncs the GNOME accent and GTK theme with Zed, Ghostty and Flatpak
 Documentation=file:/usr/bin/gtk-theme-sync
 
 [Service]
@@ -7,7 +7,7 @@ Type=simple
 ExecStart=/usr/bin/gtk-theme-sync --monitor
 Restart=on-failure
 RestartSec=5
-# não bloqueia a sessão se o gsettings estiver demorando
+# does not block the session if gsettings is slow
 TimeoutStartSec=20
 
 [Install]

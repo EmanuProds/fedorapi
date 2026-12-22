@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# michele.sh — enxuto: perfil dev leve, VS Code (em vez de Zed), sem snapper/virtualizacao.
-# Reusa lib/ do fedorapi; selecione as fases abaixo.
+# michele.sh — lean: light dev profile, VS Code (instead of Zed), no snapper/virtualization.
+# Reuses fedorapi's lib/; select the phases below.
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -9,7 +9,7 @@ export MICHELE=1
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 
-# Repos extras: VS Code (Microsoft) — em vez do Terra/Zed.
+# Extra repos: VS Code (Microsoft) — instead of Terra/Zed.
 if [ ! -f /etc/yum.repos.d/vscode.repo ]; then
   try_warn rpm --import https://packages.microsoft.com/keys/microsoft.asc
   cat > /etc/yum.repos.d/vscode.repo <<'EOF'
@@ -50,11 +50,11 @@ for entry in "${PHASES[@]}"; do
   fi
 done
 
-# gtk-theme-sync + titlebar (clone + install), caso a phase 12 tenha sido pulada.
+# gtk-theme-sync + titlebar (clone + install), in case phase 12 was skipped.
 step "gtk-theme-sync + titlebar"
 if [ ! -x "$SUH/.local/bin/gtk-theme-sync" ]; then
   clone_repo "https://github.com/EmanuProds/gtk-theme-sync.git" "$CLONES/gtk-theme-sync" 2>/dev/null || true
-  # repo agora e Go: compila do source (GOPROXY=off, zero deps)
+  # repo is Go now: compile from source (GOPROXY=off, zero deps)
   if [ -f "$CLONES/gtk-theme-sync/main.go" ] && command -v go >/dev/null 2>&1; then
     if GOPROXY=off GOCACHE=/tmp/gts-gocache go build -C "$CLONES/gtk-theme-sync" -o "$CLONES/gtk-theme-sync-bin" . 2>/dev/null; then
       install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/gtk-theme-sync-bin" "$SUH/.local/bin/gtk-theme-sync"
@@ -74,7 +74,7 @@ if [ ! -x "$SUH/.local/bin/opencode-desktop-titlebar-patch" ]; then
   fi
 fi
 
-# Kernel Fedora stock como padrao (sem tuning/snapper).
+# Stock Fedora kernel as default (no tuning/snapper).
 step "Kernel Fedora stock (default)"
 kdef=$(ls /boot 2>/dev/null | grep 'vmlinuz-.*\.fc[0-9]' | grep -v cachy | sort -V | tail -1 || true)
 if [ -n "$kdef" ]; then try_warn grubby --set-default="/boot/$kdef" || true; ok "default kernel: $kdef"; else warn "no Fedora stock kernel in /boot"; fi

@@ -1,11 +1,11 @@
 #!/usr/bin/env -S bash -exo pipefail
 #
-# VENDORED de ublue-os/titanoboa @ cb43b4bd9a015fa70dd12a92668fb8d928128416
-# (build_iso.sh) — MESMO pin do workflow. NÃO editar: ao atualizar o
-# titanoboa, re-vendorizar o arquivo. Executado DENTRO de um container
-# quay.io/fedora/fedora pelo wrapper
-# /usr/local/libexec/fedorapi-iso-priv.sh (subcomando titanoboa), com o
-# payload montado em /rootfs e a saída em /output.
+# VENDORED from ublue-os/titanoboa @ cb43b4bd9a015fa70dd12a92668fb8d928128416
+# (build_iso.sh) — SAME pin as the workflow. Do NOT edit: when updating
+# titanoboa, re-vendor the file. Run INSIDE a quay.io/fedora/fedora
+# container by the wrapper /usr/local/libexec/fedorapi-iso-priv.sh
+# (titanoboa subcommand), with the payload mounted at /rootfs and the
+# output at /output.
 #
 
 { export PS4='+( ${BASH_SOURCE}:${LINENO} ): ${FUNCNAME[0]:+${FUNCNAME[0]}(): }'; } 2>/dev/null

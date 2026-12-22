@@ -1,4 +1,4 @@
-# extensions.txt — the 19 GNOME Shell extension UUIDs (sync máquina atual, dez/2026).
+# extensions.txt — the 19 GNOME Shell extension UUIDs (synced from current machine, Dec 2026).
 # install.sh installs each UUID via the GNOME Shell D-Bus
 # (org.gnome.Shell.Extensions.InstallRemoteExtension) — no pipx/gext.
 # The verdict comes from the folder in ~/.local/share/gnome-shell/extensions (the
@@ -7,19 +7,16 @@ adw-gtk3-colorizer@NiffirgkcaJ.github.com
 Bluetooth-Battery-Meter@maniacx.github.com
 caffeine@patapon.info
 center-window@mmc
-gradia-integration@alexandervanhee.github.io   # instalada localmente (sync dez/2026; era 404 em 2026-10)
+gradia-integration@alexandervanhee.github.io
 gsconnect@andyholmes.github.io
 gtk3-auto-dark@swsnr.de
 hide-universal-access@akiirui.github.io
 hotedge@jonathan.jdoda.ca
 just-perfection-desktop@just-perfection
 legacyschemeautoswitcher@joshimukul29.gmail.com
-# mosaicwm@cleomenezesjr.github.io               # 404 in the store (UUID does not exist, checked 2026-10-17)
 rounded-window-corners@fxgn
 shotzy@SamkitJain660.github.io
 system-monitor@gnome-shell-extensions.gcampax.github.com
 tasks-in-panel@fthx
 touchpad@gpawru
-dhruva@narkagni                # instalada localmente (sync dez/2026)
-soft-brightness-plus@joelkitching.com   # instalada, desabilitada no dconf
-tilingshell@ferrarodomenico.com         # instalada, desabilitada no dconf
+soft-brightness-plus@joelkitching.com

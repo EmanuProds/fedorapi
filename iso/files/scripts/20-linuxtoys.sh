@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# LinuxToys (psygreg/linuxtoys) na ISO: RPM oficial x86_64 das releases
-# do GitHub (caixa de ferramentas do usuário; fica na pasta Ferramentas
-# do grid via dconf app-folders). A URL do asset muda a cada release,
-# resolvida em tempo de build. FONTE PRIMÁRIA: /etc/fedorapi/releases.env
-# (workflow, token autenticado — API sem auth rate-limita); fallback API
-# apenas p/ build local. FAIL-SOFT: sem ele, a ISO segue sem a ferramenta.
+# LinuxToys (psygreg/linuxtoys) in the ISO: official x86_64 RPM from the
+# GitHub releases (the user's toolbox; lands in the grid's Tools folder
+# via dconf app-folders). The asset URL changes every release, resolved
+# at build time. PRIMARY SOURCE: /etc/fedorapi/releases.env (workflow,
+# authenticated token — the unauthenticated API rate-limits); API
+# fallback for local builds only. FAIL-SOFT: without it, the ISO ships
+# without the tool.
 
 set -uo pipefail
 
 REL_ENV="/etc/fedorapi/releases.env"
 API_URL="https://api.github.com/repos/psygreg/linuxtoys/releases/latest"
 
-echo "=== fedorapi LinuxToys (RPM oficial) ==="
+echo "=== fedorapi LinuxToys (official RPM) ==="
 
 TMP_DIR="$(mktemp -d)"
 
@@ -32,13 +33,13 @@ except Exception:
 fi
 
 if [ -z "$RPM_URL" ]; then
-  echo "WARN: nao achei o .rpm do LinuxToys (releases.env nem API)" >&2
+  echo "WARN: could not find the LinuxToys .rpm (neither releases.env nor API)" >&2
 elif curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
         -o "$TMP_DIR/linuxtoys.rpm" "$RPM_URL" \
      && dnf -y install "$TMP_DIR/linuxtoys.rpm" >/dev/null 2>&1; then
-  echo "LinuxToys instalado: $(rpm -q --queryformat '%{VERSION}' linuxtoys 2>/dev/null || echo '?')"
+  echo "LinuxToys installed: $(rpm -q --queryformat '%{VERSION}' linuxtoys 2>/dev/null || echo '?')"
 else
-  echo "WARN: install do RPM do LinuxToys falhou — ver log do build" >&2
+  echo "WARN: LinuxToys RPM install failed — see build log" >&2
 fi
 rm -rf "$TMP_DIR"
 exit 0

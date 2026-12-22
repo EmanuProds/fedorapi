@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// Garante o invariante central do patch: toda variante antiga tem
-// exatamente o tamanho do novo trecho (troca in-place no asar).
+// Guarantees the patch central invariant: every old variant has
+// exactly the size of the new snippet (in-place asar swap).
 func TestPatchLengths(t *testing.T) {
 	for _, p := range patches() {
 		ok := false
@@ -16,13 +16,13 @@ func TestPatchLengths(t *testing.T) {
 			}
 		}
 		if !ok {
-			t.Errorf("%s: nenhuma variante tem %d bytes", p.label, len(p.new))
+			t.Errorf("%s: no variant has %d bytes", p.label, len(p.new))
 		}
 	}
 }
 
-// O locator estrutural precisa achar exatamente o teste de plataforma
-// dentro de um renderer sintético com a forma real do bundle.
+// The structural locator must find exactly the platform test
+// inside a synthetic renderer with the real bundle shape.
 func TestStructuralLocator(t *testing.T) {
 	bt := "\x60"
 	sample := "x=N(()=>q.platform===" + bt + "desktop" + bt + "&&q.os===" + bt + "macos" + bt + ")," +
@@ -36,7 +36,7 @@ func TestStructuralLocator(t *testing.T) {
 	}
 	s, ok := findSite([]byte(sample), p)
 	if !ok {
-		t.Fatal("locator não encontrou o trecho")
+		t.Fatal("locator did not find the snippet")
 	}
 	if string(s.current) != "==="+bt+"windows"+bt {
 		t.Errorf("grupo= %q, esperado ===`windows`", s.current)
@@ -44,11 +44,11 @@ func TestStructuralLocator(t *testing.T) {
 	if len(s.current) != len(s.target) {
 		t.Errorf("tamanhos diferem: %d != %d", len(s.current), len(s.target))
 	}
-	// Estado já patcheado: o alvo inverte (idempotência/revert).
+	// Already patched state: the target reverses (idempotency/revert).
 	patchedSample := bytes.Replace([]byte(sample), s.current, p.new, 1)
 	s2, ok := findSite(patchedSample, p)
 	if !ok || !isPatched(s2.current, p.new) {
-		t.Errorf("estado patcheado não reconhecido: ok=%v", ok)
+		t.Errorf("patched state not recognized: ok=%v", ok)
 	}
 }
 
@@ -58,7 +58,7 @@ func TestLiteralVariants(t *testing.T) {
 	data := []byte("aa" + string(p.old[0]) + "bb")
 	s, ok := findSite(data, p)
 	if !ok {
-		t.Fatal("variante literal não encontrada")
+		t.Fatal("literal variant not found")
 	}
 	if s.offset != 2 {
 		t.Errorf("offset=%d, esperado 2", s.offset)

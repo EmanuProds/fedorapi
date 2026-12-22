@@ -1,232 +1,131 @@
-# fedorapi-iso — lista de remoção (e sugestões)
+# fedorapi-iso — removal list (and suggestions)
 
-Este arquivo registra tudo que foi **removido** da imagem, o que é
-**mantido só que oculto**, o que você decidiu **manter** e **sugestões**
-do que ainda pode remover.
+This file records everything that was **removed** from the image, what is
+**kept but hidden**, what you decided to **keep** and **suggestions**
+for what else can be removed.
 
-Onde cada remoção acontece:
+Where each removal happens:
 
-| Onde | O que cobre |
+| Where | What it covers |
 |---|---|
-| `recipes/packages.yml` (`remove:`) | Pacotes garantidos na base Bluefin/uBlue: `fish`, `zsh`, `htop`, `vim`, `firefox-langpacks`, `borgbackup` |
-| `files/scripts/02-removals.sh` | Todo o resto, de forma condicional (só remove se estiver instalado — não quebra o build). 104 pacotes |
-| `lists/removals.txt` | Espelho legível da lista do script. **Editar os dois juntos** |
+| `recipes/packages.yml` (`remove:`) | Packages guaranteed in the Bluefin/uBlue base: `fish`, `zsh`, `htop`, `vim`, `firefox-langpacks`, `borgbackup` |
+| `files/scripts/02-removals.sh` | Everything else, conditionally (only removes if installed — does not break the build). 104 packages |
+| `lists/removals.txt` | Readable mirror of the script list. **Edit both together** |
 
 ---
 
-## 1. Removido — confirmado por você
+## 1. Removed — confirmed by you
 
-| Pacote | Motivo / substituto |
+| Package | Reason / substitute |
 |---|---|
-| `fedora-bookmarks` | Bookmarks padrão do Fedora |
-| `fedora-chromium-config` + `-gnome` | Config do Chromium (não será usado) |
-| `firefox` + `firefox-langpacks` | Sem Firefox RPM. Navegadores = Chrome/Edge (flatpak) |
-| `gnome-shell-extension-background-logo` | Logo de fundo estético |
-| `gnome-software` + `gnome-software-rpm-ostree` | Loja substituída pelo Bazaar (Bluefin já faz isso) |
-| `yelp` | Ajuda/documentação GNOME |
-| `gnome-terminal` | Substituído pelo **Ghostty** |
-| `htop` | Substituído pelo **btop** |
-| `vim` | Substituído pelo **nano** (o `vim-minimal` da base pode ficar se algo depender dele — sem problema) |
-| `fish`, `zsh` | Shells alternativos — fica só o bash |
-| `gnome-maps` | Mapas GNOME |
-| `gnome-calls` | Chamadas |
-| `gnome-contacts` | Contatos |
-| `boxes` (GNOME Boxes) | Substituído pelo **virt-manager** |
-| `rhythmbox` | Player de música padrão |
-| `cheese` (GNOME Cheese) | Câmera fotográfica |
-| `evince` + `-thumbnailer` + `-previewer` | Substituído pelo **Papers** (pdf padrão) |
-| `libreoffice` e módulos (calc/writer/impress/core/langpacks) | Suíte Office — você não usa |
-| Todos os jogos GNOME | `gnome-sudoku`, `gnome-mines`, `gnome-chess`, `iagno`, `aisleriot`, `five-or-more`, `four-in-a-row`, `gnome-mahjongg`, `gnome-tetravex`, `gnome-klotski`, `gnome-robots`, `gnome-nibbles`, `gnome-letters`, `gnome-taquin`, `gnome-turtle`, `gnome-quadrapassel`, `gnome-2048` |
-| `borgbackup` | Backup duplicado — **escolhido o `restic`** (fica no `install:`) |
+| `fedora-bookmarks` | Fedora default bookmarks |
+| `fedora-chromium-config` + `-gnome` | Chromium config (won't be used) |
+| `firefox` + `firefox-langpacks` | No Firefox RPM. Browsers = Chrome/Edge (flatpak) |
+| `gnome-shell-extension-background-logo` | Aesthetic background logo |
+| `gnome-software` + `gnome-software-rpm-ostree` | Store replaced by Bazaar (Bluefin already does this) |
+| `yelp` | GNOME help/documentation |
+| `gnome-terminal` | Replaced by **Ghostty** |
+| `htop` | Replaced by **btop** |
+| `vim` | Replaced by **nano** (the base `vim-minimal` can stay if something depends on it — no problem) |
+| `fish`, `zsh` | Alternative shells — only bash remains |
+| `gnome-maps` | GNOME Maps |
+| `gnome-calls` | Calls |
+| `gnome-contacts` | Contacts |
+| `boxes` (GNOME Boxes) | Replaced by **virt-manager** |
+| `rhythmbox` | Default music player |
+| `cheese` (GNOME Cheese) | Camera app |
+| `evince` + `-thumbnailer` + `-previewer` | Replaced by **Papers** (default PDF) |
+| `libreoffice` and modules (calc/writer/impress/core/langpacks) | Office suite — you don't use it |
+| All GNOME games | `gnome-sudoku`, `gnome-mines`, `gnome-chess`, `iagno`, `aisleriot`, `five-or-more`, `four-in-a-row`, `gnome-mahjongg`, `gnome-tetravex`, `gnome-klotski`, `gnome-robots`, `gnome-nibbles`, `gnome-letters`, `gnome-taquin`, `gnome-turtle`, `gnome-quadrapassel`, `gnome-2048` |
+| `borgbackup` | Duplicate backup — **chose `restic`** (stays in `install:`) |
 
-### Fontes e entrada de outros idiomas — remover (fica só pt-BR/en)
+### Sources and input of other languages — remove (keep only pt-BR/en)
 
-- Fontes asiáticas da base uBlue: `google-noto-sans-cjk-fonts`, `-balinese-`, `-javanese-`, `-sundanese-` (e `-egyptian-hieroglyphs-`, do mesmo grupo regional — também não é pt/en).
-- Fontes asiáticas do Silverblue 45 (variantes `-vf`): CJK (sans/serif/mono), khmer, lao, thai, bengali, devanagari, kannada, malayalam, tamil, telugu, oriya, sinhala, myanmar, mongolian, tibetan, arabic, hebrew, armenian, georgian (sans + serif onde existe).
-- Métodos de entrada asiáticos: `ibus-mozc`, `mozc`, `ibus-unikey`, `ibus-anthy`, `ibus-chewing`, `ibus-hangul`, `ibus-libpinyin`.
-- Langpacks asiáticos: `langpacks-ja`, `-ko`, `-zh_CN`, `-zh_TW`, `-th`, `-vi`.
+- uBlue base Asian fonts: `google-noto-sans-cjk-fonts`, `-balinese-`, `-javanese-`, `-sundanese-` (and `-egyptian-hieroglyphs-`, from the same regional group — also not pt/en).
+- Silverblue 45 Asian fonts (`-vf` variants): CJK (sans/serif/mono), khmer, lao, thai, bengali, devanagari, kannada, malayalam, tamil, telugu, oriya, sinhala, myanmar, mongolian, tibetan, arabic, hebrew, armenian, georgian (sans + serif where available).
+- Asian input methods: `ibus-mozc`, `mozc`, `ibus-unikey`, `ibus-anthy`, `ibus-chewing`, `ibus-hangul`, `ibus-libpinyin`.
+- Asian langpacks: `langpacks-ja`, `-ko`, `-zh_CN`, `-zh_TW`, `-th`, `-vi`.
 
-Fica de fora de propósito: `google-noto-sans-ethiopic-*` (Etiópia — África, não Ásia). Se quiser tirar também, é só acrescentar na lista.
+Intentionally left out: `google-noto-sans-ethiopic-*` (Ethiopia — Africa, not Asia). If you want to remove it too, just add it to the list.
 
-## 2. Mantido instalado, mas OCULTO do menu
+## 2. Kept installed, but HIDDEN from the menu
 
-O programa funciona (terminal, extensão, comando), só não aparece na
-lista de aplicativos. Feito com `NoDisplay=true` no arquivo `.desktop`
-em `files/usr/share/applications/`:
+The program works (terminal, extension, command), it just doesn't appear in the app list. Done with `NoDisplay=true` in the `.desktop` file in `files/usr/share/applications/`:
 
-| Programa | Por que manter | Arquivo |
+| Program | Why keep it | File |
 |---|---|---|
-| `gnome-system-monitor` | Sua extensão de recursos depende dele. **Atenção:** o Bluefin exclui esse pacote — por isso ele entrou no `install:` de `packages.yml` | `org.gnome.SystemMonitor.desktop` |
-| `btop` | Monitor de processos no terminal (no lugar do htop) | `btop.desktop` |
-| `nano` | Editor de texto no terminal (no lugar do vim) | `nano.desktop` |
+| `gnome-system-monitor` | Its resource extension depends on it. **Note:** Bluefin excludes this package — that's why it entered the `install:` of `packages.yml` | `org.gnome.SystemMonitor.desktop` |
+| `btop` | Terminal process monitor (in place of htop) | `btop.desktop` |
+| `nano` | Terminal text editor (in place of vim) | `nano.desktop` |
 
-## 3. Mantido por decisão sua (NÃO remover)
+## 3. Kept by your decision (DO NOT remove)
 
-| Pacote | Observação |
+| Package | Note |
 |---|---|
-| `gnome-calendar`, `gnome-weather`, `gnome-clocks` | Apps padrão que você quer manter |
-| `deja-dup` | Backup com interface — mantido mesmo com `restic` no terminal |
-| `document-scanner` | Scanner — mantido (o `simple-scan` também continua; se um dia quiser, dá para tirar um dos dois) |
-| `adcli`, `krb5-workstation`, `sssd-nfs-idmap`, `oddjob-mkhomedir`, `autofs`, `samba-winbind-clients`, `samba-winbind-modules` | Active Directory mantido |
-| `intel-vaapi-driver`, `intel-media-driver` | Ver seção Fortnite abaixo |
+| `gnome-calendar`, `gnome-weather`, `gnome-clocks` | Default apps you want to keep |
+| `deja-dup` | Backup with UI — kept even with `restic` on terminal |
+| `document-scanner` | Scanner — kept (`simple-scan` also remains; if you want, you can remove one of them later) |
+| `adcli`, `krb5-workstation`, `sssd-nfs-idmap`, `oddjob-mkhomedir`, `autofs`, `samba-winbind-clients`, `samba-winbind-modules` | Active Directory kept |
+| `intel-vaapi-driver`, `intel-media-driver` | See Fortnite section below |
 
-## 4. Epic Games Launcher / Fortnite — por que o "driver Intel" fica
+## 4. Epic Games Launcher / Fortnite — why the "Intel driver" stays
 
-Resumo da busca (memória persistente não tinha registro; confirmado no
-seu Fedora local e no guia oficial):
+Summary of research (persistent memory had no record; confirmed on your local Fedora and the official guide):
 
-- No seu sistema atual estão instalados `intel-media-driver`,
-  `libva-intel-driver` e `libva-intel-media-driver`, apesar da GPU ser
-  AMD Vega 7 — coerente com a sua experiência de que sem isso o
-  Fortnite não roda.
-- O guia oficial do Fortnite no Linux (Epic/EAC v2, lançado dez/2026)
-  exige o parâmetro **`intel_iommu=on` no kernel mesmo em AMD**. A flag
-  não configura nada no hardware AMD — o anti-cheat apenas verifica que
-  ela está presente. O IOMMU real é o AMD-Vi, ligado na BIOS.
-- Por isso a ISO mantém `intel-vaapi-driver` + `intel-media-driver` no
-  `install:` (inofensivo em AMD: só fica um driver VAAPI sem uso) e o
-  arquivo `files/etc/kernel/cmdline.d/10-ideapad.conf` já traz:
-  `intel_iommu=on`, `iommu.passthrough=0`, `lockdown=integrity`,
-  `sysctl.kernel.kexec_load_disabled=1` (além dos parâmetros do Ideapad).
+- Your current system has `intel-media-driver`, `libva-intel-driver` and `libva-intel-media-driver` installed, despite the GPU being AMD Vega 7 — consistent with your experience that Fortnite doesn't run without them.
+- The official Fortnite on Linux guide (Epic/EAC v2, released Dec 2026) requires the **`intel_iommu=on` kernel parameter even on AMD**. The flag doesn't configure anything on AMD hardware — the anti-cheat just checks it's present. The real IOMMU is AMD-Vi, enabled in BIOS.
+- That's why the ISO keeps `intel-vaapi-driver` + `intel-media-driver` in `install:` (harmless on AMD: just an unused VAAPI driver) and `files/etc/kernel/cmdline.d/10-ideapad.conf` already has: `intel_iommu=on`, `iommu.passthrough=0`, `lockdown=integrity`, `sysctl.kernel.kexec_load_disabled=1` (plus the Ideapad parameters).
 
-**Ainda falta para jogar (BIOS, não dá para fazer pela ISO):**
-Secure Boot ligado com chaves reconhecidas, TPM 2.0 ligado e IOMMU
-(AMD-Vi) ligado na BIOS.
+**Still missing to play (BIOS, can't be done from ISO):** Secure Boot on with recognized keys, TPM 2.0 on and IOMMU (AMD-Vi) on in BIOS.
 
-**Epic Games Launcher na ISO — resolvido (AppImage oficial):**
-pesquisa em dez/2026 confirma que a Epic **não publica `.rpm`
-oficial** — para Fedora 43+ o canal suportado é o **AppImage**
-(o `.deb` é só Ubuntu/Debian; a página oficial lista exatamente
-isso). Existe RPM comunitário atualizado (DXVSI/egl-fedora,
-0.130.0 p/ FC45) e flatpak comunitário no Flathub
-(`com.epicgames.launcher`), mas nenhum dos dois é oficial/assinado
-pela Epic — por isso não foram usados.
-A integração escolhida (`files/scripts/03-epic.sh`): baixa o
-AppImage oficial em tempo de build para `/opt/fedorapi/` e instala
-o wrapper `/usr/bin/epic-games-launcher`, que na primeira execução
-copia o AppImage para `~/Applications/` e passa a rodar essa cópia
-— assim o **auto-update do launcher funciona** mesmo no sistema
-imutável (em `/usr` somente-leitura ele falharia). O `.desktop`
-fica em `files/usr/share/applications/epic-games-launcher.desktop`.
-Notas: a versão 0.139.0 estava ativa na pesquisa; o launcher é
-**Preview/beta** e se atualiza quase todo dia (a cópia em
-`~/Applications` recebe as updates, a embutida fica como reserva);
-o launcher baixa o GE-Proton por conta própria na primeira
-instalação de jogo.
+**Epic Games Launcher on the ISO — resolved (official AppImage):** Dec 2026 research confirms Epic does **not publish an official `.rpm`** — for Fedora 43+ the supported channel is the **AppImage** (the `.deb` is Ubuntu/Debian only; the official page lists exactly that). There's an updated community RPM (DXVSI/egl-fedora, 0.130.0 for FC45) and community flatpak on Flathub (`com.epicgames.launcher`), but neither is official/signed by Epic — so neither was used. The chosen integration (`files/scripts/03-epic.sh`): downloads the official AppImage at build time to `/opt/fedorapi/` and installs the `/usr/bin/epic-games-launcher` wrapper, which on first run copies the AppImage to `~/.Applications/` and then runs that copy — so the **launcher auto-update works** even on the immutable system (on `/usr` read-only it would fail). The `.desktop` is in `files/usr/share/applications/epic-games-launcher.desktop`. Notes: version 0.139.0 was active during research; the launcher is **Preview/beta** and updates almost daily (the copy in `~/Applications` receives updates, the embedded one stays as backup); the launcher downloads GE-Proton on its own on first game installation.
 
-## Kernel OGC (Bazzite) — avaliação: dev e dia a dia
+## Kernel OGC (Bazzite) — evaluation: dev and everyday use
 
-**Veredito: não atrapalha desenvolvimento nem uso diário, por desenho.**
-O kernel OGC é o kernel Fedora da mesma versão + patches de gaming
-revisados "upstream-first" pela Open Gaming Collective, assinado pela
-chave do Universal Blue. É o kernel usado no dia a dia pelos usuários
-de desktop do Bazzite. Ferramentas de dev (gcc/go/uv/podman/docker/vm)
-rodam em userspace/containers e não dependem de kernel customizado;
-neste hardware (AMD integrada, sem NVIDIA/DKMS) não há módulo externo
-para recompilar. Caveats honestos: (1) a cadência de atualização do
-kernel passa a seguir os builds OGC/Bazzite, não o pipeline do Fedora
-— nosso CI semanal reconstrói a imagem e o rollback do ostree cobre
-regressão pontual; (2) com Secure Boot ligado, é preciso matricular a
-chave do Universal Blue (MOK) uma única vez no primeiro boot —
-`ujust enroll-secure-boot-key` no Bluefin; (3) ativar **somente após
-testar a imagem em VM**.
+**Verdict: does not disrupt development or everyday use, by design.** The OGC kernel is the Fedora kernel of the same version + gaming patches reviewed "upstream-first" by the Open Gaming Collective, signed by the Universal Blue key. It's the kernel used daily by Bazzite desktop users. Dev tools (gcc/go/uv/podman/docker/vm) run in userspace/containers and don't depend on a custom kernel; on this hardware (AMD integrated, no NVIDIA/DKMS) there's no external module to recompile. Honest caveats: (1) kernel update cadence now follows OGC/Bazzite builds, not the Fedora pipeline — our weekly CI rebuilds the image and ostree rollback covers isolated regression; (2) with Secure Boot on, you need to enroll the Universal Blue key (MOK) once on first boot — `ujust enroll-secure-boot-key` on Bluefin; (3) enable **only after testing the image in VM**.
 
-**Estado na ISO (dez/2026): ATIVADO — é o kernel padrão.** O usuário
-decidiu que o OGC entre na ISO por padrão, no lugar do kernel stock.
-O `files/scripts/04-ogc-kernel.sh` implementa a troca espelhando o
-`build_files/bazzite/03-install-kernel-akmods.sh` do Bazzite: baixa a
-camada da imagem `ghcr.io/ublue-os/akmods:ogc-45-x86_64` (tag
-flutuante = último kernel OGC do F45) pela API do registry OCI
-(python3, sem podman/skopeo no build), shima os gatilhos de kernel,
-remove o kernel stock (--nodeps), instala os RPMs do OGC + kmods
-(xone e ryzen_smu) da MESMA tag, regenera o initramfs (dracut) e
-limpa /boot (entradas regeradas no install/deploy — igual ao Bazzite).
-O módulo akmods do BlueBuild saiu da receita por causa disso: os kmods
-precisam sair da mesma tag do kernel OGC, não do kernel stock.
-Bônus do kernel OGC: winesync/ntsync e tracking melhor de drivers;
-a chave assinada reconhecida ajuda no EAC do Fortnite; e o
-`kmod-ryzen_smu` pré-buildado (akmods-extra) destrava as funções SMU
-do ryzenadj (TDP/fan curve do 15ALC6).
-**Caveat Secure Boot:** matricular a chave Universal Blue via MOK no
-primeiro boot (`sudo ujust enroll-secure-boot-key`).
+**State on the ISO (Dec 2026): ENABLED — it's the default kernel.** The user decided OGC should enter the ISO by default, in place of the stock kernel. `files/scripts/04-ogc-kernel.sh` implements the swap mirroring Bazzite's `build_files/bazzite/03-install-kernel-akmods.sh`: downloads the `ghcr.io/ublue-os/akmods:ogc-45-x86_64` image layer (floating tag = latest OGC kernel of F45) via the OCI registry API (python3, no podman/skopeo at build), shims kernel triggers, removes stock kernel (`--nodeps`), installs OGC RPMs + kmods (xone and ryzen_smu) from the SAME tag, regenerates initramfs (dracut) and cleans `/boot` (entries regenerated at install/deploy — same as Bazzite). The BlueBuild akmods module was removed from the recipe because of this: kmods must come from the same tag as the OGC kernel, not from the stock kernel. OGC kernel bonus: winesync/ntsync and better driver tracking; the recognized signed key helps with Fortnite's EAC; and the pre-built `kmod-ryzen_smu` (akmods-extra) unlocks ryzenadj's SMU functions (15ALC6 TDP/fan curve). **Secure Boot caveat:** enroll the Universal Blue key via MOK on first boot (`sudo ujust enroll-secure-boot-key`).
 
-## Pacotes do Bazzite adicionados (Grupo A aprovado)
+## Bazzite packages added (Group A approved)
 
-Direto dos repos do Fedora 45 (conferido com `dnf list --available`):
-`umu-launcher`, `vkbasalt`, `vulkan-tools`, `protontricks` (RPM),
-`lsfg-vk` (requer Lossless Scaling pago), `mesa-vulkan-drivers-freeworld`,
-`inputplumber` (serviço ligado em `systemd.yml`), `xone`, `tuned`,
-`tuned-ppd`, `bees`, `duperemove` (instalados; os serviços de dedupe
-precisam de arquivo de configuração próprio antes de ligar).
-**Atualização dez/2026:** `ryzenadj` entrou (COPR shdwchn10) e o
-`kmod-ryzen_smu` pré-buildado para o kernel OGC entra pelo
-04-ogc-kernel.sh (akmods-extra). `latencyflex` chegou a entrar a pedido
-do usuário (COPR `kylegospo/LatencyFleX`, único com build p/ F45), mas
-saiu na sequência por decisão dele — **seguir o padrão Bazzite**, que o
-removeu na 43 (projeto EOL upstream, substituído pelo AMD Anti-Lag).
-`obs-vkcapture` segue FORA (COPR bazzite-org sem build p/ F45 e não
-pedido).
-Não aplicável ao Ideapad (handheld/tela): SteamOS-Manager,
-OpenGamepadUI, PowerStation, Gaming Mode, HDR/VRR, ROCm.
+Directly from Fedora 45 repos (verified with `dnf list --available`): `umu-launcher`, `vkbasalt`, `vulkan-tools`, `protontricks` (RPM), `lsfg-vk` (requires paid Lossless Scaling), `mesa-vulkan-drivers-freeworld`, `inputplumber` (service enabled in `systemd.yml`), `xone`, `tuned`, `tuned-ppd`, `bees`, `duperemove` (installed; dedupe services need their own config file before enabling). **Dec 2026 update:** `ryzenadj` entered (COPR shdwchn10) and the pre-built `kmod-ryzen_smu` for the OGC kernel comes via 04-ogc-kernel.sh (akmods-extra). `latencyflex` was added at user request (COPR `kylegospo/LatencyFleX`, only one with F45 build), but was subsequently removed at his decision — **follow the Bazzite pattern**, which removed it in 43 (upstream EOL project, replaced by AMD Anti-Lag). `obs-vkcapture` stays OUT (bazzite-org COPR has no F45 build and was not requested). Not applicable to Ideapad (handheld/screen): SteamOS-Manager, OpenGamepadUI, PowerStation, Gaming Mode, HDR/VRR, ROCm.
 
-**Mesa:** 3D/games idênticos ao Bazzite 45 (mesa da base Fedora 45 — o
-Bazzite não troca o Mesa). Os **drivers de codec são freeworld SEMPRE**
-(decisão do usuário, dez/2026): `mesa-vulkan-drivers-freeworld` +
-`mesa-va-drivers-freeworld` do rpmfusion-free adicionam H.264/HEVC
-decode+encode (o padrão Fedora só traz VP9/AV1/JPEG). Como o freeworld
-conflicts com o driver da base e exige versão exata do mesa-filesystem
-(rpmfusion defasa: 26.2.x vs 26.3.x da base), a instalação sai do
-packages.yml e vai pro `files/scripts/15-mesa-freeworld.sh`: caminho
-forçado (`rpm --nodeps`) enquanto houver defasagem — ICD Vulkan 26.2.x
-convivendo com mesa-libs 26.3.x (o ICD é semiautônomo) — e swap limpo
-automático quando o rpmfusion empatar a versão. i686 (Steam 32-bit) só
-é removido se o freeworld i686 existir.
+**Mesa:** 3D/games identical to Bazzite 45 (base Fedora 45 mesa — Bazzite doesn't swap Mesa). The **codec drivers are freeworld ALWAYS** (user decision, Dec 2026): `mesa-vulkan-drivers-freeworld` + `mesa-va-drivers-freeworld` from rpmfusion-free add H.264/HEVC decode+encode (standard Fedora only brings VP9/AV1/JPEG). Since freeworld conflicts with the base driver and requires an exact mesa-filesystem version (rpmfusion lags: 26.2.x vs 26.3.x base), installation leaves packages.yml and goes to `files/scripts/15-mesa-freeworld.sh`: forced path (`rpm --nodeps`) while there's a lag — Vulkan ICD 26.2.x coexisting with mesa-libs 26.3.x (the ICD is semi-autonomous) — and automatic clean swap when rpmfusion ties the version. i686 (Steam 32-bit) is only removed if freeworld i686 exists.
 
-## 5. Pacotes essenciais adicionados/garantidos
+## 5. Essential packages added/guaranteed
 
-Estes estavam faltando no seu Fedora local (análise anterior) e agora
-estão no `install:` de `packages.yml` (alguns já vêm do Bluefin — ficam
-na lista para garantir mesmo se a base mudar um dia):
+These were missing from your local Fedora (previous analysis) and are now in `install:` of `packages.yml` (some already come from Bluefin — they stay on the list to guarantee even if the base changes one day):
 
-`bootc`, `containerd`, `gnome-system-monitor`, `papers` (+ thumbnailer,
-previewer, nautilus), `btop`, `nano`, `lm_sensors`, `nvtop`, `powertop`,
-`fzf`, `just`, `rclone`, `restic`, `wireguard-tools`, `smartmontools`,
-`intel-vaapi-driver`, `intel-media-driver`
+`bootc`, `containerd`, `gnome-system-monitor`, `papers` (+ thumbnailer, previewer, nautilus), `btop`, `nano`, `lm_sensors`, `nvtop`, `powertop`, `fzf`, `just`, `rclone`, `restic`, `wireguard-tools`, `smartmontools`, `intel-vaapi-driver`, `intel-media-driver`
 
 ---
 
-## 6. Sugestões restantes — para você confirmar depois
+## 6. Remaining suggestions — for you to confirm later
 
-Nada aqui foi removido ainda. Se concordar, é só mover o nome para
-`lists/removals.txt` **e** para o array no `02-removals.sh` (ou
-descomentar no `remove:` de `packages.yml`).
+Nothing here has been removed yet. If you agree, just move the name to `lists/removals.txt` **and** to the array in `02-removals.sh` (or uncomment in `remove:` of `packages.yml`).
 
-### Provavelmente você não usa (apps)
+### Probably you don't use (apps)
 
-| Pacote | O que é | Por que sugerimos |
+| Package | What it is | Why we suggest it |
 |---|---|---|
-| `gnome-tour` | Tour de boas-vindas | Só serve no primeiro uso |
+| `gnome-tour` | Welcome tour | Only serves on first use |
 
-### Nicho (só remova se tiver certeza)
+### Niche (only remove if you're sure)
 
-`bcache-tools` (cache de disco antigo), `cryfs`/`fuse-encfs`
-(criptografia de pastas legada), `davfs2` (WebDAV), `usbip` (USB pela
-rede), `waypipe` (repassar tela), `evtest` (testar teclado/mouse),
-`foo2zjs` e `printer-driver-brlaser` (drivers de impressoras
-específicas — só remova se não tiver uma delas).
+`bcache-tools` (old disk cache), `cryfs`/`fuse-encfs` (legacy folder encryption), `davfs2` (WebDAV), `usbip` (USB over network), `waypipe` (screen forwarding), `evtest` (test keyboard/mouse), `foo2zjs` and `printer-driver-brlaser` (specific printer drivers — only remove if you don't have one of them).
 
-## 7. NÃO remova (quebraria o sistema ou a ISO)
+## 7. DO NOT remove (would break the system or ISO)
 
-| Pacote | Por quê |
+| Package | Why |
 |---|---|
-| `gnome-system-monitor` | Confirmado: sua extensão depende dele. Só fica oculto |
-| `intel-vaapi-driver`, `intel-media-driver` | Epic/Fortnite — mesmo com GPU AMD |
-| Pacotes de Active Directory (seção 3) | Decisão sua: manter |
-| `document-scanner`, `gnome-calendar/weather/clocks`, `deja-dup` | Decisão sua: manter |
-| `bootc` | É o que gerencia a imagem imutável/ISO |
-| `kernel-modules-extra` | Traz módulos como o do seu Ideapad (`ideapad_laptop`) |
-| `NetworkManager`, `ModemManager`, `fwupd` | Rede, modem e firmware |
-| `pipewire`, `wireplumber`, `alsa-utils` | Áudio do sistema |
-| `xdg-desktop-portal` / `-gnome` | Sem ele, flatpak não abre câmera/arquivos direito |
-| `selinux-policy-targeted`, `cups-filters` | Segurança e impressão base |
-| `adwaita-icon-theme`, `adw-gtk3-theme` | Tema/ícones do GNOME |
+| `gnome-system-monitor` | Confirmed: its extension depends on it. Only stays hidden |
+| `intel-vaapi-driver`, `intel-media-driver` | Epic/Fortnite — even with AMD GPU |
+| Active Directory packages (section 3) | Your decision: keep |
+| `document-scanner`, `gnome-calendar/weather/clocks`, `deja-dup` | Your decision: keep |
+| `bootc` | What manages the immutable image/ISO |
+| `kernel-modules-extra` | Brings modules like your Ideapad's (`ideapad_laptop`) |
+| `NetworkManager`, `ModemManager`, `fwupd` | Network, modem and firmware |
+| `pipewire`, `wireplumber`, `alsa-utils` | System audio |
+| `xdg-desktop-portal` / `-gnome` | Without it, flatpak doesn't open camera/files properly |
+| `selinux-policy-targeted`, `cups-filters` | Base security and printing |
+| `adwaita-icon-theme`, `adw-gtk3-theme` | GNOME theme/icons |

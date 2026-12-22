@@ -78,8 +78,8 @@ fi
 install -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$CLONES/accent-sync/accent-sync" "$SUH/.local/bin/accent-sync"
 
 # gtk-theme-sync (auto adwaita colors + icon-theme following accent)
-# Agora em Go (repo convertido): compila do source clonado; a unit de
-# usuario e a mesma (ExecStart aponta p/ ~/.local/bin/gtk-theme-sync).
+# Now in Go (converted repo): compiles from the cloned source; the
+# user unit is the same (ExecStart points to ~/.local/bin/gtk-theme-sync).
 clone_repo "https://github.com/EmanuProds/gtk-theme-sync.git" "$CLONES/gtk-theme-sync"
 if [ -f "$CLONES/gtk-theme-sync/main.go" ] && command -v go >/dev/null 2>&1; then
   try_warn run_spin "building gtk-theme-sync (Go)" bash -c "cd '$CLONES/gtk-theme-sync' && GOPROXY=off GOCACHE=/tmp/gts-gocache go build -o '$CLONES/gtk-theme-sync-bin' ."
@@ -96,9 +96,9 @@ if [ -f "$CLONES/gtk-theme-sync/main.go" ] && command -v go >/dev/null 2>&1; the
 else
   warn "go or gtk-theme-sync source missing — skipped"
 fi
-# titlebar: binario Go a partir do opencode-hardness (patch/titlebar).
-# Substitui o script Python antigo ocupando o MESMO caminho, para as
-# units de sistema abaixo nao mudarem. Sem `go` no PATH, pula com aviso.
+# titlebar: Go binary from opencode-hardness (patch/titlebar).
+# Replaces the old Python script at the SAME path, so the system units
+# below do not change. Without `go` on PATH, skips with a warning.
 if command -v go >/dev/null 2>&1 && [ -f "$CLONES/opencode-hardness/patch/titlebar/main.go" ]; then
   try_warn run_spin "building titlebar patch (Go)" bash -c "cd '$CLONES/opencode-hardness/patch/titlebar' && GOPROXY=off go build -o '$CLONES/titlebar-go' ."
   if [ -x "$CLONES/titlebar-go" ]; then

@@ -1,6 +1,6 @@
-# Repo oficial do Tailscale (vendorizado como terra/google-chrome; o
-# módulo dnf lê $CONFIG_DIRECTORY/dnf/<arquivo>). A chave repo.gpg é
-# importada via repos.keys do packages.yml.
+# Official Tailscale repo (vendored like terra/google-chrome; the dnf
+# module reads $CONFIG_DIRECTORY/dnf/<file>). The repo.gpg key is
+# imported via packages.yml's repos.keys.
 [tailscale-stable]
 name=Tailscale stable
 baseurl=https://pkgs.tailscale.com/stable/fedora/$basearch

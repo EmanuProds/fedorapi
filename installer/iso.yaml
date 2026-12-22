@@ -1,11 +1,11 @@
-# Configuração da ISO consumida pelo titanoboa (fica em
-# /usr/lib/bootc-image-builder/iso.yaml dentro do payload).
-# As entradas apontam para /images/pxeboot/* — o titanoboa copia o
-# kernel (/usr/lib/modules/*/vmlinuz) e o initramfs (initramfs.img)
-# para lá durante o build da ISO.
-# Args extras: os params do Ideapad 3 15ALC6 (mesmo cmdline da imagem,
-# files/etc/kernel/cmdline.d/10-ideapad.conf) para o live já nascer
-# com power profiles e sem o wakeup do msft0001.
+# ISO configuration consumed by titanoboa (lives at
+# /usr/lib/bootc-image-builder/iso.yaml inside the payload).
+# Entries point to /images/pxeboot/* — titanoboa copies the kernel
+# (/usr/lib/modules/*/vmlinuz) and the initramfs (initramfs.img) there
+# during the ISO build.
+# Extra args: the Ideapad 3 15ALC6 params (same cmdline as the image,
+# files/etc/kernel/cmdline.d/10-ideapad.conf) so live also boots with
+# power profiles and msft0001 wakeup disabled.
 label: "fedorapi"
 grub2:
   timeout: 3

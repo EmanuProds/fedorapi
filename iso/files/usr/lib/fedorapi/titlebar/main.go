@@ -1,30 +1,30 @@
-// Command titlebar faz o OpenCode Desktop no Linux se comportar
-// como no Windows: sem janela com frame nativo, com a barra do
-// próprio app como única linha (titleBarOverlay do Chromium).
+// Command titlebar makes OpenCode Desktop on Linux behave
+// like on Windows: no native frame window, with the app's own bar
+// as the single line (Chromium's titleBarOverlay).
 //
-// É o porte em Go do patch Python de
-// github.com/EmanuProds/opencode-desktop-titlebar (442 linhas),
-// com a mesma semântica:
+// It is the Go port of the Python patch from
+// github.com/EmanuProds/opencode-desktop-titlebar (442 lines),
+// with the same semantics:
 //
-//   - 7 ajustes, todos trocas de mesmo tamanho em bytes dentro do
-//     app.asar — nada se desloca, nenhum outro entry é afetado;
-//   - se um snippet não é encontrado, aborta SEM tocar no arquivo;
-//   - pós-condição: sintaxe do trecho do overlay validada com
-//     `node --check`; sem node ou com erro de parse, sai com erro;
-//   - modos apply (padrão), --check e --revert, com os mesmos
-//     códigos de saída do Python (0 ok, 1 não encontrado/não
-//     totalmente aplicado, 2 falha de patch/uso).
+//   - 7 adjustments, all same-byte-size swaps inside the
+//     app.asar — nothing shifts, no other entry is affected;
+//   - if a snippet is not found, aborts WITHOUT touching the file;
+//   - post-condition: overlay snippet syntax validated with
+//     `node --check`; without node or with parse error, exits with error;
+//   - modes apply (default), --check and --revert, with the same
+//     exit codes as the Python (0 ok, 1 not found/not fully applied,
+//     2 patch/usage failure).
 //
-// Uso:
+// Usage:
 //
 //	titlebar [--check|--revert]
 //
-// Variáveis de ambiente:
+// Environment variables:
 //
-//	OPENCODE_ASAR_OVERRIDE  caminho direto do app.asar (testes)
-//	OPENCODE_PATCH_HOME     base do diretório de estado
-//	                        (padrão: $HOME do usuário real via
-//	                        SUDO_USER — igual ao Python, que fixava
+//	OPENCODE_ASAR_OVERRIDE  direct app.asar path (tests)
+//	OPENCODE_PATCH_HOME     state directory base
+//	                        (default: real user's $HOME via
+//	                        SUDO_USER — same as Python, which fixed
 //	                        /home/emanuel)
 package main
 
@@ -48,17 +48,17 @@ const (
 	titlebarPatch = "titlebar"
 )
 
-// bt é o acento grave do JS minificado (`windows`, `win32`...).
+// bt is the backtick of minified JS (`windows`, `win32`...).
 const bt = "\x60"
 
-// titlebarControls localiza, no renderer, exatamente o memo que liga
-// o layout de janela do Windows (largura reservada aos controles,
-// min-height 44px do overlay, margin-right). A forma é estrutural:
-// o minificador renomeia identificadores a cada build, então a regex
-// ancora no memo irmão `macos` à esquerda e no registro
-// `settings-window` à direita. O grupo 1 isola os 12 bytes do teste
-// de plataforma (`===`windows“ / `[1] ===`i`  `), mantendo a troca
-// de tamanho fixo. 0 ou >1 matches = não encontrado (aborta seguro).
+// titlebarControls locates, in the renderer, exactly the memo that ties
+// the Windows window layout (reserved width for controls,
+// overlay min-height 44px, margin-right). The form is structural:
+// the minifier renames identifiers on every build, so the regex
+// anchors on the sibling memo `macos` to the left and the
+// `settings-window` registry to the right. Group 1 isolates the 12 bytes
+// of the platform test (`===`windows“ / `[1] ===`i`  `), keeping the
+// fixed-size swap. 0 or >1 matches = not found (safe abort).
 var titlebarControls = regexp.MustCompile(
 	"[A-Za-z_$][\\w$]*=N\\(\\(\\)=>[A-Za-z_$][\\w$]*\\.platform===" + bt + "desktop" + bt + "&&" +
 		"[A-Za-z_$][\\w$]*\\.os===" + bt + "macos" + bt + "\\)," +
@@ -70,16 +70,16 @@ var titlebarControls = regexp.MustCompile(
 type patch struct {
 	label   string
 	file    string
-	old     [][]byte // variantes aceitas (original e estados intermediários)
+	old     [][]byte // accepted variants (original and intermediate states)
 	new     []byte
-	locator *regexp.Regexp // nil = busca literal
+	locator *regexp.Regexp // nil = literal search
 }
 
 func b(s string) []byte { return []byte(s) }
 
-// patches é a tabela dos 6 ajustes. O antigo patch de symbolColor foi
-// removido por decisão do usuário (cor congelada no tema de abertura
-// é o comportamento de fábrica; não reintroduzir sem aprovação).
+// patches is the table of 6 adjustments. The old symbolColor patch was
+// removed by user decision (frozen color on the opening theme is
+// factory behavior; do not reintroduce without approval).
 func patches() []patch {
 	return []patch{
 		{
@@ -136,12 +136,12 @@ func patches() []patch {
 			nil,
 		},
 		{
-			// Oculta o botão de update embutido: a lista de ids do
-			// registry `titlebar-item` (RR) é esvaziada via slice(0,0)
-			// com padding de espaços p/ manter o mesmo tamanho. Esse
-			// registry só carrega o item de update (variantes web e
-			// desktop), então nada mais some da titlebar. Updates do
-			// app chegam pelo rebuild da distro, não pelo botão.
+			// Hides the embedded update button: the `titlebar-item` registry id
+			// list (RR) is emptied via slice(0,0)
+			// with space padding to keep the same size. This
+			// registry only loads the update item (web and
+			// desktop variants), so nothing else disappears from the titlebar. App
+			// updates come from the distro rebuild, not from the button.
 			"titlebar: hide update button (empty titlebar items)",
 			rendererGlob,
 			[][]byte{b("ids:N(()=>t().map(e=>e.id),void 0,{equals:")},
@@ -151,7 +151,7 @@ func patches() []patch {
 	}
 }
 
-// --- localização do app.asar ---
+// --- locating the app.asar ---
 
 func findAsar() (string, bool) {
 	if override := os.Getenv("OPENCODE_ASAR_OVERRIDE"); override != "" {
@@ -347,7 +347,7 @@ func writeAt(path string, pos int64, payload []byte) error {
 	return f.Sync()
 }
 
-// --- localização dos pontos de troca ---
+// --- locating swap points ---
 
 type site struct {
 	offset  int
@@ -355,9 +355,9 @@ type site struct {
 	target  []byte
 }
 
-// findSite espelha o Python: literal procura a primeira variante do
-// tuple presente (ou o estado já patcheado p/ idempotência);
-// estrutural exige exatamente 1 match da regex.
+// findSite mirrors the Python: literal looks for the first variant of the
+// tuple present (or the already-patched state for idempotency);
+// structural requires exactly 1 regex match.
 func findSite(data []byte, p patch) (site, bool) {
 	if p.locator != nil {
 		matches := p.locator.FindAllSubmatchIndex(data, -1)
@@ -385,7 +385,7 @@ func findSite(data []byte, p patch) (site, bool) {
 
 func isPatched(cur, new []byte) bool { return bytes.Equal(cur, new) }
 
-// --- verificação de sintaxe (pós-condição) ---
+// --- syntax verification (post-condition) ---
 
 func findNode() string {
 	if p, err := exec.LookPath("node"); err == nil {
@@ -411,9 +411,9 @@ func findNode() string {
 	return ""
 }
 
-// verifyMainSyntax descobre o nome do overlay a partir do uso no
-// bundle, extrai a definição da função e roda `node --check` nos
-// snippets candidatos. Sem node ou sem parse: não validado (falha).
+// verifyMainSyntax discovers the overlay name from its use in the
+// bundle, extracts the function definition and runs `node --check` on
+// candidate snippets. Without node or with parse error: not validated (failure).
 func verifyMainSyntax(asarPath string, dataStart int64, flat []flatEntry) bool {
 	entry, err := resolve(flat, entryMain)
 	if err != nil {
@@ -542,8 +542,8 @@ func stateHome() string {
 	if v := os.Getenv("OPENCODE_PATCH_HOME"); v != "" {
 		return v
 	}
-	// Sob sudo, $HOME é /root, mas o estado pertence ao usuário real
-	// (paridade com o Python, que fixava o home do usuário dono).
+	// Under sudo, $HOME is /root, but the state belongs to the real user
+	// (parity with Python, which fixed the owner's home).
 	if su := os.Getenv("SUDO_USER"); su != "" {
 		if u, err := user.Lookup(su); err == nil && u.HomeDir != "" {
 			return u.HomeDir

@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# markdown-oxide (LSP de Markdown p/ PKM/Obsidian) na ISO: instalado via
-# cargo a partir do repo oficial (Feel-ix-343/markdown-oxide). NÃO há
-# pacote no repo do Fedora nem no crates.io — o caminho "via cargo" é
-# `cargo install --locked --git` (toolchain cargo/rust do repo do Fedora,
-# seguindo a regra do usuário: LSPs via repo/COPR, nada via mise).
+# markdown-oxide (Markdown LSP for PKM/Obsidian) in the ISO: installed
+# via cargo from the official repo (Feel-ix-343/markdown-oxide). There
+# is NO package in the Fedora repo nor on crates.io — the "via cargo"
+# path is `cargo install --locked --git` (Fedora-repo cargo/rust
+# toolchain, following the user's rule: LSPs via repo/COPR, nothing via
+# mise).
 #
-# A toolchain rust é removida depois: só o binário fica na imagem (o
-# stack de dev da ISO é Go/Python/JS; quem precisar de rust de novo é
-# `dnf install cargo rust`).
+# The rust toolchain is removed afterwards: only the binary stays in
+# the image (the ISO dev stack is Go/Python/JS; whoever needs rust
+# again runs `dnf install cargo rust`).
 #
-# FAIL-SOFT: LSP opcional — falha aqui não derruba o build.
+# FAIL-SOFT: optional LSP — failing here does not break the build.
 
 set -uo pipefail
 
@@ -17,7 +18,7 @@ REPO_GIT="https://github.com/Feel-ix-343/markdown-oxide.git"
 echo "=== fedorapi markdown-oxide (via cargo) ==="
 
 if ! dnf -y install cargo rust >/dev/null 2>&1; then
-  echo "WARN: instalação do cargo/rust falhou — markdown-oxide pulado" >&2
+  echo "WARN: cargo/rust installation failed — markdown-oxide skipped" >&2
   exit 0
 fi
 
@@ -29,15 +30,15 @@ if cargo install --locked --git "$REPO_GIT" markdown-oxide >/dev/null 2>&1; then
   BIN="$CARGO_HOME/bin/markdown-oxide"
   if [ -x "$BIN" ]; then
     install -m 755 "$BIN" /usr/bin/markdown-oxide
-    echo "markdown-oxide instalado: $(/usr/bin/markdown-oxide --version 2>/dev/null || echo '?')"
+    echo "markdown-oxide installed: $(/usr/bin/markdown-oxide --version 2>/dev/null || echo '?')"
   else
-    echo "WARN: binário markdown-oxide não encontrado após o cargo install" >&2
+    echo "WARN: markdown-oxide binary not found after cargo install" >&2
   fi
 else
-  echo "WARN: cargo install do markdown-oxide falhou — pulado (toolchain removida mesmo assim)" >&2
+  echo "WARN: markdown-oxide cargo install failed — skipped (toolchain removed anyway)" >&2
 fi
 
-# remove a toolchain (o binário instalado não depende dela)
+# remove the toolchain (the installed binary does not depend on it)
 dnf -y remove cargo rust >/dev/null 2>&1 || true
 rm -rf "$CARGO_TMP"
 exit 0

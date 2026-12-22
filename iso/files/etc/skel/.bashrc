@@ -1,5 +1,5 @@
 #
-# ~/.bashrc — fedorapi skeleton (genérico: sem paths por usuário)
+# ~/.bashrc — fedorapi skeleton (generic: no per-user paths)
 #
 
 # Bun (replaces Node.js + npm)
@@ -11,9 +11,9 @@ export PATH="$HOME/.local/bin:$PATH"
 # Google Cloud SDK
 export PATH="$HOME/google-cloud-sdk/bin:$PATH"
 
-# Go: GOPATH/GOMODCACHE em ~/.go (e não no padrão ~/go).
-# Fica ANTES do return interativo para valer em shells não-interativos
-# (bash -c, scripts, ssh, LLMs/opencode).
+# Go: GOPATH/GOMODCACHE in ~/.go (not the default ~/go).
+# Placed BEFORE the interactive return so it applies to non-interactive
+# shells too (bash -c, scripts, ssh, LLMs/opencode).
 export GOPATH="$HOME/.go"
 export GOMODCACHE="$GOPATH/pkg/mod"
 export BASH_ENV="$HOME/.bashrc"
@@ -22,7 +22,7 @@ case ":$PATH:" in
     *) export PATH="$GOPATH/bin:$PATH" ;;
 esac
 
-# Se não for interativo, para aqui.
+# If not interactive, stop here.
 [[ $- != *i* ]] && return
 
 # Custom aliases
@@ -38,9 +38,9 @@ command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 
 
 # Load Angular CLI autocompletion for interactive shells.
-# Guardas (21/12/2026): ng (Angular via mise/bun) e cargo (rustup) são
-# por-usuário na máquina de referência; sem eles, shell novo não deve
-# imprimir erro a cada abertura.
+# Guards (2026-12-21): ng (Angular via mise/bun) and cargo (rustup) are
+# per-user on the reference machine; without them, a new shell must not
+# print an error on every open.
 if [[ $- == *i* ]] && command -v ng >/dev/null 2>&1; then
   source <(ng completion script)
 fi

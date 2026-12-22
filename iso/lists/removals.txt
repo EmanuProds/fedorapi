@@ -1,9 +1,9 @@
-# removals.txt — pacotes removidos da ISO fedorapi (espelho de
-# files/scripts/02-removals.sh). Editar os DOIS arquivos juntos.
-# Formato: um nome de pacote RPM por linha. Comentários com #.
-# Documentação e justificativas: iso/REMOVALS.md
+# removals.txt — packages removed from the fedorapi ISO (mirror of
+# files/scripts/02-removals.sh). Edit BOTH files together.
+# Format: one RPM package name per line. Comments with #.
+# Documentation and rationale: iso/REMOVALS.md
 
-## Exclusões confirmadas
+## Confirmed exclusions
 fedora-bookmarks
 fedora-chromium-config
 fedora-chromium-config-gnome
@@ -14,17 +14,17 @@ gnome-software
 gnome-software-rpm-ostree
 yelp
 
-## Substituídos
+## Replaced
 gnome-terminal
 ptyxis
 htop
 vim
 
-## Shells alternativos (também no remove: de recipes/packages.yml)
+## Alternative shells (also in the remove: of recipes/packages.yml)
 fish
 zsh
 
-## Apps GNOME removidos
+## Removed GNOME apps
 gnome-maps
 gnome-calls
 gnome-contacts
@@ -32,12 +32,12 @@ boxes
 rhythmbox
 cheese
 
-## PDF substituído pelo Papers
+## PDF replaced by Papers
 evince
 evince-thumbnailer
 evince-previewer
 
-## Suíte Office
+## Office suite
 libreoffice
 libreoffice-calc
 libreoffice-writer
@@ -46,7 +46,7 @@ libreoffice-core
 libreoffice-langpack-pt_BR
 libreoffice-langpack-en
 
-## Jogos GNOME (todos)
+## GNOME games (all)
 five-or-more
 four-in-a-row
 iagno
@@ -65,17 +65,17 @@ gnome-turtle
 gnome-quadrapassel
 gnome-2048
 
-## Backup duplicado — escolhido o restic
+## Duplicate backup — restic chosen
 borgbackup
 
-## Fontes asiáticas — base uBlue
+## Asian fonts — uBlue base
 google-noto-sans-cjk-fonts
 google-noto-sans-balinese-fonts
 google-noto-sans-egyptian-hieroglyphs-fonts
 google-noto-sans-javanese-fonts
 google-noto-sans-sundanese-fonts
 
-## Fontes asiáticas — Silverblue 45 (vf)
+## Asian fonts — Silverblue 45 (vf)
 google-noto-sans-cjk-vf-fonts
 google-noto-sans-mono-cjk-vf-fonts
 google-noto-serif-cjk-vf-fonts
@@ -115,7 +115,7 @@ google-noto-serif-armenian-vf-fonts
 google-noto-sans-georgian-vf-fonts
 google-noto-serif-georgian-vf-fonts
 
-## Métodos de entrada asiáticos (manter só pt/en)
+## Asian input methods (keep only pt/en)
 ibus-mozc
 mozc
 ibus-unikey
@@ -124,7 +124,7 @@ ibus-chewing
 ibus-hangul
 ibus-libpinyin
 
-## Langpacks asiáticos (manter só pt_BR/en)
+## Asian langpacks (keep only pt_BR/en)
 langpacks-ja
 langpacks-ko
 langpacks-zh_CN
@@ -132,9 +132,9 @@ langpacks-zh_TW
 langpacks-th
 langpacks-vi
 
-## NÃO remover (manter instalado)
-# gnome-system-monitor  -> oculto via .desktop (extensão depende dele)
-# nano, btop            -> instalados, ocultos via .desktop
+## DO NOT remove (keep installed)
+# gnome-system-monitor  -> hidden via .desktop (extension depends on it)
+# nano, btop            -> installed, hidden via .desktop
 # document-scanner, gnome-calendar, gnome-weather, gnome-clocks, deja-dup
-# pacotes Active Directory (adcli, krb5-workstation, sssd-*, autofs, samba-winbind-*)
-# intel-vaapi-driver, intel-media-driver (Epic/Fortnite, mesmo em AMD)
+# Active Directory packages (adcli, krb5-workstation, sssd-*, autofs, samba-winbind-*)
+# intel-vaapi-driver, intel-media-driver (Epic/Fortnite, even on AMD)
