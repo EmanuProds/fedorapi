@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Terminal=false
+Type=Application
+Name=Udemy
+Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=bcacgiocphmfgndcmelfphhiiifnkpgi
+Icon=/home/emanuel/.local/share/icons/hicolor/512x512/apps/chrome-bcacgiocphmfgndcmelfphhiiifnkpgi-Default.png
+StartupWMClass=chrome-bcacgiocphmfgndcmelfphhiiifnkpgi-Default

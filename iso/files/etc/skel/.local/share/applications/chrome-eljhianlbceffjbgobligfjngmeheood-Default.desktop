@@ -1,0 +1,16 @@
+[Desktop Entry]
+Version=1.0
+Terminal=false
+Type=Application
+Name=LinkedIn
+Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=eljhianlbceffjbgobligfjngmeheood
+Icon=linkedin-app-icon
+StartupWMClass=chrome-eljhianlbceffjbgobligfjngmeheood-Default
+Name[en]=LinkedIn
+Name[en_US]=LinkedIn
+Name[en_US.UTF-8]=LinkedIn
+PrefersNonDefaultGPU=false
+Hidden=false
+NoDisplay=false
+StartupNotify=false
+

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Terminal=false
+Type=Application
+Name=Google Keep
+Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=eilembjdkfgodjkcjnpgpaenohkicgjd
+Icon=/home/emanuel/.local/share/icons/hicolor/256x256/apps/chrome-eilembjdkfgodjkcjnpgpaenohkicgjd-Default.png
+StartupWMClass=chrome-eilembjdkfgodjkcjnpgpaenohkicgjd-Default

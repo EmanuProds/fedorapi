@@ -1,0 +1,16 @@
+[Desktop Entry]
+Version=1.0
+Terminal=false
+Type=Application
+Name=Telegram Web
+Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=majiogicmcnmdhhlgmkahaleckhjbmlk
+Icon=telegram-desktop
+StartupWMClass=chrome-majiogicmcnmdhhlgmkahaleckhjbmlk-Default
+Name[en]=Telegram Web
+Name[en_US]=Telegram Web
+Name[en_US.UTF-8]=Telegram Web
+PrefersNonDefaultGPU=false
+Hidden=false
+NoDisplay=false
+StartupNotify=false
+
