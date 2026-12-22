@@ -1,0 +1,73 @@
+# fedorapi-slim — BlueBuild recipe (dev-only variant)
+# Immutable image based on Bluefin Classic (Fedora 45+)
+# Development only: no games, no virtualization, no streaming, no printing.
+#
+# Diff vs fedorapi (full):
+#   - Base kernel: stock Fedora (not OGC). No OGC kernel swap, no akmods.
+#   - Packages: dev tools + GNOME core + Chrome only. Removed: Steam,
+#     Epic, virtualization (libvirt/qemu/virt-manager), Sunshine, Wine,
+#     gaming stacks, printing (cups-pdf), Chrome PWAs.
+#   - Flatpaks: dev-only subset. Removed: games, media, remote desktop,
+#     downloads, management (except Gear Lever/ExtensionManager).
+#   - Scripts: dedicated slim scripts (01-slim-*.sh), no OGC kernel step.
+
+# Current BlueBuild schema v1 (name/description/image-version required)
+version: 1
+name: fedorapi-slim
+description: "Immutable Fedora (Bluefin Classic) for development only — Lenovo Ideapad 3 15ALC6"
+
+# Base image + its tag (image-version = base tag)
+base-image: ghcr.io/ublue-os/bluefin
+image-version: stable
+
+# Extra tags of the final image
+alt-tags:
+  - latest
+  - "45"
+  - stable
+  - slim
+
+# OCI metadata
+labels:
+  org.opencontainers.image.title: fedorapi-slim
+  org.opencontainers.image.description: "Immutable Fedora for development only"
+  org.opencontainers.image.vendor: fedorapi
+  org.opencontainers.image.licenses: MIT
+  org.opencontainers.image.source: https://github.com/EmanuProds/fedorapi
+
+# Modules executed in order
+modules:
+  # 1. Install layered RPM packages (dev-only subset)
+  - from-file: packages-slim.yml
+
+  # 2. Install system flatpaks (dev-only subset)
+  - from-file: flatpaks-slim.yml
+
+  # 3. Configure systemd services (dev-only subset)
+  - from-file: systemd-slim.yml
+
+  # 4. Copy custom files (skel, dconf, plymouth, gdm, vendored Go)
+  - type: files
+    files:
+      - source: etc
+        destination: /etc
+      - source: usr
+        destination: /usr
+
+  # 5. Run slim customization scripts
+  #    WARNING: the `scripts:` list is MANDATORY. Each script comes from
+  #    files/scripts/ and runs in order.
+  - type: script
+    scripts:
+      - 01-slim-customization.sh
+      - 02-slim-removals.sh
+      - 03-slim-extensions.sh
+      - 04-slim-opencode.sh
+      - 05-slim-fonts.sh
+      - 06-slim-lsps.sh
+      - 07-slim-rebrand.sh
+
+  # 6. cosign signing: installs verification policies in the image.
+  #    Reads the public key from cosign.pub (iso/ project root and repo
+  #    root). The private key lives only in the GitHub SIGNING_SECRET.
+  - type: signing

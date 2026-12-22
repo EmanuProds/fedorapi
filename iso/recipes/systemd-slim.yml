@@ -1,0 +1,28 @@
+# systemd service configuration — fedorapi-slim dev-only subset.
+
+type: systemd
+
+# System services
+system:
+  enabled:
+    - tailscaled.service
+    - docker.service
+    - inputplumber.service
+    - input-remapper.service   # SYSTEM unit on Fedora (Bluefin base already enables it; explicit)
+    - fedorapi-firstboot.service
+    # DNS: do NOT disable resolved — without it running, NM does not
+    # write /etc/resolv.conf and nothing resolves names.
+    - systemd-resolved.service
+    # System flatpaks: installed ONCE (with network), via the flag in
+    # /var/lib/fedorapi/flatpaks-done — replaces the default-flatpaks
+    # module timer, which woke on every boot.
+    - fedorapi-flatpaks.service
+
+  masked:
+    # Mask services that must not run
+    - firewalld.service
+    - system-flatpak-setup.timer
+
+# User services (none for now — input-remapper is a system service)
+user:
+  enabled: []

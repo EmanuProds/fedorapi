@@ -1,0 +1,123 @@
+# Layered RPM packages in the fedorapi-slim image
+# Base: Bluefin Classic (Fedora 45). This is the DEV-ONLY subset.
+# Removed vs full: games, virtualization, Steam/Epic, Sunshine, Wine,
+# gaming stacks, printing (cups-pdf), Chrome PWAs.
+# Kept: dev tools, GNOME core, Chrome RPM, decibels/kooha/showtime,
+# Gear Lever, calendar/weather/file-roller.
+
+type: dnf
+repos:
+  nonfree: rpmfusion
+  keys:
+    - https://repos.fyralabs.com/terra%OS_VERSION%/key.asc
+    - https://download.copr.fedorainfracloud.org/results/scottames/ghostty/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/pgdev/zed/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/starship/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/shadowblip/InputPlumber/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/jackgreiner/lsfg-vk-git/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/lazydocker/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/resources/pubkey.gpg
+    - https://dl.google.com/linux/linux_signing_key.pub
+    - https://pkgs.tailscale.com/stable/fedora/repo.gpg
+    - https://download.docker.com/linux/fedora/gpg
+  copr:
+    - scottames/ghostty
+    - pgdev/zed
+    - atim/starship
+    - shadowblip/InputPlumber
+    - jackgreiner/lsfg-vk-git
+    - rivenirvana/morewaita-icon-theme
+    - atim/lazydocker
+    - atim/resources
+  files:
+    add:
+      - https://download.docker.com/linux/fedora/docker-ce.repo
+      - terra.repo
+      - google-chrome.repo
+      - tailscale.repo
+install:
+  allow-erasing: true
+  exclude:
+    # Ghostty COPR splits conflict with Fedora 1.3.1 splits
+    - ghostty-shell-integration
+    - ghostty-terminfo
+    - ghostty-bash-completion
+    - ghostty-vim-plugin
+    - ghostty-bat-syntax
+  packages:
+    # --- Terminal and editors ---
+    - ghostty
+    - zed
+    - btop
+
+    # --- Browsers ---
+    # Google Chrome official RPM (default browser). Edge stays flatpak.
+    # Chrome PWAs removed — see 02-slim-removals.sh.
+    - google-chrome-stable
+
+    # --- Essentials the base may not have / dev needs ---
+    - gnome-system-monitor     # hidden from menu; monitoring extension depends on it
+    - papers                   # PDF viewer (evince replacement)
+    - plymouth-plugin-two-step # Plymouth theme plugin
+    - plymouth-theme-spinner   # stock spinner theme (boot)
+
+    # --- Development ---
+    - git
+    - gh
+    - golang
+    - uv
+    - dnf-plugins-core
+    - podman-compose
+    - lazydocker
+    - android-tools
+    - gopls
+
+    # --- Docker (official repository, kept even though virtualization out) ---
+    - docker-ce
+    - docker-ce-cli
+    - containerd.io
+    - docker-buildx-plugin
+    - docker-compose-plugin
+
+    # --- Multimedia (light, user-requested) ---
+    - decibels                 # GNOME audio player (RPM)
+    - kooha                    # screen recorder (Terra repo)
+    - gimp                     # image editor
+    - inkscape                 # vector editor
+
+    # --- Everyday GNOME apps (user-requested: calendar, weather, file-roller) ---
+    - gnome-calendar
+    - gnome-weather
+    - file-roller
+
+    # --- System ---
+    - earlyoom
+    - sbsigntools              # sbverify (ujust check-anticheat checks)
+    - grubby                   # edits BLS entries (check-anticheat --set-kargs)
+    - hunspell-pt-BR           # pt-BR dictionary (OpenCode/Chromium spellcheck)
+    - tesseract
+    - tesseract-langpack-por
+    - inotify-tools
+    - icoutils
+
+    # --- Interface and themes ---
+    - starship
+    - morewaita-icon-theme
+    - adw-gtk3-theme
+    - resources                # GUI system monitor (COPR atim/resources)
+
+    # --- Network and sharing ---
+    - tailscale                # mesh VPN (official repo)
+
+    # --- GNOME integration ---
+    - grilo-plugins
+    - gnome-shell-extension-gsconnect
+
+  remove:
+    packages:
+      - fish
+      - zsh
+      - htop
+      - vim
+      - borgbackup

@@ -1,0 +1,83 @@
+name: build-image-slim
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'iso/recipes/recipe-slim.yml'
+      - 'iso/recipes/packages-slim.yml'
+      - 'iso/recipes/flatpaks-slim.yml'
+      - 'iso/recipes/systemd-slim.yml'
+      - 'iso/files/scripts/01-slim-customization.sh'
+      - 'iso/files/scripts/02-slim-removals.sh'
+      - 'iso/files/scripts/03-slim-extensions.sh'
+      - 'iso/files/scripts/04-slim-opencode.sh'
+      - 'iso/files/scripts/05-slim-fonts.sh'
+      - 'iso/files/scripts/06-slim-lsps.sh'
+      - 'iso/files/scripts/07-slim-rebrand.sh'
+      - '.github/workflows/build-image-slim.yml'
+      - 'cosign.pub'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Resolve versioned-asset releases (usage, FreeLLMAPI) via the
+      # GitHub API with the authenticated token — same pattern as
+      # build-image. Writes iso/files/etc/fedorapi/releases.env.
+      - name: Resolve releases (usage/FreeLLMAPI/LinuxToys) via authenticated API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          OUT="iso/files/etc/fedorapi/releases.env"
+          mkdir -p "$(dirname "$OUT")"
+          : > "$OUT"
+          resolve() { # resolve <repo> <asset-suffix> -> browser_download_url (1st match)
+            curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$1/releases/latest" 2>/dev/null \
+              | jq -r --arg s "$2" \
+                '[.assets[] | select(.name | endswith($s))][0].browser_download_url // empty'
+          }
+          U_TAR="$(resolve jdx/usage "x86_64-unknown-linux-gnu.tar.gz")"
+          U_COMP="$(resolve jdx/usage "usage.bash")"
+          F_RPM="$(resolve tashfeenahmed/freellmapi ".x86_64.rpm")"
+          LT_RPM="$(resolve psygreg/linuxtoys ".x86_64.rpm")"
+          [ -n "${U_TAR:-}" ]  && echo "USAGE_TAR_URL=$U_TAR" >> "$OUT"
+          [ -n "${U_COMP:-}" ] && echo "USAGE_BASH_COMP_URL=$U_COMP" >> "$OUT"
+          [ -n "${F_RPM:-}" ]  && echo "FREELLMAPI_RPM_URL=$F_RPM" >> "$OUT"
+          [ -n "${LT_RPM:-}" ] && echo "LINUXTOYS_RPM_URL=$LT_RPM" >> "$OUT"
+          echo "== resolved releases =="
+          if [ -s "$OUT" ]; then cut -d= -f1 "$OUT"; else echo "(none — scripts fall back to the API)"; fi
+
+      # Prepare local stage-modules image (same as build-image)
+      - name: Prepare local stage-modules image
+        run: |
+          podman pull ghcr.io/blue-build/modules:latest
+          podman tag ghcr.io/blue-build/modules:latest docker.io/library/stage-modules:latest
+
+      # Official BlueBuild action: build (BlueBuild CLI) + push GHCR +
+      # cosign signing with the SIGNING_SECRET. Recipe is recipe-slim.yml.
+      - name: Build, push and sign (BlueBuild)
+        uses: blue-build/github-action@v1
+        with:
+          recipe: recipe-slim.yml
+          working_directory: ./iso
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+          skip_checkout: true
+          push: ${{ github.event_name != 'pull_request' }}
+          build_opts: "--build-driver podman"
