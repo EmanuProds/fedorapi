@@ -51,6 +51,9 @@ dnf -y install \
 # vinha o logo Bluefin (dinossauro, herdado da imagem base). Substitui
 # pelos assets FedoraPI embarcados neste diretório (installer/).
 for alvo in /usr/share/pixmaps/distro-logo.png \
+            /usr/share/pixmaps/fedora-logo.png \
+            /usr/share/pixmaps/fedora-logo-icon.png \
+            /usr/share/pixmaps/system-logo-white.png \
             /usr/share/anaconda/pixmaps/sidebar-logo.png \
             /usr/share/anaconda/pixmaps/product-logo.png; do
   if [ -f "$alvo" ] && [ -f /src/fedorapi-logo.png ]; then
@@ -59,6 +62,31 @@ for alvo in /usr/share/pixmaps/distro-logo.png \
   fi
 done
 gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+
+# Welcome do live (fedora-welcome do anaconda-live): botão e texto sem
+# o nome do produto ("Install" / "to install", pedido do usuário), e o
+# nome do app no desktop file alinhado ao título da janela.
+WELCOME=/usr/share/anaconda/gnome/fedora-welcome
+if [ -f "$WELCOME" ]; then
+  python3 - "$WELCOME" <<'PYEOF'
+import io, sys
+p = sys.argv[1]
+s = io.open(p, encoding="utf-8").read()
+a = s.replace("label: _('Install %s…').replace('%s', osReleaseLineName)",
+              "label: _('Install')")
+b = a.replace("description: _('This live media can be used to install %s or as a temporary system. Installation can be started at any time by launching the install app.').replace('%s', osReleaseLineName)",
+              "description: _('This live media can be used to install or as a temporary system. Installation can be started at any time by launching the install app.')")
+if b != s:
+    io.open(p, "w", encoding="utf-8").write(b)
+    print("fedora-welcome: strings ajustadas (Install / to install)")
+else:
+    print("AVISO: strings do fedora-welcome nao encontradas (mudou?)")
+PYEOF
+fi
+WELCOME_DESKTOP=/usr/share/anaconda/gnome/org.fedoraproject.welcome-screen.desktop
+if [ -f "$WELCOME_DESKTOP" ]; then
+  sed -i 's/^Name=Welcome to Fedora$/Name=Welcome to FedoraPI/' "$WELCOME_DESKTOP"
+fi
 
 # --- 3. Initramfs com módulos live ----------------------------------------
 # (o initramfs da imagem é "normal"; o live precisa do dmsquash-live

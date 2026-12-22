@@ -70,10 +70,32 @@ if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
      /usr/share/ublue-os/bluefin-logos/bluefin.png
 fi
 
+# Logos do sistema: a base substitui os fedora-logo*.png do pixmaps por
+# arte Bluefin (welcome do live, About do GNOME e header do Chairlift
+# leem daí) — restaura a arte Fedora shipada nesses paths também.
+for f in /usr/share/pixmaps/fedora-logo.png \
+         /usr/share/pixmaps/fedora-logo-icon.png \
+         /usr/share/pixmaps/system-logo-white.png; do
+  if [ -f "$f" ] && [ -f /usr/share/pixmaps/fedorapi.png ]; then
+    cp /usr/share/pixmaps/fedorapi.png "$f"
+    echo "logo restaurado: $f"
+  fi
+done
+
 # MOTD do terminal (banner "Welcome to Bluefin" + imagem no topo):
 # template.md tem o texto/link literais; a linha da imagem vem de
 # image-info.json (image-ref/image-tag via env.sh do motd).
 if [ -f /usr/share/ublue-os/motd/template.md ]; then
+  # Glifo antes do Welcome: troca o dinossauro (U+F0362) pelo da logo
+  # Fedora do Nerd Fonts (U+F30A).
+  python3 - <<'PYEOF'
+import io, re
+p = "/usr/share/ublue-os/motd/template.md"
+s = io.open(p, encoding="utf-8").read()
+s2 = re.sub(r"^(#\s*)\S+(\s+Welcome to Bluefin)", r"\g<1>\uf30a\2", s, count=1, flags=re.M)
+if s2 != s:
+    io.open(p, "w", encoding="utf-8").write(s2)
+PYEOF
   sed -i \
     -e 's/Welcome to Bluefin/Welcome to FedoraPI/' \
     -e 's|https://issues.projectbluefin.io|https://github.com/EmanuProds/fedorapi/issues|' \
