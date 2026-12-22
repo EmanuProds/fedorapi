@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
-Name=Miniaplicativo do Remmina
-Comment=Conecte a áreas de trabalho remotas através do miniaplicativo
+Name=Remmina Applet
+Comment=Connect to remote desktops through the applet
 Icon=org.remmina.Remmina
 Exec=flatpak run org.remmina.Remmina -i
 Terminal=false

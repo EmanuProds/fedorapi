@@ -1,26 +1,26 @@
 # =============================================================================
-# Config topgrade — base: config.example.toml oficial (topgrade v17.12.1)
-# + configurações ativas deste setup (marcadas com "### ATIVO").
-# Todos os comentários do repo foram preservados para consulta/investigação.
+# topgrade config — base: official config.example.toml (topgrade v17.12.1)
+# + active settings of this setup (marked with "### ACTIVE").
+# All repo comments preserved for reference/investigation.
 #
-# Resumo das alterações ativas neste setup:
-#   [misc]  pre_sudo = true     => cacheia senha sudo no início (sem prompt no meio)
+# Summary of active changes in this setup:
+#   [misc]  pre_sudo = true     => caches sudo password at start (no prompt mid-run)
 #   [misc]  disable = ["pip3", "lensfun", "pnpm", "yarn", "self_update"]
-#           => pip3 não roda (evita recriar pip user-site; no v17.12.2 o step chama pip3, não pip)
-#           => lensfun não roda (quebra: ModuleNotFoundError: no module named 'lensfun')
-#           => zed: auto-update embutido (mantido habilitado para atualização via topgrade)
-#           => pnpm não roda (global bin dir não está no PATH; não é pacote do sistema)
-#           => yarn não roda (não instalado como pacote do sistema; gerenciado via mise/node)
-#   [misc]  no_self_update = true => topgrade é do pacman (/usr/bin/topgrade); step System atualiza
-#   [containers] ignored_containers = ["pons-*"] => pula imagens privadas do projeto pons
-#   [pre_commands]  Snapper pre-snapshot  => snapshot antes do upgrade
-#   [post_commands] Snapper post-snapshot => snapshot de rollback depois do upgrade
+#           => pip3 does not run (avoids recreating pip user-site; in v17.12.2 the step calls pip3, not pip)
+#           => lensfun does not run (breaks: ModuleNotFoundError: no module named 'lensfun')
+#           => zed: built-in auto-update (kept enabled for updates via topgrade)
+#           => pnpm does not run (global bin dir not in PATH; not a system package)
+#           => yarn does not run (not installed as a system package; managed via mise/node)
+#   [misc]  no_self_update = true => topgrade is from pacman (/usr/bin/topgrade); System step updates it
+#   [containers] ignored_containers = ["pons-*"] => skips private pons project images
+#   [pre_commands]  Snapper pre-snapshot  => snapshot before upgrade
+#   [post_commands] Snapper post-snapshot => rollback snapshot after upgrade
 #
-# Rollback global do upgrade via submenu //Snapshots do Limine (limine-snapper-sync).
-# pre_commands: rodam antes de TODA a atualização; se falharem, o topgrade ABORTA
-# (sem snapshot => sem upgrade). post_commands: rodam depois de tudo.
-# --cleanup-algorithm number => snapshot entra no auto-prune do snapper-cleanup.timer
-# (NUMBER_LIMIT=14 / NUMBER_MIN_AGE=1h em /etc/snapper/configs/root).
+# Global rollback of upgrade via //Snapshots submenu of Limine (limine-snapper-sync).
+# pre_commands: run before EVERY update; if they fail, topgrade ABORTS
+# (no snapshot => no upgrade). post_commands: run after everything.
+# --cleanup-algorithm number => snapshot enters snapper-cleanup.timer auto-prune
+# (NUMBER_LIMIT=14 / NUMBER_MIN_AGE=1h in /etc/snapper/configs/root).
 # =============================================================================
 
 # Include any additional configuration file(s)
@@ -41,7 +41,7 @@
 # Run `sudo -v` to cache credentials at the start of the run
 # This avoids a blocking password prompt in the middle of an unattended run
 # (default: false)
-### ATIVO: cacheia a senha sudo no início do run
+### ACTIVE: caches sudo password at start of run
 pre_sudo = true
 
 # Periodically runs `sudo -n -v` or `please -w` to avoid password re-prompts during updates (default: false)
@@ -54,11 +54,11 @@ pre_sudo = true
 # sudo_command = "sudo"
 
 # Disable specific steps - same options as the command line flag
-### ATIVO: pip3 (nome do step no v17.12.2 — "pip" não existe mais); evita recriar pip user-site
-###        lensfun quebra (ModuleNotFoundError: lensfun);
-###        zed: auto-update embutido (mantido habilitado para atualização via topgrade)
-###        pnpm: global bin dir não está no PATH (ERR_PNPM_GLOBAL_BIN_DIR_NOT_IN_PATH); não é pacote do sistema
-###        yarn: não instalado como pacote do sistema; gerenciado via mise/node quando necessário
+### ACTIVE: pip3 (step name in v17.12.2 — "pip" no longer exists); avoids recreating pip user-site
+###         lensfun breaks (ModuleNotFoundError: lensfun);
+###         zed: built-in auto-update (kept enabled for updates via topgrade)
+###         pnpm: global bin dir not in PATH (ERR_PNPM_GLOBAL_BIN_DIR_NOT_IN_PATH); not a system package
+###         yarn: not installed as a system package; managed via mise/node when necessary
 disable = ["pip3", "lensfun", "pnpm", "yarn", "self_update"]
 
 # Run these steps before all others
@@ -137,9 +137,9 @@ disable = ["pip3", "lensfun", "pnpm", "yarn", "self_update"]
 # this will be ignored if the binary is built without self update support
 #
 # (also available by setting the environment variable TOPGRADE_NO_SELF_UPGRADE)
-### ATIVO: topgrade gerenciado pelo pacman (/usr/bin/topgrade) — a atualização vem no step System;
-###        self-update desativado via disable = ["self_update"] para evitar rate limit da API GitHub (403)
-###        e conflito com o pacote do pacman.
+### ACTIVE: topgrade managed by pacman (/usr/bin/topgrade) — the update comes in the System step;
+###         self-update disabled via disable = ["self_update"] to avoid GitHub API rate limit (403)
+###         and conflict with the pacman package.
 
 # Extra tracing filter directives
 # These are prepended to the `--log-filter` argument
@@ -161,14 +161,14 @@ disable = ["pip3", "lensfun", "pnpm", "yarn", "self_update"]
 # Commands to run before anything
 [pre_commands]
 # "Emacs Snapshot" = "rm -rf ~/.emacs.d/elpa.bak && cp -rl ~/.emacs.d/elpa ~/.emacs.d/elpa.bak"
-### ATIVO: cria snapshot pre do snapper antes do upgrade
+### ACTIVE: creates snapper pre snapshot before upgrade
 "Snapper pre-snapshot (topgrade)" = "sudo snapper -c root create --type pre --description 'topgrade' --cleanup-algorithm number --print-number > /tmp/topgrade-snapper-pre.txt"
 
 
 # Commands to run after anything
 [post_commands]
 # "Emacs Snapshot" = "rm -rf ~/.emacs.d/elpa.bak && cp -rl ~/.emacs.d/elpa ~/.emacs.d/elpa.bak"
-### ATIVO: cria snapshot post (rollback) depois do upgrade, apontando para o pre
+### ACTIVE: creates post snapshot (rollback) after upgrade, pointing to pre
 "Snapper post-snapshot (topgrade)" = "if [ -s /tmp/topgrade-snapper-pre.txt ]; then sudo snapper -c root create --type post --pre-number \"$(cat /tmp/topgrade-snapper-pre.txt)\" --description 'topgrade' --cleanup-algorithm number && rm -f /tmp/topgrade-snapper-pre.txt; fi"
 
 
@@ -176,7 +176,7 @@ disable = ["pip3", "lensfun", "pnpm", "yarn", "self_update"]
 [commands]
 # "Python Environment" = "~/dev/.env/bin/pip install -i https://pypi.python.org/simple -U --upgrade-strategy eager jupyter"
 # "Custom command using interactive shell (unix)" = "-i vim_upgrade"
-### ATIVO: atualiza OpenCode Desktop via RPM da opencode.ai (in-app updater quebrado no Fedora)
+### ACTIVE: updates OpenCode Desktop via RPM from opencode.ai (in-app updater broken on Fedora)
 "OpenCode Desktop" = "opencode-desktop-update"
 
 
@@ -250,9 +250,6 @@ disable = ["pip3", "lensfun", "pnpm", "yarn", "self_update"]
 
 # Arguments to pass yay (or paru) when updating packages
 # yay_arguments = "--nodevel"
-
-# Arguments to pass dnf when updating packages
-# dnf_arguments = "--refresh"
 
 # aura_aur_arguments = "-kx"
 
@@ -464,7 +461,7 @@ upgrade = true
 # containers = ["archlinux-latest"]
 [containers]
 # Specify the containers to ignore while updating (Wildcard supported)
-### ATIVO: ignora imagens privadas do projeto pons (ex.: pons-platform-pons-core) — haverá mais pons-*
+### ACTIVE: ignores private pons project images (e.g. pons-platform-pons-core) — there will be more pons-*
 ignored_containers = ["pons-*"]
 # Specify the runtime to use for containers (default: "docker", allowed values: "docker", "podman")
 # runtime = "podman"

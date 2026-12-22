@@ -2,36 +2,36 @@
 # Location: ~/.config/ghostty/config
 
 # --- Font ---
-# Variante estritamente monoespaçada da JetBrains Mono Nerd Font (NFM).
-# Escolhemos a "Mono" porque garante células perfeitamente monoespaçadas
-# para TUIs (powerline, box-drawing, half-blocks).
+# Strictly monospaced variant of JetBrains Mono Nerd Font (NFM).
+# We choose "Mono" because it guarantees perfectly monospaced cells
+# for TUIs (powerline, box-drawing, half-blocks).
 font-family = "JetBrainsMono Nerd Font Mono"
 font-size = 11.0
 
-# --- Theme / integração GNOME ---
-# Segue o color-scheme do sistema (prefer-dark) para as cores do terminal.
-# Sintaxe: light:theme,dark:theme (o valor "auto" NÃO é válido para `theme`).
-# Temas `gtk-theme-sync-*` em ~/.config/ghostty/themes/: base Adwaita oficial do
-# Ghostty com o background recebendo o tint do accent do GNOME. Regravados
-# automaticamente pelo gtk-theme-sync quando a cor do sistema muda.
+# --- Theme / GNOME integration ---
+# Follows the system color-scheme (prefer-dark) for terminal colors.
+# Syntax: light:theme,dark:theme (the "auto" value is NOT valid for `theme`).
+# `gtk-theme-sync-*` themes in ~/.config/ghostty/themes/: official Adwaita base
+# of Ghostty with the background receiving the GNOME accent tint. Rewritten
+# automatically by gtk-theme-sync when the system color changes.
 theme = light:gtk-theme-sync-light,dark:gtk-theme-sync-dark
 
-# Segue o tema do sistema (adw-gtk3-dark) para as janelas.
+# Follows the system theme (adw-gtk3-dark) for windows.
 window-theme = system
 
 # --- Cursor ---
-# Bloco em vez de barra/linha. Sem piscada, para ficar estável na leitura.
-# `no-cursor` é obrigatório: a shell integration do Ghostty força a barra no
-# prompt, ignorando o cursor-style acima.
+# Block instead of bar/line. No blink, for stable reading.
+# `no-cursor` is required: Ghostty shell integration forces the bar at the
+# prompt, ignoring the cursor-style above.
 cursor-style = block
 cursor-style-blink = false
 shell-integration-features = no-cursor
 
 # --- Appearance GTK ---
-# Aba no topo, estilo achatado, como no GNOME Console.
+# Tabs at top, flat style, like GNOME Console.
 gtk-tabs-location = top
 gtk-toolbar-style = flat
 
-# --- Comportamento padrão ---
-# Janelas abrem no diretório de trabalho anterior (padrão GNOME)
+# --- Default behavior ---
+# Windows open in the previous working directory (default GNOME)
 window-inherit-working-directory = true

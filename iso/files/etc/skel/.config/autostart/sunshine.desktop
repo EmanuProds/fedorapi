@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Sunshine
-Comment=Game streaming host (inicia com a sessão)
+Comment=Game streaming host (starts with the session)
 Exec=/usr/bin/sunshine
 Icon=video-display
 Terminal=false

@@ -6,14 +6,14 @@ Name=YouTube
 Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=agimnkijcaahngcdmfeangaknmldooml
 Icon=/home/emanuel/.local/share/icons/hicolor/256x256/apps/chrome-agimnkijcaahngcdmfeangaknmldooml-Default.png
 StartupWMClass=chrome-agimnkijcaahngcdmfeangaknmldooml-Default
-Actions=Inscri--es;Pesquisa;Shorts
+Actions=Subscriptions;Search;Shorts
 
-[Desktop Action Inscri--es]
-Name=Inscrições
+[Desktop Action Subscriptions]
+Name=Subscriptions
 Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=agimnkijcaahngcdmfeangaknmldooml "--app-launch-url-for-shortcuts-menu-item=https://www.youtube.com/feed/subscriptions?feature=app_shortcuts"
 
-[Desktop Action Pesquisa]
-Name=Pesquisa
+[Desktop Action Search]
+Name=Search
 Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=agimnkijcaahngcdmfeangaknmldooml "--app-launch-url-for-shortcuts-menu-item=https://www.youtube.com/results?feature=app_shortcuts"
 
 [Desktop Action Shorts]
