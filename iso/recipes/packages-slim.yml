@@ -6,9 +6,6 @@
 # Gear Lever, calendar/weather/file-roller.
 
 type: dnf
-# dnf module: same pattern as packages.yml (full). Repos: RPM Fusion
-# nonfree, COPRs by name, official repo files. Keys imported so dnf does
-# not fail with NOKEY during the build.
 repos:
   nonfree: rpmfusion
   keys:
@@ -42,7 +39,6 @@ repos:
 install:
   allow-erasing: true
   exclude:
-    # Ghostty COPR splits conflict with Fedora 1.3.1 splits
     - ghostty-shell-integration
     - ghostty-terminfo
     - ghostty-bash-completion
@@ -55,15 +51,13 @@ install:
     - btop
 
     # --- Browsers ---
-    # Google Chrome official RPM (default browser). Edge stays flatpak.
-    # Chrome PWAs removed — see 02-slim-removals.sh.
     - google-chrome-stable
 
     # --- Essentials the base may not have / dev needs ---
-    - gnome-system-monitor     # hidden from menu; monitoring extension depends on it
-    - papers                   # PDF viewer (evince replacement)
-    - plymouth-plugin-two-step # Plymouth theme plugin
-    - plymouth-theme-spinner   # stock spinner theme (boot)
+    - gnome-system-monitor
+    - papers
+    - plymouth-plugin-two-step
+    - plymouth-theme-spinner
 
     # --- Development ---
     - git
@@ -84,10 +78,10 @@ install:
     - docker-compose-plugin
 
     # --- Multimedia (light, user-requested) ---
-    - decibels                 # GNOME audio player (RPM)
-    - kooha                    # screen recorder (Terra repo)
-    - gimp                     # image editor
-    - inkscape                 # vector editor
+    - decibels
+    - kooha
+    - gimp
+    - inkscape
 
     # --- Everyday GNOME apps (user-requested: calendar, weather, file-roller) ---
     - gnome-calendar
@@ -96,9 +90,9 @@ install:
 
     # --- System ---
     - earlyoom
-    - sbsigntools              # sbverify (ujust check-anticheat checks)
-    - grubby                   # edits BLS entries (check-anticheat --set-kargs)
-    - hunspell-pt-BR           # pt-BR dictionary (OpenCode/Chromium spellcheck)
+    - sbsigntools
+    - grubby
+    - hunspell-pt-BR
     - tesseract
     - tesseract-langpack-por
     - inotify-tools
@@ -108,10 +102,10 @@ install:
     - starship
     - morewaita-icon-theme
     - adw-gtk3-theme
-    - resources                # GUI system monitor (COPR atim/resources)
+    - resources
 
     # --- Network and sharing ---
-    - tailscale                # mesh VPN (official repo)
+    - tailscale
 
     # --- GNOME integration ---
     - grilo-plugins
