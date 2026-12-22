@@ -156,25 +156,13 @@ if [ -n "\$GRUB_CFG" ]; then
     rm -f "\$tmpcfg"
   fi
 
-  # Measured boot p/ EAC Linux v2: sem `insmod tpm` o GRUB não mede
-  # kernel/initrd/cmdline nos PCRs 8/9 e o Fortnite recusa subir
-  # ("does not recognize a MOK enrolled") mesmo com a chave ublue
-  # reconhecida matriculada — confirmado no hardware real 22/12/2026
-  # (TPM presente, lockdown integrity, grub.cfg SEM insmod tpm).
-  if ! grep -q '^insmod tpm' "\$GRUB_CFG"; then
-    if sed -i '/^set timeout_style=/i insmod tpm' "\$GRUB_CFG" 2>/dev/null; then
-      echo "grub measured boot: insmod tpm inserido"
-    else
-      tmpcfg2="\$(mktemp 2>/dev/null || echo /tmp/grub.cfg.tpm.\$\$)"
-      if sed '/^set timeout_style=/i insmod tpm' "\$GRUB_CFG" > "\$tmpcfg2" \
-         && cat "\$tmpcfg2" > "\$GRUB_CFG" 2>/dev/null; then
-        echo "grub measured boot: insmod tpm inserido (via tmp+cat)"
-      else
-        echo "AVISO: nao foi possivel inserir insmod tpm em \$GRUB_CFG"
-      fi
-      rm -f "\$tmpcfg2"
-    fi
-  fi
+  # Measured boot: NÃO inserimos `insmod tpm` aqui — no hardware real
+  # os PCRs 8/9 já são populados (stub do kernel/shim mede sem ele,
+  # 22/12/2026: binary_bios_measurements com PCR8/9 presentes) e o
+  # módulo pode nem existir no layout bootupd (/boot sem x86_64-efi/),
+  # o que só imprimiria erro no boot. O bloqueio do Fortnite era
+  # outra chave MOK não reconhecida (Ventoy) na MokList — ver
+  # memoria fedorapi:iso:fortnite-eac-v2-requisitos.
 fi
 
 if [[ ! -d "/sys/firmware/efi" ]]; then
