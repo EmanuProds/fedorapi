@@ -105,8 +105,8 @@ install:
     # --- Essentials the base may not have / you need guaranteed ---
     # Fedora containerd OUT: conflicts with containerd.io (Docker); the .io below covers everything
     - gnome-system-monitor     # Bluefin EXCLUDES this package; you want it
-                               # installed but HIDDEN from the menu (the monitoring
-                               # extension depends on it). See .desktop.
+                                # installed but HIDDEN from the menu (the monitoring
+                                # extension depends on it). See .desktop.
     - papers                   # evince replacement (PDF viewer)
     # --- Plymouth (boot) ---
     # GUARANTEE the theme fedorapi replicates: the two-step plugin (it is
@@ -264,18 +264,17 @@ install:
   # SAFE removals here: packages guaranteed present in the Bluefin/uBlue
   # base, so `remove` never fails on a missing package. Every other
   # confirmed removal lives in 02-removals.sh.
-remove:
-  packages:
-    - fish                     # alternative shell (bash only)
-    - zsh                      # alternative shell (bash only)
-    - htop                     # replaced by btop (hidden from menu)
-    - vim                      # replaced by nano (hidden from menu)
-                               # NOTE: removes only the 'vim' package; vim-minimal
-                               # (Fedora base) stays if something depends on it.
-    # firefox-langpacks does NOT go here: the Bluefin base already excludes
-    # it and rpm-ostree aborts the build when removing a missing package
-    # (seen in CI).
-    - borgbackup               # duplicate backup — restic chosen instead
+  remove:
+    packages:
+      - fish                     # alternative shell (bash only)
+      - zsh                      # alternative shell (bash only)
+      - htop                     # replaced by btop (hidden from menu)
+      - vim                      # replaced by nano (hidden from menu)
+                                 # NOTE: removes only the 'vim' package; vim-minimal
+                                 # (Fedora base) stays if something depends on it.
+      # firefox-langpacks does NOT go here: the Bluefin base already excludes
+      # it and rpm-ostree aborts the build when removing a missing package
+      # (seen in CI).
 
   # ---------------------------------------------------------------------------
   # EXTRA REMOVAL SUGGESTIONS (NOT applied — uncomment after testing)
