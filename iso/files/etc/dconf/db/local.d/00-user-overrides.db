@@ -922,3 +922,6 @@ name='Terminal'
 binding='<Control><Alt>Return'
 command='xdg-terminal-exec'
 name='Terminal Alt'
+
+[it/mijorus/gearlever]
+appimages-default-folder='~/.appimages'
