@@ -133,8 +133,28 @@ for c in /mnt/sysimage/boot/grub2/grub.cfg; do
   [ -f "\$c" ] && GRUB_CFG="\$c" && break
 done
 if [ -n "\$GRUB_CFG" ]; then
-  sed -i 's/^set timeout_style=menu/set timeout_style=hidden/; s/^set timeout=1\$/set timeout=0/' "\$GRUB_CFG"
-  echo "grub silencioso aplicado: \$GRUB_CFG"
+  # /boot pode vir montado RO neste %post --nochroot no layout real
+  # (particao /boot separada do autopart; na VM do smoke nao vinha).
+  # sed -i cria o temporario no mesmo diretorio -> EROFS, e com
+  # set -e + --erroronfail um tweak cosmetico abortava a instalacao
+  # inteira apos o bootc ja ter gravado o sistema. Remonta RW e,
+  # se o sed -i ainda falhar, edita via copia em /tmp + cat >
+  # (truncate no inode existente, sem ./sedXXXX); nunca aborta:
+  # sem o tweak o boot segue com o timeout=1 gerado pelo bootc.
+  mount -o remount,rw /mnt/sysimage/boot 2>/dev/null || true
+  mount -o remount,rw /mnt/sysimage 2>/dev/null || true
+  if sed -i 's/^set timeout_style=menu/set timeout_style=hidden/; s/^set timeout=1\$/set timeout=0/' "\$GRUB_CFG" 2>/dev/null; then
+    echo "grub silencioso aplicado: \$GRUB_CFG"
+  else
+    tmpcfg="\$(mktemp 2>/dev/null || echo /tmp/grub.cfg.\$\$)"
+    if sed 's/^set timeout_style=menu/set timeout_style=hidden/; s/^set timeout=1\$/set timeout=0/' "\$GRUB_CFG" > "\$tmpcfg" \
+       && cat "\$tmpcfg" > "\$GRUB_CFG" 2>/dev/null; then
+      echo "grub silencioso aplicado (via tmp+cat): \$GRUB_CFG"
+    else
+      echo "AVISO: nao foi possivel editar \$GRUB_CFG (boot RO?) - seguindo com o timeout do bootc"
+    fi
+    rm -f "\$tmpcfg"
+  fi
 fi
 
 if [[ ! -d "/sys/firmware/efi" ]]; then
