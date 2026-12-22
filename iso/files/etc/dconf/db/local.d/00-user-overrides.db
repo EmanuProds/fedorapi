@@ -909,3 +909,36 @@ translate=true
 apps=['chrome-pificchcdfpinjikejhcfjobjdhcedjj-Profile_1.desktop', 'chrome-eilembjdkfgodjkcjnpgpaenohkicgjd-Default.desktop', 'chrome-jnpecgipniidlgicjocehkhajgdnjekh-Default.desktop', 'chrome-aghbiahbpaijignceidepookljebhfak-Profile_1.desktop', 'chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default.desktop', 'chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Profile_1.desktop', 'chrome-majiogicmcnmdhhlgmkahaleckhjbmlk-Default.desktop', 'chrome-eljhianlbceffjbgobligfjngmeheood-Default.desktop', 'chrome-bcacgiocphmfgndcmelfphhiiifnkpgi-Default.desktop', 'chrome-mpnpojknpmmopombnjdcgaaiekajbnjb-Profile_1.desktop', 'chrome-fhihpiojkbmbpdjeoajapmgkhlnakfjf-Profile_1.desktop', 'chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Default.desktop', 'chrome-fmgjjmmmlfnkbppncabfkddbjimcfncm-Default.desktop']
 name='WebApps'
 translate=false
+
+[org/gnome/settings-daemon/plugins/media-keys]
+custom-keybindings=['org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', 'org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/', 'org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/', 'org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom3/', 'org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom5/', 'org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom6/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0]
+binding='<Control><Alt>t'
+command='xdg-terminal-exec'
+name='Terminal'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1]
+binding='<Control><Alt>Return'
+command='xdg-terminal-exec'
+name='Terminal Alt'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2]
+binding='<Control><Shift>Escape'
+command='flatpak run io.missioncenter.MissionCenter'
+name='mission-center'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom3]
+binding='<Control><Alt>BackSpace'
+command='flatpak run com.jeffser.Alpaca'
+name='Launch Alpaca'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom5]
+binding='<Control><Alt>space'
+command='flatpak run it.mijorus.smile'
+name='Open up the emoji picker'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom6]
+binding='<Super>period'
+command='flatpak run it.mijorus.smile'
+name='Open up the emoji picker (Alt)'
