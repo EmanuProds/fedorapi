@@ -3878,6 +3878,9 @@ setup-sunshine ACTION="":
         -e /home/linuxbrew/.linuxbrew/opt/sunshine-beta ||
         -d /home/linuxbrew/.linuxbrew/Cellar/sunshine-beta ]]
     }
+    rpm_sunshine_installed() {
+      rpm -q Sunshine >/dev/null 2>&1
+    }
     get_status_token() {
       local flatpak_service_state beta_service_state service_state
       flatpak_service_state="$(systemctl is-enabled --user app-dev.lizardbyte.app.Sunshine 2>/dev/null || true)"
@@ -3885,6 +3888,12 @@ setup-sunshine ACTION="":
         echo "enable"
       elif brew_sunshine_installed; then
         echo "enable-brew"
+      elif rpm_sunshine_installed; then
+        if [[ "$(systemctl --user is-enabled app-dev.lizardbyte.app.Sunshine.service 2>/dev/null)" == "enabled" ]]; then
+          echo "enable-rpm"
+        else
+          echo "disable-rpm"
+        fi
       elif sunshine_installed; then
         echo "disable"
       else
@@ -4008,6 +4017,7 @@ setup-sunshine ACTION="":
       echo "  <option>: Specify the quick option to skip the prompt"
       echo "  Use 'status' to print the current portal status"
       echo "  Use 'enable' to enable the Sunshine service"
+      echo "  Use 'enable-rpm' to enable the Sunshine RPM service"
       echo "  Use 'disable' to disable the Sunshine service"
       echo "  Use 'uninstall' to uninstall the Sunshine Homebrew packages"
       echo "  Use 'portal' to open the Sunshine management portal"
@@ -4025,6 +4035,12 @@ setup-sunshine ACTION="":
         "enable")
           SERVICE_STATE="${green}${b}Enabled${n}"
           ;;
+        "enable-rpm")
+          SERVICE_STATE="${green}${b}Enabled (RPM)${n}"
+          ;;
+        "disable-rpm")
+          SERVICE_STATE="${yellow}${b}Installed (RPM), disabled${n}"
+          ;;
         "uninstall")
           SERVICE_STATE="${red}${b}Not Installed${n}"
           ;;
@@ -4033,9 +4049,16 @@ setup-sunshine ACTION="":
           ;;
       esac
       echo "Service is $SERVICE_STATE"
-      OPTION=$(Choose "Enable (Flatpak)" "Enable (Brew)" "Update" "Disable Service" "Uninstall" "Open Portal" "Configure Virtual Monitor" "Exit")
+      OPTION=$(Choose "Enable (Flatpak)" "Enable (Brew)" "Enable (RPM)" "Update" "Disable Service" "Uninstall" "Open Portal" "Configure Virtual Monitor" "Exit")
     fi
-    if [[ "${OPTION,,}" =~ ^enable.*brew ]]; then
+    if [[ "${OPTION,,}" =~ ^enable[ -]\(rpm\) ]]; then
+      if rpm -q Sunshine >/dev/null 2>&1; then
+        systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
+        echo "Sunshine (RPM) habilitado. Portal: http://localhost:47990"
+      else
+        echo "${yellow}Sunshine (RPM) não encontrado nesta imagem.${n}"
+      fi
+    elif [[ "${OPTION,,}" =~ ^enable.*brew ]]; then
       if [[ $(cat /etc/bazzite/image_name) =~ deck ]]; then
         echo "You are about to install the Sunshine package via brew."
         echo "Read ${b}http://docs.bazzite.gg/Advanced/sunshine/#setting-up-sunshine-on-deck-images${n} to learn more."
