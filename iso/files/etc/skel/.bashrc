@@ -38,7 +38,10 @@ command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 
 
 # Load Angular CLI autocompletion for interactive shells.
-if [[ $- == *i* ]]; then
+# Guardas (21/12/2026): ng (Angular via mise/bun) e cargo (rustup) são
+# por-usuário na máquina de referência; sem eles, shell novo não deve
+# imprimir erro a cada abertura.
+if [[ $- == *i* ]] && command -v ng >/dev/null 2>&1; then
   source <(ng completion script)
 fi
-. "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
