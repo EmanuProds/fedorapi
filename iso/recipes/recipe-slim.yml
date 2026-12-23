@@ -79,6 +79,7 @@ modules:
       - 18-rebrand.sh
       - 19-opt-relocate.sh
       - 20-linuxtoys.sh
+      - 21-chairlift.sh
 
   # Systemd services: ONLY via the from-file systemd.yml module above
   # (it already enables fedorapi-firstboot.service). The duplicated
