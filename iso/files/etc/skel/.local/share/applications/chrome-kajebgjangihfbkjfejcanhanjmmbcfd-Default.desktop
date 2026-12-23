@@ -4,5 +4,5 @@ Terminal=false
 Type=Application
 Name=Google Password Manager
 Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=kajebgjangihfbkjfejcanhanjmmbcfd
-Icon=/home/emanuel/.local/share/icons/hicolor/256x256/apps/chrome-kajebgjangihfbkjfejcanhanjmmbcfd-Default.png
+Icon=chrome-kajebgjangihfbkjfejcanhanjmmbcfd-Default
 StartupWMClass=chrome-kajebgjangihfbkjfejcanhanjmmbcfd-Default

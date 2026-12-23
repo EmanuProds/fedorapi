@@ -4,5 +4,5 @@ Terminal=false
 Type=Application
 Name=Google Drive
 Exec=/usr/lib/google/chrome/google-chrome "--profile-directory=Profile 1" --app-id=aghbiahbpaijignceidepookljebhfak
-Icon=/home/emanuel/.local/share/icons/hicolor/512x512/apps/chrome-aghbiahbpaijignceidepookljebhfak-Profile_1.png
+Icon=chrome-aghbiahbpaijignceidepookljebhfak-Profile_1
 StartupWMClass=chrome-aghbiahbpaijignceidepookljebhfak-Profile_1

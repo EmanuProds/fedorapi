@@ -815,20 +815,7 @@ exec='ghostty'
 exec-arg=''
 
 [org/gnome/desktop/app-folders]
-folder-children=['WebApps', 'Multimidia', 'Ferramentas', 'Utilitarios', 'Escritorio', 'Jogos', 'Wine', 'Sistema', 'd96a7099-1afc-4f4f-bf8d-33589fa46945']
-
-[org/gnome/desktop/app-folders/folders/Containers]
-apps=['io.github.dvlv.boxbuddyrs.desktop', 'com.github.marhkb.Pods.desktop']
-categories=['Distrobox']
-name='Containers'
-translate=false
-
-[org/gnome/desktop/app-folders/folders/Development]
-apps=['dev-pod.desktop', 'com.microsoft.VSCode.desktop', 'virt-manager.desktop', 'io.podman_desktop.PodmanDesktop.desktop']
-categories=['Development', 'IDE']
-excluded-apps=['org.gnome.Sysprof.desktop']
-name='Development'
-translate=false
+folder-children=['Multimidia', 'Ferramentas', 'Utilitarios', 'Escritorio', 'Jogos', 'Wine', 'Sistema', 'd96a7099-1afc-4f4f-bf8d-33589fa46945']
 
 [org/gnome/desktop/app-folders/folders/Escritorio]
 apps=['org.remmina.Remmina.desktop', 'io.github.diegoivan.pdf_metadata_editor.desktop', 'org.gnome.SimpleScan.desktop', 'com.calibre_ebook.calibre.desktop', 'com.calibre_ebook.calibre.lrfviewer.desktop', 'com.calibre_ebook.calibre.ebook-edit.desktop', 'com.calibre_ebook.calibre.ebook-viewer.desktop']
@@ -850,11 +837,6 @@ excluded-apps=['steam.desktop', 'net.lutris.Lutris.desktop', 'io.github.benjamim
 name='Games'
 translate=false
 
-[org/gnome/desktop/app-folders/folders/GamingUtilities]
-apps=['protontricks.desktop', 'discover_overlay_configure.desktop', 'com.vysp3r.ProtonPlus.desktop', 'io.github.benjamimgois.goverlay.desktop', 'com.gerbilsoft.rom-properties.rp-config.desktop', 'steamos-nested-desktop.desktop']
-name='Gaming Utilities'
-translate=false
-
 [org/gnome/desktop/app-folders/folders/Jogos]
 apps=['steam.desktop', 'epic_games_launcher.desktop', 'net.retrodeck.retrodeck.Configurator.desktop', 'io.github.radiolamp.mangojuice.desktop', 'org.prismlauncher.PrismLauncher.desktop', 'input-remapper-gtk.desktop', 'gay.pancake.lsfg-vk-ui.desktop', 'net.retrodeck.retrodeck.desktop']
 categories=@as []
@@ -867,11 +849,6 @@ apps=['io.github.seadve.Kooha.desktop', 'gimp.desktop', 'org.inkscape.Inkscape.d
 categories=@as []
 excluded-apps=@as []
 name='Media'
-translate=false
-
-[org/gnome/desktop/app-folders/folders/Productivity]
-apps=['simple-scan.desktop', 'org.gnome.Papers.desktop', 'org.gnome.Connections.desktop']
-name='Productivity'
 translate=false
 
 [org/gnome/desktop/app-folders/folders/Sistema]
@@ -893,10 +870,6 @@ apps=['com.github.tchx84.Flatseal.desktop', 'io.github.flattool.Warehouse.deskto
 categories=['X-GNOME-Utilities']
 name='X-GNOME-Utilities.directory'
 translate=true
-
-[org/gnome/desktop/app-folders/folders/WebApps]
-apps=['chrome-aghbiahbpaijignceidepookljebhfak-Profile_1.desktop', 'chrome-agimnkijcaahngcdmfeangaknmldooml-Default.desktop', 'chrome-bcacgiocphmfgndcmelfphhiiifnkpgi-Default.desktop', 'chrome-eilembjdkfgodjkcjnpgpaenohkicgjd-Default.desktop', 'chrome-eljhianlbceffjbgobligfjngmeheood-Default.desktop', 'chrome-fhihpiojkbmbpdjeoajapmgkhlnakfjf-Profile_1.desktop', 'chrome-fmgjjmmmlfnkbppncabfkddbjimcfncm-Default.desktop', 'chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default.desktop', 'chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Profile_1.desktop', 'chrome-jnpecgipniidlgicjocehkhajgdnjekh-Default.desktop', 'chrome-kajebgjangihfbkjfejcanhanjmmbcfd-Default.desktop', 'chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Default.desktop', 'chrome-majiogicmcnmdhhlgmkahaleckhjbmlk-Default.desktop', 'chrome-mjoklplbddabcmpepnokjaffbmgbkkgg-Default.desktop', 'chrome-mpnpojknpmmopombnjdcgaaiekajbnjb-Profile_1.desktop', 'chrome-nognfomfdijjpngbodaleloiechcblpm-Default.desktop', 'chrome-pificchcdfpinjikejhcfjobjdhcedjj-Profile_1.desktop']
-name='WebApps'
 
 [org/gnome/desktop/app-folders/folders/Wine]
 apps=['com.vysp3r.ProtonPlus.desktop', 'com.github.Matoking.protontricks.desktop', 'winetricks.desktop', 'wine-winecfg.desktop', 'wine-winefile.desktop', 'wine-uninstaller.desktop', 'wine-regedit.desktop']

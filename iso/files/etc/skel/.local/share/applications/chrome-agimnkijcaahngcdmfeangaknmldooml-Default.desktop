@@ -4,7 +4,7 @@ Terminal=false
 Type=Application
 Name=YouTube
 Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=agimnkijcaahngcdmfeangaknmldooml
-Icon=/home/emanuel/.local/share/icons/hicolor/256x256/apps/chrome-agimnkijcaahngcdmfeangaknmldooml-Default.png
+Icon=chrome-agimnkijcaahngcdmfeangaknmldooml-Default
 StartupWMClass=chrome-agimnkijcaahngcdmfeangaknmldooml-Default
 Actions=Subscriptions;Search;Shorts
 

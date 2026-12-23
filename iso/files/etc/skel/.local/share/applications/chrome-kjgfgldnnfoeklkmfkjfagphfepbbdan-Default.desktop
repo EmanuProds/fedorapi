@@ -4,5 +4,5 @@ Terminal=false
 Type=Application
 Name=Google Meet
 Exec=/usr/lib/google/chrome/google-chrome --profile-directory=Default --app-id=kjgfgldnnfoeklkmfkjfagphfepbbdan
-Icon=/home/emanuel/.local/share/icons/hicolor/512x512/apps/chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Default.png
+Icon=chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Default
 StartupWMClass=chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Default
