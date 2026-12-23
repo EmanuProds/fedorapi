@@ -83,10 +83,13 @@ jobs:
             else
               branch="${{ github.ref_name }}"
             fi
-            if [ "$branch" = "develop" ]; then
-              tag="br-develop-slim-45"
+            # Same convention as generate-iso (iso.yml): the default
+            # branch publishes the bare tags, others br-<branch>-stable-45.
+            # The old logic used tag "slim", which is never published.
+            if [ "$branch" = "main" ]; then
+              tag="stable"
             else
-              tag="slim"
+              tag="br-${branch}-stable-45"
             fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"

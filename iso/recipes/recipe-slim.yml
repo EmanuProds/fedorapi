@@ -4,7 +4,12 @@
 
 # Current BlueBuild schema v1 (name/description/image-version required)
 version: 1
-name: fedorapi
+# Own image name: the slim recipe copied recipe.yml as a baseline and kept
+# name: fedorapi, so slim builds pushed into the SAME repo/tags as the full
+# image (racing on br-develop-latest-45 etc) while generate-iso-slim pulled
+# the stale ghcr.io/emanuprods/fedorapi-slim repo. Separate names restore
+# the intended slim <-> full isolation.
+name: fedorapi-slim
 description: "Immutable Fedora (Bluefin Classic) for development, everyday use and gaming — Lenovo Ideapad 3 15ALC6"
 
 # Base image + its tag (image-version = base tag)
