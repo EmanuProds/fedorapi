@@ -60,10 +60,20 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 
 # Chairlift (Bluefin's Control Center): menu icon and internal logo
 # pointed at Bluefin assets — swap to the shipped FedoraPI logo.
+# Also replace "Bluefin" in Comment/Keywords so the app does not say Bluefin.
 if [ -f /usr/share/applications/io.projectbluefin.chairlift.desktop ]; then
   sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=fedorapi/' \
     /usr/share/applications/io.projectbluefin.chairlift.desktop
+  sed -i 's/Bluefin/FedoraPI/g' \
+    /usr/share/applications/io.projectbluefin.chairlift.desktop
 fi
+# discourse.desktop and documentation.desktop also mention Bluefin
+for d in /usr/share/applications/discourse.desktop \
+         /usr/share/applications/documentation.desktop; do
+  if [ -f "$d" ]; then
+    sed -i 's/Bluefin/FedoraPI/g' "$d"
+  fi
+done
 if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
    && [ -f /usr/share/pixmaps/fedorapi.png ]; then
   cp /usr/share/pixmaps/fedorapi.png \
