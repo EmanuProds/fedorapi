@@ -44,6 +44,12 @@ grep -q 'masquerade' "$R/lib/phases/06.sh" && ok "phase 06: firewalld masquerade
 grep -q 'usermod -aG libvirt' "$R/lib/phases/06.sh" && ok "phase 06: user added to libvirt group" || bad "phase 06 without libvirt group"
 grep -q 'libvirt-vm-forward' "$R/lib/phases/06.sh" && ok "phase 06: libvirt-vm-forward persistence" || bad "phase 06 without libvirt-vm-forward"
 grep -q "forwarder addr" "$R/lib/phases/06.sh" && ok "phase 06: dnsmasq DNS forwarders" || bad "phase 06 without DNS forwarders"
+# ISO: libvirt /var dirs are relabeled on boot (ostree skips the RPM scriptlets,
+# which leaves var_lib_t/var_log_t and breaks virtlogd/virtnetworkd under SELinux)
+LIBVIRT_TP="$R/iso/files/usr/lib/tmpfiles.d/libvirt-selinux.conf"
+[ -f "$LIBVIRT_TP" ] && ok "iso: libvirt SELinux relabel entry" || bad "iso without libvirt SELinux relabel"
+grep -q '^Z /var/lib/libvirt' "$LIBVIRT_TP" 2>/dev/null && ok "iso: recursive relabel of /var/lib/libvirt" || bad "iso without recursive relabel of /var/lib/libvirt"
+grep -q '^Z /var/log/libvirt' "$LIBVIRT_TP" 2>/dev/null && ok "iso: recursive relabel of /var/log/libvirt" || bad "iso without recursive relabel of /var/log/libvirt"
 # Git: phase 16 asks the user for the global identity (no fixed value in the repo)
 [ -f "$R/lib/phases/16.sh" ] && ok "phase 16 (git)" || bad "phase 16 (git) missing"
 grep -q 'user.name' "$R/lib/phases/16.sh" && ok "git: asks for user.name" || bad "git without user.name"

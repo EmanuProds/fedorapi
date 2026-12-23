@@ -1,12 +1,14 @@
 [Unit]
-Description=Enable libvirtd service after reboot
+Description=Relabel libvirt directories and enable libvirtd
 After=local-fs.target
 ConditionPathExists=/usr/lib/systemd/system/libvirtd.service
 
 [Service]
 Type=oneshot
+# Relabel BEFORE starting libvirtd: ostree does not run the RPM scriptlets,
+# so the daemons would otherwise create state with inherited /var labels.
 # TODO: Rewrite this whenever systemd allows to queue ephemeral commands for next boot without modifying kernel args
-ExecStart=/usr/bin/bash -c "systemctl enable --now libvirtd; restorecon -Rv /var/log/libvirt /var/lib/libvirt; systemctl disable %n"
+ExecStart=/usr/bin/bash -c "restorecon -Rv /var/lib/libvirt /var/log/libvirt /etc/libvirt /run/libvirt; systemctl enable --now libvirtd; systemctl disable %n"
 
 [Install]
 WantedBy=multi-user.target
