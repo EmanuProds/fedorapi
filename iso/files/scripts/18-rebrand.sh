@@ -95,25 +95,19 @@ if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
      /usr/share/ublue-os/bluefin-logos/bluefin.png
 fi
 
-# System logos: the base replaces pixmaps' fedora-logo*.png with Bluefin
-# art (live welcome, GNOME About and Chairlift header read from there) —
-# restore Fedora art in those paths too. fedora-logo-sprite.png is NOT
-# listed: it still holds the genuine Fedora infinity logo (verified
-# 2026-12-22) and overwriting it would destroy real Fedora art.
-# The art itself: usr/share/pixmaps/fedorapi.png is the Fedora wordmark
-# (rendered from hicolor/scalable/places/fedora_whitelogo.svg). Before
-# 2026-12-22 it was the Bluefin wordmark at 2x, so every "rebrand" copy
-# put Bluefin art back. fedora_logo_med.png + fedora_whitelogo_med.png
-# (GNOME About, hardcoded paths) come from the files module directly.
-for f in /usr/share/pixmaps/fedora-logo.png \
-         /usr/share/pixmaps/fedora-logo-icon.png \
-         /usr/share/pixmaps/fedora-logo-small.png \
-         /usr/share/pixmaps/system-logo-white.png; do
-  if [ -f "$f" ] && [ -f /usr/share/pixmaps/fedorapi.png ]; then
-    cp /usr/share/pixmaps/fedorapi.png "$f"
-    echo "logo restored: $f"
-  fi
-done
+# System logos: the base replaces pixmaps' fedora-*.png with Bluefin art
+# (live welcome, GNOME About read from there). The files module now ships
+# the OFFICIAL artwork from the Fedora 45 fedora-logos RPM
+# (42.0.1-6.fc45: fedora_logo_med, fedora_whitelogo_med, fedora-logo,
+# fedora-logo-small, fedora-logo-sprite, system-logo-white,
+# fedora-logo-icon) directly in iso/files/usr/share/pixmaps, so there is
+# nothing left to copy here: an earlier loop wrote fedorapi.png over
+# those paths and would now downgrade the genuine files.
+#
+# Chairlift's Updates-page wordmark is embedded as an SVG resource in its
+# Go binary (extracted from the ELF: 500x240 viewBox 132.291x63.499) —
+# NOT replaceable from the image build; only the .desktop, polkit and
+# pixmap surfaces are.
 
 # Terminal MOTD ("Welcome to Bluefin" banner + image at the top):
 # template.md holds the literal text/link; the image line comes from

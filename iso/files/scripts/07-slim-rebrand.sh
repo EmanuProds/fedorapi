@@ -81,18 +81,9 @@ if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
      /usr/share/ublue-os/bluefin-logos/bluefin.png
 fi
 
-# System logos: restore FedoraPI art in pixmap paths.
-# fedora-logo-sprite.png is skipped on purpose: it is still the genuine
-# Fedora infinity logo (overwriting it would destroy real Fedora art).
-for f in /usr/share/pixmaps/fedora-logo.png \
-         /usr/share/pixmaps/fedora-logo-icon.png \
-         /usr/share/pixmaps/fedora-logo-small.png \
-         /usr/share/pixmaps/system-logo-white.png; do
-  if [ -f "$f" ] && [ -f /usr/share/pixmaps/fedorapi.png ]; then
-    cp /usr/share/pixmaps/fedorapi.png "$f"
-    echo "logo restored: $f"
-  fi
-done
+# System logos: official Fedora artwork is shipped by the files module
+# (iso/files/usr/share/pixmaps, from the Fedora 45 fedora-logos RPM) —
+# nothing to copy here (same rationale as 18-rebrand.sh).
 
 # Terminal MOTD ("Welcome to Bluefin" banner + tips): the glyph swap
 # never ran — re.sub rejected the RAW replacement string ("bad escape
