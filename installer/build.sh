@@ -51,9 +51,13 @@ dnf -y install \
 # payload carried the Bluefin logo (dinosaur, inherited from the base
 # image). Replace with the FedoraPI assets shipped in this directory
 # (installer/).
+# fedora-logo-icon.png is deliberately NOT listed: the live welcome
+# (anaconda-live fedora-welcome, Adw.StatusPage iconName) uses it as the
+# distro icon and the image ships the official Fedora mark there (the
+# infinity logo alone, no wordmark). Overwriting it with the wordmark is
+# what showed the wrong art in the welcome window.
 for target in /usr/share/pixmaps/distro-logo.png \
             /usr/share/pixmaps/fedora-logo.png \
-            /usr/share/pixmaps/fedora-logo-icon.png \
             /usr/share/pixmaps/system-logo-white.png \
             /usr/share/anaconda/pixmaps/sidebar-logo.png \
             /usr/share/anaconda/pixmaps/product-logo.png; do
@@ -65,28 +69,48 @@ done
 gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 
 # Live welcome (anaconda-live's fedora-welcome): button and text without
-# the product name ("Install" / "to install", per user request), and the
+# the product name ("Install" / "install or", per user request), and the
 # desktop entry name aligned with the window title.
+#
+# Pattern-based instead of whole-line exact matches: the previous version
+# replaced full literal lines and silently kept the old text whenever
+# upstream reworded them (the tested ISO still showed "Install FedoraPI…"
+# and "install FedoraPI or"). The leftovers check below makes a future
+# upstream change loud in the build log instead of silent.
 WELCOME=/usr/share/anaconda/gnome/fedora-welcome
 if [ -f "$WELCOME" ]; then
   python3 - "$WELCOME" <<'PYEOF'
-import io, sys
+import io, re, sys
 p = sys.argv[1]
 s = io.open(p, encoding="utf-8").read()
-a = s.replace("label: _('Install %s…').replace('%s', osReleaseLineName)",
-              "label: _('Install')")
-b = a.replace("description: _('This live media can be used to install %s or as a temporary system. Installation can be started at any time by launching the install app.').replace('%s', osReleaseLineName)",
-              "description: _('This live media can be used to install or as a temporary system. Installation can be started at any time by launching the install app.')")
-if b != s:
-    io.open(p, "w", encoding="utf-8").write(b)
-    print("fedora-welcome: strings adjusted (Install / to install)")
+orig = s
+# Button: "Install <name>…" -> "Install"
+s = s.replace("_('Install %s…').replace('%s', osReleaseLineName)", "_('Install')")
+# Description: drop the product name ("install <name> or" -> "install or")
+s = s.replace("install %s or", "install or")
+s = re.sub(r"(description: _\('This live media can be used to install or[^']*'\))\.replace\('%s', osReleaseLineName\)",
+           r"\1", s)
+if s != orig:
+    io.open(p, "w", encoding="utf-8").write(s)
+    print("fedora-welcome: strings adjusted (Install / install or)")
 else:
-    print("WARNING: fedora-welcome strings not found (changed upstream?)")
+    print("WARNING: fedora-welcome strings unchanged (already patched?)")
+left = [l.strip() for l in s.splitlines() if "Install %s" in l or "install %s or" in l]
+if left:
+    print("WARNING: fedora-welcome still has product-name placeholders:")
+    for l in left:
+        print("  " + l)
 PYEOF
 fi
 WELCOME_DESKTOP=/usr/share/anaconda/gnome/org.fedoraproject.welcome-screen.desktop
 if [ -f "$WELCOME_DESKTOP" ]; then
-  sed -i 's/^Name=Welcome to Fedora$/Name=Welcome to FedoraPI/' "$WELCOME_DESKTOP"
+  # Drop the translated Name[xx] entries so every locale falls back to
+  # the base name: the dock/top bar must always read "Welcome to FedoraPI".
+  # Icon=fedora-logo-icon resolves to the official Fedora mark shipped by
+  # the image (icon only, no wordmark) - see section 2b.
+  sed -i -e '/^Name\[/d' \
+         -e 's/^Name=Welcome to Fedora$/Name=Welcome to FedoraPI/' \
+    "$WELCOME_DESKTOP"
 fi
 
 # --- 3. Initramfs with live modules -----------------------------------------
