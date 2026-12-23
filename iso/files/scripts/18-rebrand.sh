@@ -67,11 +67,26 @@ if [ -f /usr/share/applications/io.projectbluefin.chairlift.desktop ]; then
   sed -i 's/Bluefin/FedoraPI/g' \
     /usr/share/applications/io.projectbluefin.chairlift.desktop
 fi
-# discourse.desktop and documentation.desktop also mention Bluefin
+# Chairlift polkit dialogs brand themselves "Project Bluefin" — swap the
+# vendor on the installed actions (part of the image). The app binary is
+# a stripped Go ELF: internal strings ("Updating the Bluefin CLI", the
+# About copyright) would need byte-patching and stay as-is; the runtime
+# brew prefix under /home/linuxbrew is not part of the image either.
+for p in /usr/share/polkit-1/actions/io.projectbluefin.chairlift.*.policy; do
+  [ -f "$p" ] || continue
+  sed -i 's|<vendor>Project Bluefin</vendor>|<vendor>FedoraPI</vendor>|' "$p"
+done
+# discourse.desktop, documentation.desktop and system-update.desktop
+# also mention Bluefin (Comment in several locales + Exec URLs).
 for d in /usr/share/applications/discourse.desktop \
-         /usr/share/applications/documentation.desktop; do
+         /usr/share/applications/documentation.desktop \
+         /usr/share/applications/system-update.desktop; do
   if [ -f "$d" ]; then
-    sed -i 's/Bluefin/FedoraPI/g' "$d"
+    sed -i \
+      -e 's/Bluefin/FedoraPI/g' \
+      -e 's|https://github.com/ublue-os/bluefin|https://github.com/EmanuProds/fedorapi|' \
+      -e 's|https://docs.projectbluefin.io|https://github.com/EmanuProds/fedorapi|' \
+      "$d"
   fi
 done
 if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \
@@ -82,9 +97,17 @@ fi
 
 # System logos: the base replaces pixmaps' fedora-logo*.png with Bluefin
 # art (live welcome, GNOME About and Chairlift header read from there) —
-# restore the shipped Fedora art in those paths too.
+# restore Fedora art in those paths too. fedora-logo-sprite.png is NOT
+# listed: it still holds the genuine Fedora infinity logo (verified
+# 2026-12-22) and overwriting it would destroy real Fedora art.
+# The art itself: usr/share/pixmaps/fedorapi.png is the Fedora wordmark
+# (rendered from hicolor/scalable/places/fedora_whitelogo.svg). Before
+# 2026-12-22 it was the Bluefin wordmark at 2x, so every "rebrand" copy
+# put Bluefin art back. fedora_logo_med.png + fedora_whitelogo_med.png
+# (GNOME About, hardcoded paths) come from the files module directly.
 for f in /usr/share/pixmaps/fedora-logo.png \
          /usr/share/pixmaps/fedora-logo-icon.png \
+         /usr/share/pixmaps/fedora-logo-small.png \
          /usr/share/pixmaps/system-logo-white.png; do
   if [ -f "$f" ] && [ -f /usr/share/pixmaps/fedorapi.png ]; then
     cp /usr/share/pixmaps/fedorapi.png "$f"
@@ -94,24 +117,71 @@ done
 
 # Terminal MOTD ("Welcome to Bluefin" banner + image at the top):
 # template.md holds the literal text/link; the image line comes from
-# image-info.json (image-ref/image-tag via motd's env.sh).
+# image-info.json (image-ref/image-tag via motd's env.sh). tips/*.md
+# also say "Bluefin" — a random tip shows on every login.
+#
+# Glyph: plain codepoint replace, NOT re.sub. The old replacement was a
+# RAW string, so "\uf30a" reached re.sub as 6 literal chars and re.sub
+# rejected it ("bad escape \u") — the swap never ran and the dinosaur
+# (nf-md-dinosaur, U+F1362 in Nerd Fonts v3 / U+F0362 in v2) survived
+# every build since 2026-12-21 (verified on the 2026-12-22 deployment).
+# Replaced with nf-linux-fedora (U+F30A), which the terminal font ships.
 if [ -f /usr/share/ublue-os/motd/template.md ]; then
-  # Glyph before Welcome: swap the dinosaur (U+F0362) for the Nerd Fonts
-  # Fedora logo glyph (U+F30A).
   python3 - <<'PYEOF'
-import io, re
+import io
 p = "/usr/share/ublue-os/motd/template.md"
 s = io.open(p, encoding="utf-8").read()
-s2 = re.sub(r"^(#\s*)\S+(\s+Welcome to Bluefin)", r"\g<1>\uf30a\2", s, count=1, flags=re.M)
-if s2 != s:
-    io.open(p, "w", encoding="utf-8").write(s2)
+FEDORA = chr(0xF30A)  # nf-linux-fedora
+for dino in (chr(0xF1362), chr(0xF0362)):  # nf-md-dinosaur, v3/v2
+    s = s.replace(dino, FEDORA)
+io.open(p, "w", encoding="utf-8").write(s)
 PYEOF
+fi
+for f in /usr/share/ublue-os/motd/template.md \
+         /usr/share/ublue-os/motd/tips/*.md; do
+  [ -f "$f" ] || continue
+  # "Bluefin" -> "FedoraPI" covers "Welcome to Bluefin" and the
+  # "[Ask Bluefin]" link label; the `ujust bluefin-cli` row is a real
+  # command name (lowercase) and stays.
   sed -i \
-    -e 's/Welcome to Bluefin/Welcome to FedoraPI/' \
+    -e 's/Ask Bluefin/Ask FedoraPI/' \
+    -e 's/ujust bluefin-cli/ujust fedorapi-cli/' \
+    -e '/\[Documentation\](/d' \
+    -e 's/Bluefin/FedoraPI/g' \
     -e 's|https://issues.projectbluefin.io|https://github.com/EmanuProds/fedorapi/issues|' \
     -e 's|https://ask.projectbluefin.io|https://github.com/EmanuProds/fedorapi/discussions|' \
     -e 's|https://docs.projectbluefin.io|https://github.com/EmanuProds/fedorapi|' \
-    /usr/share/ublue-os/motd/template.md
+    -e 's|https://github.com/ublue-os/bluefin|https://github.com/EmanuProds/fedorapi|' \
+    "$f"
+done
+if [ -f /usr/share/ublue-os/motd/template.md ]; then
+  echo "motd first line: $(head -n 1 /usr/share/ublue-os/motd/template.md)"
+fi
+
+# MOTD image line: show the EXACT booted image. env.sh reads the static
+# image-info.json (tag "stable" even on a develop build); the ostree=
+# kernel arg points at the booted deployment, whose .origin carries the
+# real container reference (e.g. :br-develop-latest-45). Pure file read;
+# image-info.json stays as fallback.
+MOTD_ENV=/usr/share/ublue-os/motd/env.sh
+if [ -f "$MOTD_ENV" ] && ! grep -q 'fedorapi: exact booted image' "$MOTD_ENV"; then
+  cat >> "$MOTD_ENV" <<'EOF'
+
+# fedorapi: exact booted image (image-info.json is static: it said
+# ":stable" even on a develop deployment). ostree= -> booted deployment
+# symlink -> <deploy>.origin -> container-image-reference.
+_boot_path="$(sed -n 's/.*ostree=\([^ ]*\).*/\1/p' /proc/cmdline 2>/dev/null)"
+_deploy="$(readlink -f "$_boot_path" 2>/dev/null)"
+_ref="$(sed -n 's/^container-image-reference=//p' "${_deploy}.origin" 2>/dev/null | head -n 1)"
+if [ -n "$_ref" ]; then
+  _ref="${_ref#*:}"
+  _ref="${_ref#docker://}"
+  MOTD_IMAGE_NAME="${_ref%:*}"
+  MOTD_IMAGE_TAG="${_ref##*:}"
+  export MOTD_IMAGE_NAME MOTD_IMAGE_TAG
+fi
+unset _boot_path _deploy _ref
+EOF
 fi
 if [ -f /usr/share/ublue-os/image-info.json ]; then
   python3 - <<'PYEOF'
