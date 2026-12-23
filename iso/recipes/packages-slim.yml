@@ -132,6 +132,12 @@ install:
     - podman-compose
     - lazydocker                # Docker TUI — COPR atim/lazydocker
     - android-tools             # adb/fastboot (Fedora repo)
+    # Native mod builds (ALSA + libudev development headers): shipped so
+    # the mod manager never stops to ask for them (2026-12-23).
+    - gcc
+    - pkgconf-pkg-config
+    - alsa-lib-devel
+    - systemd-devel
 
     # --- Gaming (base) ---
     # The 'steam' RPM pulls the i686 multilib deps on its own (mesa-vulkan/dri
