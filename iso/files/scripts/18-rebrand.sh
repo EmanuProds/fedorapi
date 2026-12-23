@@ -52,6 +52,10 @@ for d in /usr/share/applications/opencode-desktop.desktop \
     sed -i 's|^Icon=opencode$|Icon=/usr/share/icons/hicolor/scalable/apps/opencode.svg|' "$d"
   fi
 done
+# opencode-desktop.desktop is a second "OpenCode" entry (same Exec as
+# ai.opencode.desktop.desktop): removed on request - one entry only,
+# on the current machine and in the build (2026-12-23).
+rm -f /usr/share/applications/opencode-desktop.desktop
 
 # Icon cache: files shipped by the files module (opencode.svg,
 # fedorapi.png) must enter the cache so GTK/GNOME see the right icon
@@ -62,7 +66,9 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 # pointed at Bluefin assets — swap to the shipped FedoraPI logo.
 # Also replace "Bluefin" in Comment/Keywords so the app does not say Bluefin.
 if [ -f /usr/share/applications/io.projectbluefin.chairlift.desktop ]; then
-  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=fedorapi/' \
+  # ublue-docs: the icon the owner uses on his machine (a ublue branding
+  # icon shipped in hicolor/scalable/places).
+  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=ublue-docs/' \
     /usr/share/applications/io.projectbluefin.chairlift.desktop
   sed -i 's/Bluefin/FedoraPI/g' \
     /usr/share/applications/io.projectbluefin.chairlift.desktop
@@ -87,6 +93,13 @@ for d in /usr/share/applications/discourse.desktop \
       -e 's|https://github.com/ublue-os/bluefin|https://github.com/EmanuProds/fedorapi|' \
       -e 's|https://docs.projectbluefin.io|https://github.com/EmanuProds/fedorapi|' \
       "$d"
+    # ublue apps stay HIDDEN: only the Control Center (Chairlift) shows
+    # in the menu (owner rule, 2026-12-23).
+    if grep -q '^NoDisplay=' "$d"; then
+      sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$d"
+    else
+      echo 'NoDisplay=true' >> "$d"
+    fi
   fi
 done
 if [ -f /usr/share/ublue-os/bluefin-logos/bluefin.png ] \

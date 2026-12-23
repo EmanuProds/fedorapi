@@ -1,0 +1,22 @@
+[Desktop Entry]
+Name=Wine OLE View
+Comment=Windows OLE View
+Name[ar]=عارض العناصر
+Comment[ar]=لعرض العناصر البيئية في واين
+Exec=wine oleview.exe
+Icon=wine
+Terminal=false
+Type=Application
+StartupNotify=true
+StartupWMClass=oleview.exe
+Categories=X-Wine;
+X-Desktop-File-Install-Version=0.28
+Name[pt]=Wine OLE View
+Name[pt_BR]=Wine OLE View
+Name[pt_BR.UTF-8]=Wine OLE View
+Comment[pt]=Windows OLE View
+Comment[pt_BR]=Windows OLE View
+Comment[pt_BR.UTF-8]=Windows OLE View
+PrefersNonDefaultGPU=false
+NoDisplay=true
+

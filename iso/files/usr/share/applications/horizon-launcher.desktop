@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Horizon
+GenericName=Game launcher
+Comment=Install, prepare and play Horizon, Minecraft: Java Edition 26.4.1 rewritten in Rust
+Exec="/var/home/emanuel/Downloads/horizon-launcher-linux-x86_64/horizon-launcher"
+TryExec=/var/home/emanuel/Downloads/horizon-launcher-linux-x86_64/horizon-launcher
+Icon=horizon
+Terminal=false
+Categories=Game;
+StartupWMClass=horizon-launcher

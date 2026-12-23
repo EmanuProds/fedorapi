@@ -49,7 +49,7 @@ fi
 
 DESKTOP=/usr/share/applications/io.projectbluefin.chairlift.desktop
 if [ -f "$DESKTOP" ]; then
-  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=fedorapi/' "$DESKTOP"
+  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=ublue-docs/' "$DESKTOP"
   sed -i 's/Bluefin/FedoraPI/g' "$DESKTOP"
 fi
 for p in /usr/share/polkit-1/actions/io.projectbluefin.chairlift.*.policy; do
