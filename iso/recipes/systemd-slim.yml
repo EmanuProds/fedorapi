@@ -7,7 +7,9 @@ system:
   enabled:
     - tailscaled.service
     - docker.service
-    - inputplumber.service
+    # inputplumber.service NOT enabled here: the slim package set does
+    # not install InputPlumber (gaming input stack), so the unit does
+    # not exist and enabling it failed the slim build (2026-12-24).
     - input-remapper.service   # SYSTEM unit on Fedora (Bluefin base already enables it; explicit)
     - fedorapi-firstboot.service
     # DNS: do NOT disable resolved — without it running, NM does not
