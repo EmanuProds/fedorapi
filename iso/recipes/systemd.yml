@@ -20,6 +20,12 @@ system:
     # /var/lib/fedorapi/flatpaks-done — replaces the default-flatpaks
     # module timer, which woke on every boot (see the shipped unit).
     - fedorapi-flatpaks.service
+    # ChairLift's automatic-updates toggle drives uupd.timer (unmask/
+    # enable --now via its privileged helper); explicit for clarity.
+    - uupd.timer
+    # Writes /run/ublue-os/booted-image (real running ref/tag) so
+    # ChairLift's channel detection is accurate on develop builds.
+    - ublue-booted-image.service
 
   masked:
     # Mask services that must not run

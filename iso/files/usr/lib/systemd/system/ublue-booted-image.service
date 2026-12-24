@@ -1,0 +1,12 @@
+[Unit]
+Description=Record the booted image reference for tooling (ChairLift marker)
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/fedorapi-booted-image.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

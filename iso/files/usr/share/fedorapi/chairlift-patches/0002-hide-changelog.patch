@@ -1,0 +1,14 @@
+diff --git a/internal/views/updates_page.go b/internal/views/updates_page.go
+index f43bb4e..c9570cb 100644
+--- a/internal/views/updates_page.go
++++ b/internal/views/updates_page.go
+@@ -74,7 +74,8 @@ func (uh *UserHome) buildUpdatesPage() {
+ 		uh.bootcStageBtn.ConnectClicked(&stageClickedCb)
+ 		uh.bootcStageExpander.AddSuffix(&uh.bootcStageBtn.Widget)
+ 
+-		uh.buildChangelogRow(group)
++		// FedoraPI: changelog row hidden - it compares against the
++		// upstream Bluefin SBOM, which says nothing about this image.
+ 
+ 		group.Add(&uh.bootcStageExpander.Widget)
+ 

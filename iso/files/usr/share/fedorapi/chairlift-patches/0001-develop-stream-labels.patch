@@ -1,0 +1,109 @@
+diff --git a/internal/views/pageview/bluefin_test.go b/internal/views/pageview/bluefin_test.go
+index 9d9daf0..1daae05 100644
+--- a/internal/views/pageview/bluefin_test.go
++++ b/internal/views/pageview/bluefin_test.go
+@@ -47,8 +47,8 @@ func TestChannelRowExplainsEveryState(t *testing.T) {
+ 	for _, test := range tests {
+ 		t.Run(test.name, func(t *testing.T) {
+ 			row := ChannelRow(test.onTesting, test.switchable)
+-			if row.Title != "Get Updates Early" {
+-				t.Errorf("ChannelRow().Title = %q, want %q", row.Title, "Get Updates Early")
++			if row.Title != "Development Updates" {
++				t.Errorf("ChannelRow().Title = %q, want %q", row.Title, "Development Updates")
+ 			}
+ 			if !strings.Contains(row.Subtitle, test.wantHas) {
+ 				t.Errorf("ChannelRow().Subtitle = %q, want it to contain %q", row.Subtitle, test.wantHas)
+@@ -89,11 +89,11 @@ func TestChannelSwitchResultAlwaysAsksForARestart(t *testing.T) {
+ 
+ func TestChannelSameBuildSubtitle(t *testing.T) {
+ 	testingMsg := ChannelSameBuildSubtitle(true)
+-	if testingMsg != "Already on the same version as tested updates. You can switch back once a newer build is available." {
++	if testingMsg != "Already on the same version as the stable stream. You can switch back once a newer build is available." {
+ 		t.Errorf("ChannelSameBuildSubtitle(true) = %q", testingMsg)
+ 	}
+ 	stableMsg := ChannelSameBuildSubtitle(false)
+-	if stableMsg != "Early updates are currently on the same version you're running. Try again once a newer build is available." {
++	if stableMsg != "The develop stream is currently on the same version you're running. Try again once a newer build is available." {
+ 		t.Errorf("ChannelSameBuildSubtitle(false) = %q", stableMsg)
+ 	}
+ }
+@@ -328,7 +328,7 @@ func TestChannelSwitchSameContentToastNamesTheUpdatesStillOn(t *testing.T) {
+ 		want           string
+ 	}{
+ 		{false, "tested updates"},
+-		{true, "early updates"},
++		{true, "development updates"},
+ 	} {
+ 		got := ChannelSwitchSameContentToast(test.stillOnTesting)
+ 		if !strings.Contains(got, test.want) {
+diff --git a/internal/views/pageview/pageview.go b/internal/views/pageview/pageview.go
+index 16e7046..3a294ce 100644
+--- a/internal/views/pageview/pageview.go
++++ b/internal/views/pageview/pageview.go
+@@ -381,14 +381,14 @@ func formatReleaseDate(timestamp string) string {
+ // afterwards: the versions are less tested, and taking one replaces the
+ // operating system and needs a restart.
+ func ChannelRow(onTesting, switchable bool) Row {
+-	row := Row{Title: "Get Updates Early"}
++	row := Row{Title: "Development Updates"}
+ 	switch {
+ 	case !switchable:
+ 		row.Subtitle = "Not available on this computer."
+ 	case onTesting:
+-		row.Subtitle = "Receiving early, less-tested updates. Changing this requires a restart."
++		row.Subtitle = "Receiving development updates (develop stream, less-tested). Requires a restart."
+ 	default:
+-		row.Subtitle = "Get new features sooner, with less testing. Requires a restart."
++		row.Subtitle = "Switch to the develop stream for new features sooner, with less testing. Requires a restart."
+ 	}
+ 	return row
+ }
+@@ -398,9 +398,9 @@ func ChannelRow(onTesting, switchable bool) Row {
+ // only downloaded, so the restart is the part the user still has to do.
+ func ChannelSwitchResultSubtitle(toTesting bool) string {
+ 	if toTesting {
+-		return "Restart to start getting early updates."
++		return "Restart to start receiving development updates."
+ 	}
+-	return "Restart to go back to tested updates."
++	return "Restart to go back to the stable stream."
+ }
+ 
+ // ChannelSameBuildSubtitle returns the early-updates row subtitle when the
+@@ -408,9 +408,9 @@ func ChannelSwitchResultSubtitle(toTesting bool) string {
+ // deployment, so a composefs switch cannot run until a newer build lands.
+ func ChannelSameBuildSubtitle(onTesting bool) string {
+ 	if onTesting {
+-		return "Already on the same version as tested updates. You can switch back once a newer build is available."
++		return "Already on the same version as the stable stream. You can switch back once a newer build is available."
+ 	}
+-	return "Early updates are currently on the same version you're running. Try again once a newer build is available."
++	return "The develop stream is currently on the same version you're running. Try again once a newer build is available."
+ }
+ 
+ // ChannelSameBuildInput captures the current channel lock state and the latest
+@@ -507,7 +507,7 @@ func ResolveChannelSameBuild(in ChannelSameBuildInput) ChannelSameBuildState {
+ func ChannelSwitchSameContentToast(stillOnTesting bool) string {
+ 	stillOn := "tested updates"
+ 	if stillOnTesting {
+-		stillOn = "early updates"
++		stillOn = "development updates"
+ 	}
+ 	return fmt.Sprintf("Already on this content — the other channel publishes the same system right now. You still get %s.", stillOn)
+ }
+diff --git a/internal/views/updates_page.go b/internal/views/updates_page.go
+index f43bb4e..c3bfb62 100644
+--- a/internal/views/updates_page.go
++++ b/internal/views/updates_page.go
+@@ -1084,9 +1084,9 @@ func (uh *UserHome) onChannelToggled(toTesting bool, toggle *guardedSwitch, row
+ 		channel = imageinfo.ChannelTesting
+ 	}
+ 
+-	title := "Switching back to tested updates"
++	title := "Switching back to stable"
+ 	if toTesting {
+-		title = "Switching to early updates"
++		title = "Switching to development updates"
+ 	}
+ 	if !uh.updateShell.beginMutation(title) {
+ 		// This runs inside the switch's state-set emission, where moving

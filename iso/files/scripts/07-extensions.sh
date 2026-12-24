@@ -42,6 +42,8 @@ EXTENSIONS=(
   dhruva@narkagni
   gradia-integration@alexandervanhee.github.io
   soft-brightness-plus@joelkitching.com
+  # ChairLift Desktop Integrations toggle needs it installed (2026-12-24).
+  tailscale-gnome-qs@tailscale-qs.github.io
   # tilingshell removed at the user's request (Dec 2026)
 )
 

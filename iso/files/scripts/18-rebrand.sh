@@ -165,6 +165,56 @@ fi
 # which mirrors the session clock setting on the login screen).
 command -v dconf >/dev/null 2>&1 && dconf update || true
 
+# ChairLift (Control Center) configuration for THIS variant, at the
+# administrator path (wins over the shipped /usr/share default; partial
+# files overlay onto upstream built-in defaults). Architecture decided
+# 2026-12-24: Game Mode, Agents and Livery hidden (dead/off-brand on
+# FedoraPI), our own brew bundles, our help links. The slim variant
+# writes its own config (07-slim-rebrand.sh): no Developer, no Printers.
+mkdir -p /etc/chairlift
+cat > /etc/chairlift/config.yml <<'EOF'
+features_page:
+  gaming_group:
+    enabled: false
+  dx_group:
+    enabled: true
+  printers_group:
+    enabled: true
+  compass_group:
+    enabled: true
+  desktop_integrations_group:
+    enabled: true
+  bluefin_cli_group:
+    enabled: true
+agents_page:
+  agents_group:
+    enabled: false
+  troubleshooting_group:
+    enabled: false
+livery_page:
+  account_group:
+    enabled: false
+  wallpapers_group:
+    enabled: false
+  livery_app_grid_group:
+    enabled: false
+  livery_foundation_group:
+    enabled: false
+  livery_dock_group:
+    enabled: false
+applications_page:
+  brew_bundles_group:
+    enabled: true
+    bundles_paths:
+      - /usr/share/fedorapi/homebrew
+help_page:
+  help_resources_group:
+    enabled: true
+    website: https://github.com/EmanuProds/fedorapi
+    issues: https://github.com/EmanuProds/fedorapi/issues
+    chat: https://github.com/EmanuProds/fedorapi/discussions
+EOF
+
 # MOTD image line: show the EXACT booted image. env.sh reads the static
 # image-info.json (tag "stable" even on a develop build); the ostree=
 # kernel arg points at the booted deployment, whose .origin carries the

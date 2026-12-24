@@ -19,6 +19,10 @@ system:
     # /var/lib/fedorapi/flatpaks-done — replaces the default-flatpaks
     # module timer, which woke on every boot.
     - fedorapi-flatpaks.service
+    # ChairLift automatic-updates toggle target (parity with systemd.yml).
+    - uupd.timer
+    # Booted-image marker for ChairLift channel detection (parity).
+    - ublue-booted-image.service
 
   masked:
     # Mask services that must not run

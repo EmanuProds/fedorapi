@@ -27,6 +27,15 @@ cp /usr/share/fedorapi/chairlift-wordmark-dark.svg \
 cp /usr/share/fedorapi/chairlift-wordmark-light.svg \
    internal/firstrun/assets/bluefin-wordmark-light.svg
 
+# FedoraPI fork patches (single place to review on upstream bumps):
+# develop-stream labels for our stable<->develop channels, and hiding
+# the changelog row (it compares against the upstream Bluefin SBOM).
+for p in /usr/share/fedorapi/chairlift-patches/*.patch; do
+  [ -f "$p" ] || continue
+  echo "applying chairlift patch: $p"
+  git apply --whitespace=nowarn "$p"
+done
+
 # install depends on build. PREFIX defaults to /usr: binaries, helpers,
 # schemas, polkit actions, desktop entry, icons and config.yml.
 make install DESTDIR=/

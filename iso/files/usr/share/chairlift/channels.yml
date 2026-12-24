@@ -1,0 +1,32 @@
+# ChairLift release-channel table for FedoraPI images.
+# The privileged helper resolves `bootc switch` targets through this
+# same file, so GUI and helper can never disagree. Schema per upstream
+# channels.example.yml: every testing tag must map back to a stable tag.
+images:
+  ghcr.io/emanuprods/fedorapi:
+    stable_tags:
+      - stable
+      - latest
+      - "45"
+    testing_tags:
+      - develop
+    to_testing:
+      stable: develop
+      latest: develop
+      "45": develop
+    to_stable:
+      develop: stable
+
+  ghcr.io/emanuprods/fedorapi-slim:
+    stable_tags:
+      - stable
+      - latest
+      - "45"
+    testing_tags:
+      - develop
+    to_testing:
+      stable: develop
+      latest: develop
+      "45": develop
+    to_stable:
+      develop: stable
