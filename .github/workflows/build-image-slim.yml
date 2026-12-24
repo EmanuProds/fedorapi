@@ -3,18 +3,11 @@ name: build-image-slim
 on:
   push:
     branches: [develop, main]
+    # Broad trigger on purpose: the slim recipe shares the whole
+    # iso/files tree (files module) and several shared scripts with the
+    # full image, so any iso/** change can affect the slim build.
     paths:
-      - 'iso/recipes/recipe-slim.yml'
-      - 'iso/recipes/packages-slim.yml'
-      - 'iso/recipes/flatpaks-slim.yml'
-      - 'iso/recipes/systemd-slim.yml'
-      - 'iso/files/scripts/01-slim-customization.sh'
-      - 'iso/files/scripts/02-slim-removals.sh'
-      - 'iso/files/scripts/03-slim-extensions.sh'
-      - 'iso/files/scripts/04-slim-opencode.sh'
-      - 'iso/files/scripts/05-slim-fonts.sh'
-      - 'iso/files/scripts/06-slim-lsps.sh'
-      - 'iso/files/scripts/07-slim-rebrand.sh'
+      - 'iso/**'
       - '.github/workflows/build-image-slim.yml'
       - 'cosign.pub'
   workflow_dispatch:
@@ -83,3 +76,67 @@ jobs:
           # Reuse unchanged image layers across builds (faster iteration)
           use_cache: true
           build_opts: "--build-driver podman"
+
+      # Channel tags (owner scheme, 2026-12-24): rolling develop/stable
+      # plus an immutable UTC-dated snapshot per build, independent of
+      # BlueBuild's own branch-prefixed tags (kept for one transition
+      # cycle, then the br-* legacy tags can be dropped).
+      - name: Tag channel and snapshot
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: fedorapi-slim
+        run: |
+          set -uo pipefail
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            CHANNEL=stable; SOURCE_TAG=stable
+          elif [ "${{ github.ref_name }}" = "develop" ]; then
+            CHANNEL=develop; SOURCE_TAG=br-develop-stable-45
+          else
+            CHANNEL="${{ github.ref_name }}"; SOURCE_TAG="br-${CHANNEL}-stable-45"
+          fi
+          REPO="ghcr.io/emanuprods/${IMAGE_NAME}"
+          STAMP="$(date -u +%Y%m%d-%H%M)"
+          echo "${GH_TOKEN}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null
+          podman pull --quiet "docker://${REPO}:${SOURCE_TAG}"
+          podman tag "${REPO}:${SOURCE_TAG}" "${REPO}:${CHANNEL}"
+          podman tag "${REPO}:${SOURCE_TAG}" "${REPO}:${CHANNEL}-${STAMP}"
+          podman push --quiet "${REPO}:${CHANNEL}"
+          podman push --quiet "${REPO}:${CHANNEL}-${STAMP}"
+          echo "tagged ${REPO}:${CHANNEL} and ${REPO}:${CHANNEL}-${STAMP}"
+
+      # Retention: keep only the 3 newest dated snapshots of this channel
+      # (owner rule, 2026-12-24). Deleting a GHCR version also drops its
+      # other tags. Non-fatal: a failed cleanup must not fail the build.
+      - name: Retention - keep last 3 dated tags per channel
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: fedorapi-slim
+        run: |
+          set -uo pipefail
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            CHANNEL=stable
+          else
+            CHANNEL="${{ github.ref_name }}"
+          fi
+          API="https://api.github.com/user/packages/container/${IMAGE_NAME}/versions?per_page=100"
+          : > /tmp/versions.ndjson
+          for page in 1 2 3 4 5; do
+            curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${API}&page=${page}" \
+              | jq -c '.[] | {id, created_at, tags: (.metadata.container.tags // [])}' \
+              >> /tmp/versions.ndjson || break
+          done
+          jq -r --arg ch "$CHANNEL" \
+            'select(.tags | any(test("^" + $ch + "-[0-9]{8}-[0-9]{4}$"))) | [.created_at, .id, (.tags | join(","))] | @tsv' \
+            /tmp/versions.ndjson | sort -r | tail -n +4 \
+            | while IFS="$(printf '\t')" read -r created id tags; do
+                echo "delete version ${id} (${tags}, ${created})"
+                curl -fsSL -X DELETE -H "Authorization: Bearer ${GH_TOKEN}" \
+                  -H "Accept: application/vnd.github+json" \
+                  "https://api.github.com/user/packages/container/${IMAGE_NAME}/versions/${id}" \
+                  || echo "WARN: could not delete version ${id}"
+              done

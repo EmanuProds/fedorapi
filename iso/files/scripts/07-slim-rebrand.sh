@@ -44,6 +44,9 @@ for d in /usr/share/applications/opencode-desktop.desktop \
     sed -i 's|^Icon=opencode$|Icon=/usr/share/icons/hicolor/scalable/apps/opencode.svg|' "$d"
   fi
 done
+# opencode-desktop.desktop is a second "OpenCode" entry: removed on
+# request - one entry only (parity with 18-rebrand.sh, 2026-12-23).
+rm -f /usr/share/applications/opencode-desktop.desktop
 
 # Icon cache
 gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
@@ -52,7 +55,7 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 # logo and drop "Bluefin" from Comment/Keywords (main recipe got this
 # in 62c58a7; slim needs it too).
 if [ -f /usr/share/applications/io.projectbluefin.chairlift.desktop ]; then
-  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=fedorapi/' \
+  sed -i 's/^Icon=io\.projectbluefin\.chairlift$/Icon=ublue-docs/' \
     /usr/share/applications/io.projectbluefin.chairlift.desktop
   sed -i 's/Bluefin/FedoraPI Slim/g' \
     /usr/share/applications/io.projectbluefin.chairlift.desktop

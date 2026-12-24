@@ -88,6 +88,10 @@ jobs:
             # The old logic used tag "slim", which is never published.
             if [ "$branch" = "main" ]; then
               tag="stable"
+            elif [ "$branch" = "develop" ]; then
+              # Channel scheme (2026-12-24): develop builds publish
+              # fedorapi-slim:develop (+ dated snapshots).
+              tag="develop"
             else
               tag="br-${branch}-stable-45"
             fi

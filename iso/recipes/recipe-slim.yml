@@ -63,27 +63,23 @@ modules:
   #    runs NO script at all (silently, green build). Each script comes
   #    from files/scripts/ and runs in order.
   - type: script
+    # Slim wiring (restored 2026-12-24): the *-slim scripts replace their
+    # full counterparts semantically (not by position); gaming steps
+    # (epic, mesa-freeworld, linuxtoys) and non-dev extras are skipped,
+    # and the kernel stays the stock Bluefin/Fedora one (no OGC swap),
+    # as in the original dev-only variant (c5c6a25). Shared structural
+    # steps (bun, mise, opt-relocate, chairlift) run for both variants.
     scripts:
-      - 01-customization.sh
-      - 02-removals.sh
-      - 03-epic.sh
-      - 04-ogc-kernel.sh
+      - 01-slim-customization.sh
+      - 02-slim-removals.sh
       - 05-bun.sh
       - 06-mise.sh
-      - 07-extensions.sh
-      - 08-opencode.sh
-      - 09-freellmapi.sh
-      - 10-titlebar.sh
-      - 11-gtk-theme-sync.sh
-      - 12-usage.sh
-      - 13-adwaita-colors.sh
-      - 14-markdown-oxide.sh
-      - 15-mesa-freeworld.sh
-      - 16-fonts.sh
-      - 17-bun-lsps.sh
-      - 18-rebrand.sh
+      - 03-slim-extensions.sh
+      - 04-slim-opencode.sh
+      - 05-slim-fonts.sh
+      - 06-slim-lsps.sh
+      - 07-slim-rebrand.sh
       - 19-opt-relocate.sh
-      - 20-linuxtoys.sh
       - 21-chairlift.sh
 
   # Systemd services: ONLY via the from-file systemd.yml module above

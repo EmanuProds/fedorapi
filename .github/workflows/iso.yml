@@ -107,6 +107,10 @@ jobs:
             fi
             if [ "$branch" = "main" ]; then
               tag="stable"
+            elif [ "$branch" = "develop" ]; then
+              # Channel scheme (2026-12-24): develop builds publish
+              # fedorapi:develop (+ dated snapshots).
+              tag="develop"
             else
               tag="br-${branch}-stable-45"
             fi

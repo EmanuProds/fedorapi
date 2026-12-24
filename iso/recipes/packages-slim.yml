@@ -1,26 +1,15 @@
-# Layered RPM packages in the image
-# Base: Bluefin Classic (Fedora 45) — many packages below already come from
-# the base (Universal Blue / Bluefin). Listing them here GUARANTEES their
-# presence even if the base changes. Confirmed removals live in the script
-# files/scripts/02-removals.sh (conditional, does not break the build if the
-# package is not in the base). Full list: iso/REMOVALS.md
+# Layered RPM packages in the fedorapi-slim image
+# Base: Bluefin Classic (Fedora 45) — dev-only variant.
+# Removed vs full: games, virtualization (libvirt/qemu/virt-manager),
+# Steam/Epic, Sunshine, Wine, gaming stacks, printing (cups-pdf).
+# Kept: dev tools, GNOME core, Chrome RPM, decibels/kooha/showtime,
+# Gear Lever, calendar/weather/file-roller.
 
 type: dnf
-# dnf module (not rpm-ostree): on bootc it can swap/update base packages in
-# the same transaction (rpm-ostree stalls in depsolve when changing the
-# version of an already-present package). Repos: RPM Fusion via the module's
-# own nonfree; COPRs by name (Ghostty=scottames, the official-docs one;
-# Zed=pgdev community; Starship=atim; InputPlumber=shadowblip;
-# lsfg-vk=jackgreiner; RyzenAdj=shdwchn10; Sunshine=lizardbyte, the
-# official one; MoreWaita=rivenirvana, channel recommended by upstream for
-# Fedora; LatencyFleX=kylegospo); Terra only for umu-launcher, vendored in
-# files/dnf/terra.repo and overwritten by terra-release in the final image;
-# Google Chrome via the official repo vendored in
-# files/dnf/google-chrome.repo.
 repos:
   # cleanup=false (default): docker/rpmfusion/terra/google-chrome stay in
   # the image; the COPRs are deleted at the end of the build by
-  # 02-removals.sh.
+  # 02-slim-removals.sh.
   nonfree: rpmfusion
   # Explicitly imported keys: the module's dnf did not import the
   # COPR/Docker/Google repo keys into the install-root keyring and the
@@ -34,8 +23,6 @@ repos:
     - https://download.copr.fedorainfracloud.org/results/atim/starship/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/shadowblip/InputPlumber/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/jackgreiner/lsfg-vk-git/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/shdwchn10/ryzenadj/pubkey.gpg
-    - https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/atim/lazydocker/pubkey.gpg
     - https://download.copr.fedorainfracloud.org/results/atim/resources/pubkey.gpg
@@ -48,8 +35,6 @@ repos:
     - atim/starship
     - shadowblip/InputPlumber
     - jackgreiner/lsfg-vk-git
-    - shdwchn10/ryzenadj
-    - lizardbyte/stable
     - rivenirvana/morewaita-icon-theme
     - atim/lazydocker
     - atim/resources
@@ -60,246 +45,93 @@ repos:
       - google-chrome.repo
       - tailscale.repo
 install:
-  # allow-erasing: lets the solver erase libfdk-aac (epoch 1, from the base)
-  # which obsoletes the fdk-aac-free required by Steam's i686 pipewire-libs.
   allow-erasing: true
-  # (no no-gpgchecks: keys for all extra repos are imported via repos.keys
-  # above; the vendored terra.repo keeps gpgcheck=0 only during the build
-  # and terra-release overwrites it with the official one — with the new
-  # key imported — in the final image.)
-  # COPR Ghostty 1.4.0 already embeds the files of these Fedora 1.3.1
-  # splits; installing both = file conflict on apply.
   exclude:
     - ghostty-shell-integration
     - ghostty-terminfo
     - ghostty-bash-completion
     - ghostty-vim-plugin
     - ghostty-bat-syntax
-    # ryzenadj COPR akmod: its %post tries to compile during the build and
-    # fails (no kernel-devel for the base). Userspace ryzenadj installs
-    # without it (SMU functions may stay limited until a pre-built kmod
-    # exists for the kernel — ublue akmods has no ryzen_smu).
-    - akmod-ryzen_smu
   packages:
-    # terra-release: overwrites the vendored (build-only) terra.repo with the official one
-    - terra-release
-    - terra-gpg-keys
     # --- Terminal and editors ---
-    # gnome-terminal removed (replaced by Ghostty, see 02-removals.sh)
     - ghostty
     - zed
-    # Terminal editors/processes ALWAYS present, but hidden from the menu:
-    # the NoDisplay=true .desktop files live in
-    # files/usr/share/applications/{nano,btop}.desktop
     - btop
 
     # --- Browsers ---
-    # firefox (RPM) REMOVED by user decision — Bluefin already excludes it.
-    # Google Chrome as the official RPM from Google's repo (user decision:
-    # default browser = Chrome; RPM instead of flatpak for default-browser/
-    # native-messaging/Widevine integration — see REMOVALS.md). Edge stays
-    # flatpak (flatpaks.yml).
-    # firefoxpwa REMOVED: with no Firefox/Zen RPM it has no runtime.
     - google-chrome-stable
 
-    # --- Essentials the base may not have / you need guaranteed ---
-    # Fedora containerd OUT: conflicts with containerd.io (Docker); the .io below covers everything
-    - gnome-system-monitor     # Bluefin EXCLUDES this package; you want it
-                               # installed but HIDDEN from the menu (the monitoring
-                               # extension depends on it). See .desktop.
-    - papers                   # evince replacement (PDF viewer)
-    # --- Plymouth (boot) ---
-    # GUARANTEE the theme fedorapi replicates: the two-step plugin (it is
-    # the ModuleName of fedorapi.plymouth) and the stock spinner theme —
-    # whose PNGs (animation-*/throbber-*) 01-customization.sh copies into
-    # the fedorapi theme directory at build time (watermark.png =
-    # GDM's fedora-gdm-logo.png).
+    # --- Essentials the base may not have / dev needs ---
+    - gnome-system-monitor
+    - papers
     - plymouth-plugin-two-step
     - plymouth-theme-spinner
-    # --- Epic Games Launcher / Fortnite (even with an AMD GPU!) ---
-    # User decision (confirmed on his local Fedora): without the Intel
-    # VAAPI driver Fortnite does not run, even with the Vega 7. Harmless
-    # on AMD (sits there as an unused VAAPI driver). EAC v2 also requires
-    # the intel_iommu=on kernel parameter — already in the cmdline, see
-    # files/etc/kernel/cmdline.d/10-ideapad.conf
 
     # --- Development ---
     - git
-    - gh                        # GitHub CLI (official Fedora repo)
+    - gh
     - golang
     - uv
     - dnf-plugins-core
     - podman-compose
-    - lazydocker                # Docker TUI — COPR atim/lazydocker
-    - android-tools             # adb/fastboot (Fedora repo)
+    - lazydocker
+    - android-tools
+    - gopls
     # Native mod builds (ALSA + libudev development headers): shipped so
-    # the mod manager never stops to ask for them (2026-12-23).
+    # the mod manager never stops to ask for them (2026-12-23 decision,
+    # applied to both variants).
     - gcc
     - pkgconf-pkg-config
     - alsa-lib-devel
     - systemd-devel
 
-    # --- Gaming (base) ---
-    # The 'steam' RPM pulls the i686 multilib deps on its own (mesa-vulkan/dri
-    # x86-32, SDL3, libva, openal-soft, pipewire-libs) — Requires verified
-    # on the Fedora 45 package.
-    - steam
-    - steam-devices
-    # fdk-aac-free: provider of libfdk-aac.so.2 on x86_64+i686; with
-    # allow-erasing the solver swaps the base's libfdk-aac (epoch 1) for it
-    # without breaking ffmpeg (same soname).
-    - fdk-aac-free
-    - gamescope
-    - mangohud
-
-    # --- Gaming (Bazzite packages, approved by the user) ---
-    # All verified in the Fedora 45 repos (dnf list --available).
-    - umu-launcher                     # Proton for Windows games outside Steam (Epic etc) — Terra
-    - vkBasalt                         # Vulkan effects (capital B in the Fedora name!)
-    - vulkan-tools                     # vulkaninfo
-    # protontricks: FLATPAK only (com.github.Matoking.protontricks) — the
-    # RPM duplicated the app OUTSIDE the Wine folder in the grid (different id).
-    - lsfg-vk                          # frame generation (requires paid Lossless Scaling) — COPR jackgreiner
-    # Mesa: 3D/games identical to Bazzite 45 (base Fedora 45 mesa).
-    # OS codec drivers (H.264/HEVC) are freeworld ALWAYS by user decision —
-    # installed by 15-mesa-freeworld.sh (forced --nodeps path while
-    # rpmfusion lags the base; clean swap once versions tie). Do not put
-    # here: freeworld CONFLICTS with the base mesa-vulkan-drivers and
-    # requires the exact mesa-filesystem version — depsolve breaks in the
-    # dnf module.
-    - inputplumber                     # control framework (same as SteamOS) — COPR shadowblip
-    # xone does NOT go here: it is a kernel kmod, installed by
-    # 04-ogc-kernel.sh together with the OGC kernel (same tag = same version)
-    - ryzenadj                         # Ryzen TDP (Ideapad: works around the fan bug) — COPR shdwchn10
-    # pre-built kmod-ryzen_smu for the OGC kernel comes via
-    # 04-ogc-kernel.sh (akmods-extra) — unlocks ryzenadj's SMU functions
-    - bees                             # data dedupe (Wine prefixes) — service needs config
-    - duperemove                       # same, file deduplication
-    # LatencyFleX: OUT by user decision (follow the Bazzite pattern, which
-    # removed it in 43 — upstream EOL project, replaced by AMD Anti-Lag).
-    # obs-vkcapture also out (bazzite-org COPR has no F45 build and was
-    # not requested).
-
-    # --- Wine and Windows compatibility ---
-    - wine-core
-    - wine-desktop
-    - wine-mono
-    - winetricks
-
-    # --- Multimedia and codecs ---
-    - gimp
-    - inkscape
-    - decibels                  # GNOME audio player (RPM, same as the current machine)
-    - kooha                     # screen recorder — Terra repo (already enabled)
-
-    # --- System ---
-    - earlyoom
-    - sbsigntools                # sbverify (ujust check-anticheat checks)
-    - grubby                     # edits BLS entries (check-anticheat --set-kargs)
-    - hunspell-pt-BR             # pt-BR dictionary (OpenCode/Chromium spellcheck)
-    - tesseract
-    - tesseract-langpack-por
-    - inotify-tools
-    - icoutils
-
-    # --- Files and compression ---
-    - file-roller
-    - 7zip-standalone
-    - unrar
-    - cabextract
-
-    # --- Everyday GNOME apps (guarantee presence; requested in the smoke
-    # test 2026-12-21 — the base may omit/hide some) ---
-    - baobab                     # disk usage (Disk Usage Analyzer)
-    - gnome-calendar
-    - gnome-weather
-    - gnome-clocks
-    - loupe                      # image viewer
-    - showtime                   # video player
-    - gnome-calculator
-    - gnome-text-editor
-    - simple-scan                # document scanner
-    - snapshot                   # camera (new GNOME app; cheese was removed from F45)
-
-    # --- Interface and themes ---
-    - starship
-    # MoreWaita: Adwaita complement used by auto-adwaita-colors
-    # (script 13-adwaita-colors.sh integrates the Adwaita-<color> variants)
-    - morewaita-icon-theme             # COPR rivenirvana (upstream-recommended channel)
-    # System GTK3 theme (adw-gtk3/adw-gtk3-dark): gtk-theme-sync writes
-    # gtk-theme=adw-gtk3-dark and copies /usr/share/themes/adw-gtk3* to Flatpak —
-    # without this RPM there is no source (the current machine has 6.5 from the Fedora repo).
-    - adw-gtk3-theme
-    - resources                   # GUI system monitor — COPR atim/resources
-
-    # --- Printing and PDF ---
-    - cups-pdf
-
-    # --- Network and sharing ---
-    - tailscale                 # mesh VPN (official repo vendored in files/dnf/)
-
-    # --- Gameplay streaming ---
-    # Sunshine (game-streaming host, same as Bazzite) — official
-    # lizardbyte/stable COPR. Autostart via skel (~/.config/autostart/
-    # sunshine.desktop); credentials in the local web UI on first use.
-    - Sunshine
-
-    # --- GNOME integration ---
-    - grilo-plugins
-    # GSConnect as a system RPM (the extensions.gnome.org version has
-    # hardcoded user paths); was only commented out, never installed.
-    - gnome-shell-extension-gsconnect
-    # GSConnect as a system RPM (extensions.gnome.org version has
-    # hardcoded user paths — see files/scripts/07-extensions.sh)
-    # gopls (Go LSP; OpenCode goes in as a package only, no config — see 08-opencode.sh)
-    - gopls
-
-    # --- Virtualization ---
-    # gnome-boxes REMOVED (replaced by virt-manager)
-    - virt-manager
-    - libvirt
-    - qemu-kvm
-
-    # --- Docker (official repository) ---
+    # --- Docker (official repository, kept even though virtualization out) ---
     - docker-ce
     - docker-ce-cli
     - containerd.io
     - docker-buildx-plugin
     - docker-compose-plugin
 
-  # SAFE removals here: packages guaranteed present in the Bluefin/uBlue
-  # base, so `remove` never fails on a missing package. Every other
-  # confirmed removal lives in 02-removals.sh.
+    # --- Multimedia (light, user-requested) ---
+    - decibels
+    - kooha
+    - gimp
+    - inkscape
+
+    # --- Everyday GNOME apps (user-requested: calendar, weather, file-roller) ---
+    - gnome-calendar
+    - gnome-weather
+    - file-roller
+
+    # --- System ---
+    - earlyoom
+    - sbsigntools
+    - grubby
+    - hunspell-pt-BR
+    - tesseract
+    - tesseract-langpack-por
+    - inotify-tools
+    - icoutils
+
+    # --- Interface and themes ---
+    - starship
+    - morewaita-icon-theme
+    - adw-gtk3-theme
+    - resources
+
+    # --- Network and sharing ---
+    - tailscale
+
+    # --- GNOME integration ---
+    - grilo-plugins
+    - gnome-shell-extension-gsconnect
+
+# Removals live at the top level (current dnf module schema); the
+# original dev-only file nested them under install.remove (old schema).
 remove:
   packages:
-    - fish                     # alternative shell (bash only)
-    - zsh                      # alternative shell (bash only)
-    - htop                     # replaced by btop (hidden from menu)
-    - vim                      # replaced by nano (hidden from menu)
-                               # NOTE: removes only the 'vim' package; vim-minimal
-                               # (Fedora base) stays if something depends on it.
-    # firefox-langpacks does NOT go here: the Bluefin base already excludes
-    # it and rpm-ostree aborts the build when removing a missing package
-    # (seen in CI).
-    - borgbackup               # duplicate backup — restic chosen instead
-
-  # ---------------------------------------------------------------------------
-  # EXTRA REMOVAL SUGGESTIONS (NOT applied — uncomment after testing)
-  # See rationale in iso/REMOVALS.md. Do not uncomment without reading the warnings.
-  # Decided NOT to remove: gnome-calendar, gnome-weather, gnome-clocks,
-  # deja-dup, document-scanner, Active Directory packages (adcli,
-  # krb5-workstation, sssd-*, oddjob-mkhomedir, autofs, samba-winbind-*),
-  # intel-vaapi-driver/intel-media-driver (Fortnite), igt-gpu-tools.
-  # Asian fonts/input already removed via 02-removals.sh.
-  # ---------------------------------------------------------------------------
-  # remove:
-  #   - gnome-tour             # welcome tour (first use)
-  #   - bcache-tools           # bcache (niche, unused)
-  #   - cryfs                  # folder encryption (niche)
-  #   - fuse-encfs             # legacy EncFS (niche)
-  #   - davfs2                 # WebDAV (niche)
-  #   - usbip                  # USB over IP (niche)
-  #   - waypipe                # Wayland proxy (niche)
-  #   - evtest                 # input device test (niche)
-  #   - foo2zjs                # specific printer driver
-  #   - printer-driver-brlaser # specific Brother laser driver
+    - fish
+    - zsh
+    - htop
+    - vim
+    - borgbackup
