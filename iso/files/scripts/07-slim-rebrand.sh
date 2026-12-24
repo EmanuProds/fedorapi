@@ -106,11 +106,10 @@ for f in /usr/share/ublue-os/motd/template.md \
          /usr/share/ublue-os/motd/tips/*.md; do
   [ -f "$f" ] || continue
   # "Bluefin" -> "FedoraPI Slim" covers the welcome line and the
-  # "[Ask Bluefin]" label; the cli row becomes `ujust ublue-cli`.
+  # "[Ask Bluefin]" label; the cli row keeps the upstream default
+  # `ujust bluefin-cli` (parity with 18-rebrand.sh).
   sed -i \
     -e 's/Ask Bluefin/Ask FedoraPI/' \
-    -e 's/ujust bluefin-cli/ujust ublue-cli/' \
-    -e 's/ujust fedorapi-cli/ujust ublue-cli/' \
     -e '/\[Documentation\](/d' \
     -e 's/Bluefin/FedoraPI Slim/g' \
     -e 's|https://issues.projectbluefin.io|https://github.com/EmanuProds/fedorapi/issues|' \
@@ -121,16 +120,6 @@ for f in /usr/share/ublue-os/motd/template.md \
 done
 if [ -f /usr/share/ublue-os/motd/template.md ]; then
   echo "motd first line: $(head -n 1 /usr/share/ublue-os/motd/template.md)"
-fi
-
-# Terminal bling prompt texts -> ublue-cli (parity with 18-rebrand.sh).
-for f in /usr/share/ublue-os/bling/env.sh \
-         /usr/share/ublue-os/bluefin-cli/env.sh; do
-  [ -f "$f" ] && sed -i 's/bluefin-cli/ublue-cli/g' "$f"
-done
-if [ -f /usr/share/ublue-os/just/system.just ]; then
-  sed -i 's/Bluefin-CLI/ublue-cli/g; s/bluefin-cli/ublue-cli/g' \
-    /usr/share/ublue-os/just/system.just
 fi
 
 # Compile dconf databases incl. the GDM one (parity with 18-rebrand.sh).

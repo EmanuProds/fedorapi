@@ -6690,6 +6690,5 @@ alias setup-waydroid := configure-waydroid
 [private]
 alias toggle-global-fsr4 := global-fsr4
 
-# fedorapi branding: the MOTD advertises `ujust ublue-cli`; upstream's
-# recipe is named bluefin-cli (this alias keeps the original working too).
-alias ublue-cli := bluefin-cli
+# (No cli alias: stock upstream naming `ujust bluefin-cli` everywhere,
+# per owner request 2026-12-24; the MOTD row is the untouched default.)
