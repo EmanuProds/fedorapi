@@ -186,6 +186,12 @@ features_page:
     enabled: true
   bluefin_cli_group:
     enabled: true
+tweaks_page:
+  tweaks_group:
+    enabled: true
+gaming_page:
+  gaming_group:
+    enabled: true
 agents_page:
   agents_group:
     enabled: false

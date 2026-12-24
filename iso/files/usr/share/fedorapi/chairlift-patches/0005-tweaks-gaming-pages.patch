@@ -1,0 +1,488 @@
+diff --git a/internal/config/config.go b/internal/config/config.go
+index d756bcb..fa17ba7 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -18,6 +18,10 @@ type Config struct {
+ 	HardwarePage     PageConfig `yaml:"hardware_page"`
+ 	LiveryPage       PageConfig `yaml:"livery_page"`
+ 	HelpPage         PageConfig `yaml:"help_page"`
++	// FedoraPI fork: Tweaks and Gaming primaries (config-gated like
++	// every other page; absent from upstream defaults).
++	TweaksPage PageConfig `yaml:"tweaks_page"`
++	GamingPage PageConfig `yaml:"gaming_page"`
+ }
+ 
+ // PageConfig represents configuration for a single page
+@@ -75,6 +79,8 @@ type rawConfig struct {
+ 	HardwarePage     rawPageConfig `yaml:"hardware_page"`
+ 	LiveryPage       rawPageConfig `yaml:"livery_page"`
+ 	HelpPage         rawPageConfig `yaml:"help_page"`
++	TweaksPage       rawPageConfig `yaml:"tweaks_page"`
++	GamingPage       rawPageConfig `yaml:"gaming_page"`
+ }
+ 
+ // rawPageConfig mirrors PageConfig for YAML parsing.
+@@ -208,6 +214,8 @@ func configPages(cfg *Config) []PageConfig {
+ 		cfg.HardwarePage,
+ 		cfg.LiveryPage,
+ 		cfg.HelpPage,
++		cfg.TweaksPage,
++		cfg.GamingPage,
+ 	}
+ }
+ 
+@@ -257,6 +265,8 @@ func mergeConfig(def *Config, raw *rawConfig) *Config {
+ 		HardwarePage:     mergePage(def.HardwarePage, raw.HardwarePage),
+ 		LiveryPage:       mergePage(def.LiveryPage, raw.LiveryPage),
+ 		HelpPage:         mergePage(def.HelpPage, raw.HelpPage),
++		TweaksPage:       mergePage(def.TweaksPage, raw.TweaksPage),
++		GamingPage:       mergePage(def.GamingPage, raw.GamingPage),
+ 	}
+ }
+ 
+@@ -424,6 +434,12 @@ func defaultConfig() *Config {
+ 			"livery_foundation_group": GroupConfig{Enabled: true},
+ 			"livery_dock_group":       GroupConfig{Enabled: true},
+ 		},
++		TweaksPage: PageConfig{
++			"tweaks_group": GroupConfig{Enabled: true},
++		},
++		GamingPage: PageConfig{
++			"gaming_group": GroupConfig{Enabled: true},
++		},
+ 		HelpPage: PageConfig{
+ 			"help_resources_group": GroupConfig{
+ 				Enabled: true,
+@@ -455,6 +471,10 @@ func (c *Config) IsGroupEnabled(pageName, groupName string) bool {
+ 		page = c.LiveryPage
+ 	case "help_page":
+ 		page = c.HelpPage
++	case "tweaks_page":
++		page = c.TweaksPage
++	case "gaming_page":
++		page = c.GamingPage
+ 	default:
+ 		return true
+ 	}
+@@ -494,6 +514,10 @@ func (c *Config) pageConfig(pageName string) (PageConfig, bool) {
+ 		return c.LiveryPage, true
+ 	case "help_page":
+ 		return c.HelpPage, true
++	case "tweaks_page":
++		return c.TweaksPage, true
++	case "gaming_page":
++		return c.GamingPage, true
+ 	default:
+ 		return nil, false
+ 	}
+@@ -519,6 +543,10 @@ func (c *Config) GetGroupConfig(pageName, groupName string) *GroupConfig {
+ 		page = c.LiveryPage
+ 	case "help_page":
+ 		page = c.HelpPage
++	case "tweaks_page":
++		page = c.TweaksPage
++	case "gaming_page":
++		page = c.GamingPage
+ 	default:
+ 		return nil
+ 	}
+diff --git a/internal/config/config_test.go b/internal/config/config_test.go
+index 7221e5c..033b3e6 100644
+--- a/internal/config/config_test.go
++++ b/internal/config/config_test.go
+@@ -25,6 +25,8 @@ var pageNames = []string{
+ 	"hardware_page",
+ 	"livery_page",
+ 	"help_page",
++	"tweaks_page",
++	"gaming_page",
+ }
+ 
+ // pagesOf returns cfg's pages keyed by the same page-name strings
+@@ -39,6 +41,8 @@ func pagesOf(cfg *Config) map[string]PageConfig {
+ 		"hardware_page":     cfg.HardwarePage,
+ 		"livery_page":       cfg.LiveryPage,
+ 		"help_page":         cfg.HelpPage,
++		"tweaks_page":       cfg.TweaksPage,
++		"gaming_page":       cfg.GamingPage,
+ 	}
+ }
+ 
+diff --git a/internal/developerapps/gaming.go b/internal/developerapps/gaming.go
+new file mode 100644
+index 0000000..027c16b
+--- /dev/null
++++ b/internal/developerapps/gaming.go
+@@ -0,0 +1,27 @@
++package developerapps
++
++// CatalogGaming is the FedoraPI fork's launcher catalog for the Gaming
++// page (full image only; the config keeps the page off the slim variant).
++// Steam ships as the terra RPM in the image; Epic is reached through the
++// Heroic Flatpak instead of the native launcher fork. Detection and
++// installation reuse the Developer page machinery (Inspect/Install).
++func CatalogGaming() []App {
++	return []App{
++		{
++			ID: "steam", Name: "Steam", Description: "Game library and store (ships in the image)",
++			Source: Rpm, Package: "steam", Architectures: []string{"amd64"},
++		},
++		{
++			ID: "heroic", Name: "Heroic Games Launcher", Description: "Epic, GOG and Amazon games in one launcher",
++			Source: Flatpak, Package: "com.heroicgameslauncher.hgl", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "lutris", Name: "Lutris", Description: "Open gaming platform for Linux",
++			Source: Flatpak, Package: "net.lutris.Lutris", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "protonplus", Name: "ProtonPlus", Description: "Manage Proton builds for Steam and Lutris",
++			Source: Flatpak, Package: "com.vysp3r.ProtonPlus", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++	}
++}
+diff --git a/internal/navigation/navigation.go b/internal/navigation/navigation.go
+index 115f9c5..6724741 100644
+--- a/internal/navigation/navigation.go
++++ b/internal/navigation/navigation.go
+@@ -214,6 +214,22 @@ var routes = []Item{
+ 			"reset_group",
+ 		),
+ 	},
++	{
++		// FedoraPI fork: Tweaks (just-recipe switches) and Gaming
++		// (launcher status/install; full image only via config).
++		Name:  "tweaks",
++		Title: "Tweaks",
++		Icon:  "emblem-system-symbolic",
++		Kind:  KindPrimary,
++		Refs:  refsOn("tweaks_page", "tweaks_group"),
++	},
++	{
++		Name:  "gaming",
++		Title: "Gaming",
++		Icon:  "applications-games-symbolic",
++		Kind:  KindPrimary,
++		Refs:  refsOn("gaming_page", "gaming_group"),
++	},
+ 	{
+ 		Name:       "help",
+ 		Title:      "Help",
+diff --git a/internal/navigation/navigation_test.go b/internal/navigation/navigation_test.go
+index 210afe3..af9b5dd 100644
+--- a/internal/navigation/navigation_test.go
++++ b/internal/navigation/navigation_test.go
+@@ -203,7 +203,9 @@ func TestPageMetadataCoversEveryBuilderBackedGroup(t *testing.T) {
+ 			"maintenance_freespace_group",
+ 			"reset_group",
+ 		),
+-		"help": refsOn("help_page", "help_resources_group"),
++		"tweaks": refsOn("tweaks_page", "tweaks_group"),
++		"gaming": refsOn("gaming_page", "gaming_group"),
++		"help":   refsOn("help_page", "help_resources_group"),
+ 	}
+ 
+ 	items := Items()
+diff --git a/internal/views/gaming_page.go b/internal/views/gaming_page.go
+new file mode 100644
+index 0000000..1870700
+--- /dev/null
++++ b/internal/views/gaming_page.go
+@@ -0,0 +1,125 @@
++package views
++
++// FedoraPI fork: the Gaming page is a status/install surface for game
++// launchers. It deliberately does NOT switch system images (that is the
++// upstream Game Mode, hidden by config on FedoraPI).
++
++import (
++	sgtk "github.com/frostyard/snowkit/gtk"
++
++	"codeberg.org/puregotk/puregotk/v4/adw"
++	"codeberg.org/puregotk/puregotk/v4/gtk"
++
++	"github.com/projectbluefin/chairlift/internal/developerapps"
++)
++
++type gamingAppRow struct {
++	app    developerapps.App
++	row    *adw.ActionRow
++	button *gtk.Button
++	status developerapps.Status
++}
++
++type gamingView struct {
++	rows       []*gamingAppRow
++	buttons    buttonRoute
++	installing bool // GTK-thread only; passive reads stand aside during a mutation.
++}
++
++func (uh *UserHome) buildGamingPage() {
++	page := uh.gamingPrefsPage
++	if page == nil {
++		return
++	}
++	if !uh.groupEnabled("gaming_page", "gaming_group") {
++		return
++	}
++
++	group := adw.NewPreferencesGroup()
++	group.SetTitle("Gaming")
++	group.SetDescription("Game launchers for this computer.")
++	page.Add(group)
++
++	view := &gamingView{}
++	uh.gamingView = view
++
++	for _, app := range developerapps.CatalogGaming() {
++		row := adw.NewActionRow()
++		row.SetUseMarkup(false)
++		row.SetTitle(app.Name)
++		row.SetSubtitle(app.Description)
++		button := gtk.NewButtonWithLabel("Checking…")
++		button.SetValign(gtk.AlignCenterValue)
++		button.SetSensitive(false)
++		row.AddSuffix(&button.Widget)
++		item := &gamingAppRow{app: app, row: row, button: button}
++		view.rows = append(view.rows, item)
++		view.buttons.connect(button, func(gtk.Button) { uh.installGamingApp(view, item) })
++		group.Add(&row.Widget)
++	}
++	uh.refreshGamingApps()
++}
++
++func (uh *UserHome) renderGamingApp(item *gamingAppRow) {
++	text := item.app.Description
++	switch {
++	case item.status.Installed:
++		item.button.SetLabel("Installed")
++	case item.status.Err != nil:
++		item.button.SetLabel("Retry")
++		text += " · Couldn't check installed status."
++	case !item.status.Available:
++		item.button.SetLabel("Unavailable")
++		text += " · " + item.status.Reason
++	default:
++		item.button.SetLabel("Install")
++	}
++	item.row.SetSubtitle(text)
++	item.button.SetSensitive(!uh.gamingView.installing && !item.status.Installed && (item.status.Available || item.status.Err != nil))
++}
++
++func (uh *UserHome) refreshGamingApps() {
++	view := uh.gamingView
++	if view == nil || view.installing {
++		return
++	}
++	apps := make([]developerapps.App, len(view.rows))
++	for i, item := range view.rows {
++		apps[i] = item.app
++	}
++	go func() {
++		states := developerapps.Inspect(apps)
++		sgtk.RunOnMainThread(func() {
++			if view.installing {
++				return
++			}
++			for i, item := range view.rows {
++				item.status = states[i]
++				uh.renderGamingApp(item)
++			}
++		})
++	}()
++}
++
++func (uh *UserHome) installGamingApp(view *gamingView, item *gamingAppRow) {
++	if view.installing {
++		return
++	}
++	if item.status.Err != nil {
++		uh.refreshGamingApps()
++		return
++	}
++	view.installing = true
++	item.button.SetSensitive(false)
++	item.button.SetLabel("Installing…")
++	go func() {
++		_, err := developerapps.Install(item.app)
++		sgtk.RunOnMainThread(func() {
++			view.installing = false
++			if err != nil {
++				uh.toastAdder.ShowErrorToast("Couldn't install " + item.app.Name + ". Try again.")
++			}
++			uh.refreshGamingApps()
++		})
++	}()
++}
+diff --git a/internal/views/tweaks_page.go b/internal/views/tweaks_page.go
+new file mode 100644
+index 0000000..e61544a
+--- /dev/null
++++ b/internal/views/tweaks_page.go
+@@ -0,0 +1,107 @@
++package views
++
++// FedoraPI fork: the Tweaks page surfaces a tiny curated set of switches
++// backed by the project's own just recipes / gsettings, mirroring the
++// Desktop Integrations pattern (user-session actions, no privilege).
++
++import (
++	"context"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"time"
++
++	sgtk "github.com/frostyard/snowkit/gtk"
++
++	"codeberg.org/puregotk/puregotk/v4/adw"
++)
++
++// userMotdHiddenPath mirrors toggle-user-motd in default.just.
++func userMotdHiddenPath() string {
++	home, err := os.UserHomeDir()
++	if err != nil {
++		return ""
++	}
++	return filepath.Join(home, ".config", "no-show-user-motd")
++}
++
++func motdBannerShown() bool {
++	p := userMotdHiddenPath()
++	if p == "" {
++		return true
++	}
++	_, err := os.Stat(p)
++	return os.IsNotExist(err)
++}
++
++func weekdayShown() bool {
++	out, err := exec.Command("gsettings", "get", "org.gnome.desktop.interface", "clock-show-weekday").Output()
++	if err != nil {
++		return false
++	}
++	return strings.TrimSpace(string(out)) == "true"
++}
++
++func runTweakCommand(name string, args ...string) error {
++	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
++	defer cancel()
++	return exec.CommandContext(ctx, name, args...).Run()
++}
++
++func (uh *UserHome) buildTweaksPage() {
++	page := uh.tweaksPrefsPage
++	if page == nil {
++		return
++	}
++	if !uh.groupEnabled("tweaks_page", "tweaks_group") {
++		return
++	}
++
++	group := adw.NewPreferencesGroup()
++	group.SetTitle("Tweaks")
++	group.SetDescription("Small switches backed by FedoraPI's own recipes.")
++	page.Add(group)
++
++	// Terminal MOTD banner (ujust toggle-user-motd).
++	motdRow := adw.NewActionRow()
++	motdRow.SetTitle("Terminal MOTD Banner")
++	motdRow.SetSubtitle("Show the welcome banner when a terminal opens.")
++	var motdSwitch *guardedSwitch
++	motdSwitch = newGuardedSwitch(motdBannerShown(), func(on bool) {
++		go func() {
++			err := runTweakCommand("ujust", "toggle-user-motd")
++			sgtk.RunOnMainThread(func() {
++				if err != nil {
++					uh.toastAdder.ShowErrorToast("Couldn't change the MOTD banner. Try again.")
++				}
++				motdSwitch.set(motdBannerShown())
++			})
++		}()
++	})
++	motdRow.AddSuffix(&motdSwitch.widget.Widget)
++	group.Add(&motdRow.Widget)
++
++	// Weekday in the top-bar clock (dconf, same key the image defaults).
++	weekdayRow := adw.NewActionRow()
++	weekdayRow.SetTitle("Weekday in Clock")
++	weekdayRow.SetSubtitle("Show the weekday next to the time in the top bar.")
++	var weekdaySwitch *guardedSwitch
++	weekdaySwitch = newGuardedSwitch(weekdayShown(), func(on bool) {
++		go func() {
++			val := "false"
++			if on {
++				val = "true"
++			}
++			err := runTweakCommand("gsettings", "set", "org.gnome.desktop.interface", "clock-show-weekday", val)
++			sgtk.RunOnMainThread(func() {
++				if err != nil {
++					uh.toastAdder.ShowErrorToast("Couldn't change the clock setting. Try again.")
++				}
++				weekdaySwitch.set(weekdayShown())
++			})
++		}()
++	})
++	weekdayRow.AddSuffix(&weekdaySwitch.widget.Widget)
++	group.Add(&weekdayRow.Widget)
++}
+diff --git a/internal/views/views.go b/internal/views/views.go
+index f7acb39..a38ce55 100644
+--- a/internal/views/views.go
++++ b/internal/views/views.go
+@@ -61,6 +61,8 @@ type UserHome struct {
+ 	helpPage         *adw.ToolbarView
+ 	recoveryPage     *adw.ToolbarView // Powerwash detail, reached from Maintenance, not a sidebar page
+ 	developerPage    *adw.ToolbarView // Developer Mode detail, reached from Features, not a sidebar page
++	tweaksPage       *adw.ToolbarView // FedoraPI fork: just-recipe switches
++	gamingPage       *adw.ToolbarView // FedoraPI fork: game launchers (full image)
+ 
+ 	// PreferencesPages inside each ToolbarView - keep references to prevent GC
+ 	agentsPrefsPage       *adw.PreferencesPage
+@@ -73,6 +75,8 @@ type UserHome struct {
+ 	helpPrefsPage         *adw.PreferencesPage
+ 	recoveryPrefsPage     *adw.PreferencesPage
+ 	developerPrefsPage    *adw.PreferencesPage
++	tweaksPrefsPage       *adw.PreferencesPage
++	gamingPrefsPage       *adw.PreferencesPage
+ 	// The preferences page inside each createPage ToolbarView; it owns the
+ 	// scrolling, so it is what ScrollPageToTop resets.
+ 	pageContents map[*adw.ToolbarView]*adw.PreferencesPage
+@@ -254,6 +258,7 @@ type UserHome struct {
+ 	developerSetupActivity *setupActivity
+ 	developerEntryRow      *adw.ActionRow
+ 	developerApps          *developerAppsView
++	gamingView             *gamingView // FedoraPI fork: Gaming page state
+ 	gameModeRow            *adw.ActionRow
+ 	gameModeSwitch         *gtk.Switch
+ 	gameModeToggle         *guardedSwitch
+@@ -467,6 +472,8 @@ func New(cfg *config.Config, caps capability.Set, toastAdder ToastAdder, updates
+ 	uh.helpPage, uh.helpPrefsPage = uh.createPage()
+ 	uh.recoveryPage, uh.recoveryPrefsPage = uh.createRecoveryPage()
+ 	uh.developerPage, uh.developerPrefsPage = uh.createDeveloperPage()
++	uh.tweaksPage, uh.tweaksPrefsPage = uh.createPage()
++	uh.gamingPage, uh.gamingPrefsPage = uh.createPage()
+ 
+ 	// Build page content
+ 	uh.buildAgentsPage()
+@@ -483,6 +490,8 @@ func New(cfg *config.Config, caps capability.Set, toastAdder ToastAdder, updates
+ 	}
+ 	go uh.loadInitialStagedDeployment()
+ 	uh.buildDeveloperPage()
++	uh.buildTweaksPage()
++	uh.buildGamingPage()
+ 	log.Printf("views: all pages built in %s", time.Since(start))
+ 	return uh
+ }
+@@ -558,6 +567,10 @@ func (uh *UserHome) GetPage(name string) *adw.ToolbarView {
+ 		return uh.helpPage
+ 	case "developer":
+ 		return uh.developerPage
++	case "tweaks":
++		return uh.tweaksPage
++	case "gaming":
++		return uh.gamingPage
+ 	default:
+ 		return nil
+ 	}

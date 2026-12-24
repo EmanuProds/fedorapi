@@ -1,0 +1,206 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+index 3e25bbd..ac6d363 100644
+--- a/internal/developerapps/catalog.go
++++ b/internal/developerapps/catalog.go
+@@ -1,18 +1,18 @@
+ package developerapps
+ 
+-// Catalog returns the explicitly selected Linux packages. Homebrew entries use
+-// ublue-os only; Flatpak exceptions use their verified system remote. Toolbox
+-// covers the JetBrains family without duplicating individual IDE rows.
+-//
+-// Sources: ublue-os/homebrew-tap/Casks; flatpark/flatpark/registry;
+-// flathub/dev.lapce.lapce and dev.zed.Zed. Sublime is intentionally excluded
+-// until ublue-os ships a Linux cask; Homebrew's upstream sublime-text cask is
+-// macOS-only.
++// Catalog returns the FedoraPI developer stack (fork): editors that ship
++// in the image as RPMs (detected, never installed from here) plus the two
++// Homebrew-tap editors as opt-in installs. Upstream Lapce/Cursor/JetBrains/
++// Antigravity rows were dropped in the fork.
+ func Catalog() []App {
+ 	return []App{
+ 		{
+-			ID: "lapce", Name: "Lapce", Description: "Lightning-fast code editor written in Rust",
+-			Source: Flatpak, Package: "dev.lapce.lapce", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++			ID: "zed", Name: "Zed", Description: "Code editor built for collaboration (ships in the image)",
++			Source: Rpm, Package: "zed", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "opencode", Name: "OpenCode", Description: "AI coding agent, CLI + Desktop (ships in the image)",
++			Source: Rpm, Package: "opencode", Architectures: []string{"amd64", "arm64"},
+ 		},
+ 		{
+ 			ID: "vscode", Name: "Visual Studio Code", Description: "Microsoft's extensible code editor",
+@@ -22,21 +22,5 @@ func Catalog() []App {
+ 			ID: "vscodium", Name: "VSCodium", Description: "Community-built distribution of VS Code",
+ 			Source: Homebrew, Package: "ublue-os/tap/vscodium-linux", Architectures: []string{"amd64", "arm64"},
+ 		},
+-		{
+-			ID: "cursor", Name: "Grok Build", Description: "Agentic code editor",
+-			Source: Flatpak, Package: "co.anysphere.cursor", Remote: "flatpark", Architectures: []string{"amd64", "arm64"},
+-		},
+-		{
+-			ID: "jetbrains-toolbox", Name: "JetBrains Toolbox", Description: "Install and manage JetBrains IDEs",
+-			Source: Homebrew, Package: "ublue-os/tap/jetbrains-toolbox-linux", Architectures: []string{"amd64"},
+-		},
+-		{
+-			ID: "antigravity", Name: "Antigravity", Description: "Google's agentic development environment",
+-			Source: Flatpak, Package: "com.google.Antigravity", Remote: "flatpark", Architectures: []string{"amd64"},
+-		},
+-		{
+-			ID: "zed", Name: "Zed", Description: "Code editor built for collaboration",
+-			Source: Flatpak, Package: "dev.zed.Zed", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
+-		},
+ 	}
+ }
+diff --git a/internal/developerapps/developerapps.go b/internal/developerapps/developerapps.go
+index d5bb274..921ed41 100644
+--- a/internal/developerapps/developerapps.go
++++ b/internal/developerapps/developerapps.go
+@@ -22,6 +22,9 @@ type Source string
+ const (
+ 	Homebrew Source = "Homebrew"
+ 	Flatpak  Source = "Flatpak"
++	// Rpm entries are detected only: the image ships them, ChairLift
++	// never installs RPMs itself (FedoraPI fork).
++	Rpm Source = "RPM"
+ )
+ 
+ // App identifies one native row and its explicitly selected package source.
+@@ -48,13 +51,30 @@ type Status struct {
+ // installed copy; a missing system remote does not invalidate an existing app.
+ func Inspect(apps []App) []Status {
+ 	states := make([]Status, len(apps))
+-	var needBrew, needFlatpak bool
++	var needBrew, needFlatpak, needRpm bool
+ 	for _, app := range apps {
+ 		if len(app.Architectures) != 0 && !slices.Contains(app.Architectures, runtime.GOARCH) {
+ 			continue
+ 		}
+ 		needBrew = needBrew || app.Source == Homebrew
+ 		needFlatpak = needFlatpak || app.Source == Flatpak
++		needRpm = needRpm || app.Source == Rpm
++	}
++	rpmInstalled := map[string]bool{}
++	rpmErr := error(nil)
++	if needRpm {
++		if _, err := exec.LookPath("rpm"); err != nil {
++			rpmErr = err
++		} else {
++			for _, app := range apps {
++				if app.Source != Rpm {
++					continue
++				}
++				if exec.Command("rpm", "-q", "--quiet", app.Package).Run() == nil {
++					rpmInstalled[app.Package] = true
++				}
++			}
++		}
+ 	}
+ 	var casks []homebrew.Package
+ 	var brewErr, userErr, systemErr, remoteErr error
+@@ -116,6 +136,17 @@ func Inspect(apps []App) []Status {
+ 			if state.Err == nil && !state.Available {
+ 				state.Reason = fmt.Sprintf("Requires the %s software source.", app.Remote)
+ 			}
++		case Rpm:
++			if rpmErr != nil {
++				state.Reason = "RPM is not available."
++				continue
++			}
++			if rpmInstalled[app.Package] {
++				state.Installed = true
++				state.Available = true
++			} else {
++				state.Reason = "Ships with FedoraPI images."
++			}
+ 		default:
+ 			state.Reason = "Unsupported package source."
+ 		}
+diff --git a/internal/developerapps/developerapps_test.go b/internal/developerapps/developerapps_test.go
+index e9b35d5..acbefc3 100644
+--- a/internal/developerapps/developerapps_test.go
++++ b/internal/developerapps/developerapps_test.go
+@@ -21,63 +21,16 @@ func packageCommands(t *testing.T, brew, flatpak string) string {
+ 	return dir
+ }
+ 
+-func TestCatalogStartsWithLapce(t *testing.T) {
++func TestCatalogStartsWithZedRPM(t *testing.T) {
+ 	app := Catalog()[0]
+-	if app.ID != "lapce" || app.Name != "Lapce" || app.Source != Flatpak || app.Package != "dev.lapce.lapce" || app.Remote != "flathub" {
+-		t.Fatalf("first catalog entry = %+v, want Lapce from Flathub", app)
++	if app.ID != "zed" || app.Name != "Zed" || app.Source != Rpm || app.Package != "zed" {
++		t.Fatalf("first catalog entry = %+v, want Zed from RPM", app)
+ 	}
+ 	if len(app.Architectures) != 2 || app.Architectures[0] != "amd64" || app.Architectures[1] != "arm64" {
+-		t.Fatalf("Lapce architectures = %v, want amd64 and arm64", app.Architectures)
++		t.Fatalf("Zed architectures = %v, want amd64 and arm64", app.Architectures)
+ 	}
+ }
+ 
+-func TestCatalogPresentsGrokBuildForCursorPackage(t *testing.T) {
+-	var found *App
+-	for _, entry := range Catalog() {
+-		if entry.Name == "Cursor" {
+-			t.Fatalf("catalog still presents legacy display name Cursor: %+v", entry)
+-		}
+-		if entry.Package == "co.anysphere.cursor" {
+-			app := entry
+-			found = &app
+-		}
+-	}
+-	if found == nil {
+-		t.Fatal("catalog does not include co.anysphere.cursor")
+-	}
+-	if found.Name != "Grok Build" || found.Source != Flatpak || found.Remote != "flatpark" {
+-		t.Fatalf("co.anysphere.cursor catalog entry = %+v, want Grok Build from FlatPark", *found)
+-	}
+-	if len(found.Architectures) != 2 || found.Architectures[0] != "amd64" || found.Architectures[1] != "arm64" {
+-		t.Fatalf("Grok Build architectures = %v, want amd64 and arm64", found.Architectures)
+-	}
+-
+-	packageCommands(t, "exit 7", `case "$*" in
+-'--version') exit 0 ;;
+-'list --user --app --columns=name,application,version,branch') exit 0 ;;
+-'list --system --app --columns=name,application,version,branch') printf 'Cursor\tco.anysphere.cursor\t1.0\tstable\n' ;;
+-'remotes --system --columns=name,options') printf 'flathub\tsystem\n' ;;
+-*) exit 9 ;;
+-esac
+-`)
+-	status := Inspect([]App{*found})[0]
+-	if status.Err != nil || !status.Installed || !status.Available {
+-		t.Fatalf("installed co.anysphere.cursor status for Grok Build = %+v, want installed and available", status)
+-	}
+-
+-	packageCommands(t, "exit 7", `case "$*" in
+-'--version') exit 0 ;;
+-'list --user --app --columns=name,application,version,branch') exit 7 ;;
+-'list --system --app --columns=name,application,version,branch') exit 0 ;;
+-'remotes --system --columns=name,options') printf 'flatpark\tsystem\n' ;;
+-*) exit 9 ;;
+-esac
+-`)
+-	failed, err := Install(*found)
+-	if err == nil || failed.Installed || failed.Available {
+-		t.Fatalf("failed inventory for Grok Build: status=%+v err=%v", failed, err)
+-	}
+-}
+ 
+ func TestExistingFlatpakInEitherScopeDoesNotRequireRemote(t *testing.T) {
+ 	packageCommands(t, "exit 7", `case "$*" in
+diff --git a/internal/views/developer_tools.go b/internal/views/developer_tools.go
+index a1ee16c..3d66dae 100644
+--- a/internal/views/developer_tools.go
++++ b/internal/views/developer_tools.go
+@@ -63,8 +63,9 @@ func (uh *UserHome) buildDeveloperOptions(group *adw.PreferencesGroup, status ub
+ 		uh.wslBackend = devtools.BackendNSL
+ 	}
+ 
++	// FedoraPI fork: the WSL Mode row is dropped (no WSL backend here);
++	// Docker detection already reads the RPM docker service via systemctl.
+ 	for _, choice := range []struct{ kind, title string }{
+-		{"wsl", "WSL Mode"},
+ 		{"docker", "Docker"},
+ 	} {
+ 		item := &developerOptionRow{kind: choice.kind, row: adw.NewExpanderRow(), spinner: newActivitySpinner()}

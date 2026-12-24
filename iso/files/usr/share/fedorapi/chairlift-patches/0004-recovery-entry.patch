@@ -1,0 +1,42 @@
+diff --git a/internal/views/maintenance_page.go b/internal/views/maintenance_page.go
+index c1a666c..80e7a64 100644
+--- a/internal/views/maintenance_page.go
++++ b/internal/views/maintenance_page.go
+@@ -60,9 +60,9 @@ func (uh *UserHome) buildMaintenancePage() {
+ 	// asynchronous rollback check settles.
+ 	if uh.recoveryProvidersAvailable() {
+ 		recoveryGroup := adw.NewPreferencesGroup()
+-		recoveryGroup.SetTitle("Powerwash")
++		recoveryGroup.SetTitle("Recovery")
+ 		recoveryRow := adw.NewActionRow()
+-		recoveryRow.SetTitle("Powerwash")
++		recoveryRow.SetTitle("Recovery")
+ 		uh.recoveryEntryRow = recoveryRow
+ 		recoveryRow.SetActivatable(true)
+ 		icon := gtk.NewImageFromIconName("go-next-symbolic")
+diff --git a/internal/views/recovery.go b/internal/views/recovery.go
+index f0f6898..28f0c59 100644
+--- a/internal/views/recovery.go
++++ b/internal/views/recovery.go
+@@ -78,7 +78,7 @@ func (uh *UserHome) buildRecoveryPage() {
+ 		return
+ 	}
+ 
+-	page.SetTitle("Powerwash")
++	page.SetTitle("Recovery")
+ 	// The reset rows (built by buildMaintenancePage when reset_group is on)
+ 	// carry their own description; without them the page says why, so the
+ 	// destination's name does not send the user hunting for a reset.
+diff --git a/internal/views/reset.go b/internal/views/reset.go
+index 82ea087..4e7e927 100644
+--- a/internal/views/reset.go
++++ b/internal/views/reset.go
+@@ -56,7 +56,7 @@ const (
+ // of them.
+ func (uh *UserHome) buildResetGroup(page *adw.PreferencesPage) {
+ 	group := adw.NewPreferencesGroup()
+-	group.SetTitle("Powerwash")
++	group.SetTitle("Reset")
+ 	group.SetDescription("Recovery actions. These can't be undone.")
+ 
+ 	powerwashRow := adw.NewActionRow()
