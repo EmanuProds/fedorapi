@@ -53,23 +53,30 @@ def text_image(w_target, color):
     bd = ImageDraw.Draw(big)
     f2 = ImageFont.truetype(FONT, int(400 * scale))
     f2.set_variation_by_name('Bold')
-    bd.text((4 - bbox[0] * scale, 4 - bbox[1] * scale), 'FedoraPI', font=f2, fill=(*color, 255))
+    # Slight stroke: a touch heavier letters (owner request 2026-12-24,
+    # the thin strokes read fragile at About/GDM sizes).
+    bd.text((4 - bbox[0] * scale, 4 - bbox[1] * scale), 'FedoraPI', font=f2,
+            fill=(*color, 255), stroke_width=max(1, int(f2.size * 0.02)),
+            stroke_fill=(*color, 255))
     return big.crop(big.getbbox())
 
 
 def lockup(canvas_w, canvas_h, color):
     """Icon left + FedoraPI text, centered composition on a transparent canvas."""
     img = Image.new('RGBA', (canvas_w, canvas_h), (0, 0, 0, 0))
-    icon_h = int(canvas_h * 0.88)
+    icon_h = int(canvas_h * 0.84)
     icon = mark_rgba(icon_h, color)
     gap = int(canvas_h * 0.14)
-    text_w = canvas_w - icon_h - gap - int(canvas_h * 0.06)
+    margin = int(canvas_h * 0.10)
+    text_w = canvas_w - icon_h - gap - 2 * margin
     text = text_image(text_w, color)
-    # scale text height to sit optically with the icon (cap height ~42% of canvas)
-    th_target = int(canvas_h * 0.46)
-    if text.height != th_target:
-        nw = int(text.width * th_target / text.height)
-        text = text.resize((nw, th_target), Image.LANCZOS)
+    # Fit text INSIDE its box (width-bound): an earlier version scaled by
+    # height only, overflowed the canvas and clipped the final "I" (and
+    # pushed the icon off the left edge) in About/GDM.
+    th_target = int(canvas_h * 0.52)
+    scale = min(text_w / text.width, th_target / text.height)
+    if scale != 1.0:
+        text = text.resize((max(1, int(text.width * scale)), max(1, int(text.height * scale))), Image.LANCZOS)
     total_w = icon.width + gap + text.width
     x0 = (canvas_w - total_w) // 2
     y_icon = (canvas_h - icon.height) // 2
@@ -127,12 +134,14 @@ def main():
     tw0, th0 = float(tvb.group(3)), float(tvb.group(4))
 
     TW, TH = 132.291, 63.499
-    icon_h = TH * 0.80
+    # Bigger presence in the Chairlift header (owner request 2026-12-24):
+    # fill ~98% of the width and ~94% of the height of the viewBox.
+    icon_h = TH * 0.90
     gap = TH * 0.16
-    text_h = TH * 0.42
+    text_h = TH * 0.48
     text_w = tw0 * (text_h / th0)
     total = icon_h + gap + text_w
-    scale = min(1.0, (TW * 0.94) / total)
+    scale = min((TW * 0.98) / total, (TH * 0.94) / icon_h)
     icon_h, gap, text_h, text_w = icon_h * scale, gap * scale, text_h * scale, text_w * scale
     x0 = (TW - (icon_h + gap + text_w)) / 2
     y_icon = (TH - icon_h) / 2

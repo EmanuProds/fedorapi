@@ -133,6 +133,9 @@ if [ -f /usr/share/ublue-os/just/system.just ]; then
     /usr/share/ublue-os/just/system.just
 fi
 
+# Compile dconf databases incl. the GDM one (parity with 18-rebrand.sh).
+command -v dconf >/dev/null 2>&1 && dconf update || true
+
 # MOTD image line: exact booted image (same block as 18-rebrand.sh;
 # env.sh is shared by both variants).
 MOTD_ENV=/usr/share/ublue-os/motd/env.sh

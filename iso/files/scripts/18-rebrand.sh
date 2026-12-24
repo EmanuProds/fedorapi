@@ -174,6 +174,10 @@ if [ -f /usr/share/ublue-os/just/system.just ]; then
     /usr/share/ublue-os/just/system.just
 fi
 
+# Compile dconf databases (including the GDM one from gdm.d/01-fedorapi-gdm,
+# which mirrors the session clock setting on the login screen).
+command -v dconf >/dev/null 2>&1 && dconf update || true
+
 # MOTD image line: show the EXACT booted image. env.sh reads the static
 # image-info.json (tag "stable" even on a develop build); the ostree=
 # kernel arg points at the booted deployment, whose .origin carries the

@@ -1,0 +1,5 @@
+# FedoraPI GDM defaults: mirror the user session settings (owner rule,
+# 2026-12-24): no weekday in the login clock. Display scale (125%) is
+# synced separately via monitors.xml (see tmpfiles.d/fedorapi.conf).
+[org/gnome/desktop/interface]
+clock-show-weekday=false
