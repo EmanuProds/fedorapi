@@ -97,8 +97,11 @@ jobs:
           # step, which writes a file the build needs to see).
           skip_checkout: true
           push: ${{ github.event_name != 'pull_request' }}
-          # Reuse unchanged image layers across builds (faster iteration)
-          use_cache: true
+          # Cache disabled (2026-12-25): the cached files-module layer does
+          # not invalidate when iso/files content changes, so a branding-only
+          # commit published an image with layers identical to the previous
+          # build - ChairLift then (correctly) reported "up to date".
+          use_cache: false
           # The generated Containerfile uses a "stage-modules" stage
           # that the CLI creates as a local tag; this only works with
           # the podman driver (with docker-container the buildkit tries
