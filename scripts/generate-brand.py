@@ -207,11 +207,14 @@ def main():
     # losslessly at any display size, including 125% scaling.
     # Colored (light) surfaces use the ublue-mini gradient tile; white variants
     # keep the flat symbolic mark (owner: "sem ser os brancos").
-    write_text(lockup_svg('#3550EC', 558, 160, 0.84, 0.52, 0.96, 0.92, 558, tile=True),
+    # Intrinsic width/height are the display size in GNOME Settings About
+    # and GDM, so keep the pre-vector raster sizes (owner request 2026-12-25:
+    # 558/1024 read as "extremely large"); the vector still scales losslessly.
+    write_text(lockup_svg('#3550EC', 558, 160, 0.84, 0.52, 0.96, 0.92, 279, tile=True),
                f'{pix}/fedora_logo_med.png')
-    write_text(lockup_svg('#ffffff', 558, 160, 0.84, 0.52, 0.96, 0.92, 558),
+    write_text(lockup_svg('#ffffff', 558, 160, 0.84, 0.52, 0.96, 0.92, 279),
                f'{pix}/fedora_whitelogo_med.png')
-    gdm_svg = lockup_svg('#ffffff', 1024, 294, 0.84, 0.52, 0.96, 0.92, 1024)
+    gdm_svg = lockup_svg('#ffffff', 1024, 294, 0.84, 0.52, 0.96, 0.92, 149)
     write_text(gdm_svg, f'{pix}/fedora-gdm-logo.png')
     write_text(gdm_svg, f'{pix}/fedora-gdm-logo.svg')
 
