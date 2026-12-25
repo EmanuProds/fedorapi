@@ -1,0 +1,394 @@
+diff --git a/internal/bootc/bootc.go b/internal/bootc/bootc.go
+index c8d0bc4..0defa9f 100644
+--- a/internal/bootc/bootc.go
++++ b/internal/bootc/bootc.go
+@@ -16,6 +16,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"os/exec"
++	"strings"
+ 	"sync"
+ 	"time"
+ 
+@@ -96,6 +97,76 @@ func (d *Deployment) Digest() string {
+ 	return d.Image.ImageDigest
+ }
+ 
++// BuildVersion renders a deployment's build version as
++// "<distro>-<YYYYMMDDHHMM>" (for example "45-202612242126"): the image
++// version when it already carries a build stamp, otherwise the distro
++// version joined to the deployment timestamp. FedoraPI stamps
++// IMAGE_VERSION at image build time, so its deployments arrive stamped;
++// the timestamp join keeps older deployments readable the same way.
++func BuildVersion(d *Deployment) string {
++	if d == nil {
++		return ""
++	}
++	version := d.Version()
++	if strings.Contains(version, "-") {
++		return version
++	}
++	stamp := buildStamp(d.Timestamp())
++	switch {
++	case version != "" && stamp != "":
++		return version + "-" + stamp
++	case version != "":
++		return version
++	default:
++		return stamp
++	}
++}
++
++// AvailableBuildVersion renders the registry update version in the same
++// "<distro>-<YYYYMMDDHHMM>" shape, taking the distro part from the booted
++// deployment. A version that is not a bare build stamp (the
++// `bootc upgrade --check` fallback reports the image's own version) is
++// returned unchanged.
++func AvailableBuildVersion(current *Deployment, updateVersion string) string {
++	if !isBuildStamp(updateVersion) {
++		return updateVersion
++	}
++	distro := distroVersion(current.Version())
++	if distro == "" {
++		return updateVersion
++	}
++	return distro + "-" + updateVersion
++}
++
++// distroVersion returns the part of a version before any build stamp:
++// "45-202612242126" -> "45"; "42.20260810" stays whole.
++func distroVersion(version string) string {
++	if index := strings.Index(version, "-"); index > 0 {
++		return version[:index]
++	}
++	return version
++}
++
++func isBuildStamp(value string) bool {
++	if len(value) != len("200601021504") {
++		return false
++	}
++	for _, r := range value {
++		if r < '0' || r > '9' {
++			return false
++		}
++	}
++	return true
++}
++
++func buildStamp(timestamp string) string {
++	parsed, err := time.Parse(time.RFC3339, timestamp)
++	if err != nil {
++		return ""
++	}
++	return parsed.UTC().Format("200601021504")
++}
++
+ // SpecInfo is the host spec section of bootc status.
+ type SpecInfo struct {
+ 	Image *ImageReference `json:"image"`
+diff --git a/internal/bootc/composefs.go b/internal/bootc/composefs.go
+index ca676fb..dd98231 100644
+--- a/internal/bootc/composefs.go
++++ b/internal/bootc/composefs.go
+@@ -370,7 +370,7 @@ func checkFromRegistry(ctx context.Context, status *Status, resolve tagResolver)
+ 		Digest:    digest,
+ 	}
+ 	if !latest.Created.IsZero() {
+-		update.Version = latest.Created.UTC().Format("20060102")
++		update.Version = latest.Created.UTC().Format("200601021504")
+ 	}
+ 	if sameImageContent(ctx, status, resolve, repository, latest) {
+ 		return AvailableUpdate{}, nil
+diff --git a/internal/bootc/composefs_test.go b/internal/bootc/composefs_test.go
+index 5606206..758fad8 100644
+--- a/internal/bootc/composefs_test.go
++++ b/internal/bootc/composefs_test.go
+@@ -281,7 +281,7 @@ func TestRegistryCheckDefaultsUntaggedBootedRefToLatest(t *testing.T) {
+ 		if askedRepo != customRef || askedTag != "latest" {
+ 			t.Errorf("resolved (%q, %q), want (%q, %q)", askedRepo, askedTag, customRef, "latest")
+ 		}
+-		want := AvailableUpdate{Available: true, ImageRef: customRef, Version: "20261217", Digest: newer}
++		want := AvailableUpdate{Available: true, ImageRef: customRef, Version: "202612171500", Digest: newer}
+ 		if got != want {
+ 			t.Errorf("got %+v, want %+v", got, want)
+ 		}
+@@ -326,7 +326,7 @@ func TestRegistryCheckComparesAgainstBootedAndStaged(t *testing.T) {
+ 		{"registry is the booted image", bootedDigest, AvailableUpdate{}},
+ 		{"registry is the image already staged", stagedDigest, AvailableUpdate{}},
+ 		{"registry has a newer image", "sha256:5576db3cf4c39633a37038bca86b5cb3b962ee92c1fe8cf7bb09176621736b7d",
+-			AvailableUpdate{Available: true, ImageRef: "ghcr.io/projectbluefin/dakota-gaming:testing", Version: "20260926", Digest: "sha256:5576db3cf4c39633a37038bca86b5cb3b962ee92c1fe8cf7bb09176621736b7d"}},
++			AvailableUpdate{Available: true, ImageRef: "ghcr.io/projectbluefin/dakota-gaming:testing", Version: "202609261912", Digest: "sha256:5576db3cf4c39633a37038bca86b5cb3b962ee92c1fe8cf7bb09176621736b7d"}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			var asked []string
+@@ -374,11 +374,11 @@ func TestRegistryCheckComparesContentNotJustManifestDigest(t *testing.T) {
+ 	}{
+ 		{name: "identical layers are current content", layers: bootedLayers},
+ 		{name: "changed layers are a real update", layers: changedLayers,
+-			wantUpdate: true, wantVersion: "20261207", wantDigest: repushed},
++			wantUpdate: true, wantVersion: "202612072100", wantDigest: repushed},
+ 		// The deployment's own manifest is what proves equality. When the
+ 		// registry no longer serves it, the conservative answer stands.
+ 		{name: "unreadable deployment manifest keeps the update", layers: bootedLayers, bootedErr: errors.New("manifest unknown"),
+-			wantUpdate: true, wantVersion: "20261207", wantDigest: repushed},
++			wantUpdate: true, wantVersion: "202612072100", wantDigest: repushed},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			resolve := func(_ context.Context, _ string, reference string) (registrytags.Tag, error) {
+diff --git a/internal/bootc/entrypoints_test.go b/internal/bootc/entrypoints_test.go
+index 8bdaf97..3d81be0 100644
+--- a/internal/bootc/entrypoints_test.go
++++ b/internal/bootc/entrypoints_test.go
+@@ -144,7 +144,7 @@ func TestEntryPointsOnComposefsNeverRunBootc(t *testing.T) {
+ 		t.Fatal("IsBootcBooted = false on a composefs host where bootc status is denied")
+ 	}
+ 	update, err := CheckUpdate(testContext(t))
+-	if err != nil || !update.Available || update.Version != "20260926" {
++	if err != nil || !update.Available || update.Version != "202609260000" {
+ 		t.Fatalf("CheckUpdate = %+v, %v; want an available update from the registry", update, err)
+ 	}
+ 	if _, err := os.Stat(argv); err == nil {
+diff --git a/internal/bootc/ostree.go b/internal/bootc/ostree.go
+index b4b3ea7..48aa9b2 100644
+--- a/internal/bootc/ostree.go
++++ b/internal/bootc/ostree.go
+@@ -210,6 +210,7 @@ func readOstreeDeployment(ctx context.Context, fsys fs.FS, deployPath string) (*
+ 	return &Deployment{Image: &ImageStatus{
+ 		Image:       ImageReference{Image: image, Transport: "registry"},
+ 		ImageDigest: digest,
++		Timestamp:   ostreeDeploymentTimestamp(ctx, path.Base(deployPath)),
+ 	}}, nil
+ }
+ 
+@@ -228,6 +229,55 @@ func ostreeCommitDigest(ctx context.Context, deploymentName string) string {
+ 	return digest
+ }
+ 
++// ostreeDeploymentTimestamp returns the deployment commit's date as an
++// RFC3339 UTC timestamp, or "" when it cannot be read. The commit date is
++// the image build time bootc recorded for the deployment, which is what
++// the build-version rendering needs; a missing value degrades to the
++// plain image version rather than failing the status read.
++func ostreeDeploymentTimestamp(ctx context.Context, deploymentName string) string {
++	csum, _, ok := strings.Cut(deploymentName, ".")
++	if !ok || !validDeploymentID(csum) {
++		return ""
++	}
++	timestamp, err := ostreeCommitTimestamp(ctx, csum)
++	if err != nil {
++		return ""
++	}
++	return timestamp
++}
++
++// ostreeCommitTimestamp reads a commit's date with `ostree show`. It is a
++// variable so tests drive a script instead of a real repository, mirroring
++// ostreeManifestDigest.
++var ostreeCommitTimestamp = func(ctx context.Context, commit string) (string, error) {
++	ctx, cancel := context.WithTimeout(ctx, ostreeShowTimeout)
++	defer cancel()
++	output, err := exec.CommandContext(ctx, "ostree",
++		"--repo="+ostreeRepoPath, "show", commit).Output()
++	if err != nil {
++		return "", fmt.Errorf("bootc: reading commit date for %s: %w", commit, err)
++	}
++	return parseOstreeCommitDate(string(output))
++}
++
++// parseOstreeCommitDate extracts the Date line of `ostree show` output
++// ("2026-12-24 21:26:51 +0000") as RFC3339 UTC. Anything else is rejected
++// so a fabricated timestamp never reaches the version rendering.
++func parseOstreeCommitDate(output string) (string, error) {
++	for line := range strings.SplitSeq(strings.TrimSpace(output), "\n") {
++		value, ok := strings.CutPrefix(line, "Date:")
++		if !ok {
++			continue
++		}
++		parsed, err := time.Parse("2006-01-02 15:04:05 -0700", strings.TrimSpace(value))
++		if err != nil {
++			return "", fmt.Errorf("bootc: unexpected ostree commit date %q", strings.TrimSpace(value))
++		}
++		return parsed.UTC().Format(time.RFC3339), nil
++	}
++	return "", errors.New("bootc: ostree show output has no Date line")
++}
++
+ // ostreeManifestDigest runs `ostree show --print-metadata-key` for a commit.
+ // It is a variable so tests drive a script instead of a real repository. The
+ // caller's deadline bounds the read, so a canceled update check does not wait
+diff --git a/internal/bootc/ostree_test.go b/internal/bootc/ostree_test.go
+index e5579a2..5ead0f7 100644
+--- a/internal/bootc/ostree_test.go
++++ b/internal/bootc/ostree_test.go
+@@ -448,7 +448,7 @@ func TestCheckUpdateOnOstreeComparesTheRepositoryDigest(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("CheckUpdate: %v", err)
+ 	}
+-	want := AvailableUpdate{Available: true, ImageRef: ostreeRef, Version: "20261117", Digest: published}
++	want := AvailableUpdate{Available: true, ImageRef: ostreeRef, Version: "202611170000", Digest: published}
+ 	if update != want {
+ 		t.Fatalf("CheckUpdate = %+v, want %+v", update, want)
+ 	}
+diff --git a/internal/updateproviders/os.go b/internal/updateproviders/os.go
+index 918d412..5ab2084 100644
+--- a/internal/updateproviders/os.go
++++ b/internal/updateproviders/os.go
+@@ -103,7 +103,8 @@ func (p *operatingSystemProvider) checkBootc(ctx context.Context) (updateflow.Ch
+ 		Scope:            bootcScope,
+ 	}
+ 	if status != nil && status.Status.Booted != nil {
+-		item.CurrentVersion = status.Status.Booted.Version()
++		item.CurrentVersion = bootc.BuildVersion(status.Status.Booted)
++		item.AvailableVersion = bootc.AvailableBuildVersion(status.Status.Booted, update.Version)
+ 		item.CurrentImage = status.Status.Booted.ImageRef()
+ 	}
+ 	if p.deps.ImageInfo != nil && item.AvailableImage != "" {
+diff --git a/internal/views/pageview/pageview.go b/internal/views/pageview/pageview.go
+index 3a294ce..5e02149 100644
+--- a/internal/views/pageview/pageview.go
++++ b/internal/views/pageview/pageview.go
+@@ -322,14 +322,38 @@ func MaintenanceCommand(script string, sudo bool) Command {
+ // behind SystemVersionDetails, because nobody needs a digest to read their
+ // own version. staged reports that an update is waiting even when its
+ // version cannot be read, which a composefs host cannot do without root.
++// buildVersionString renders the build version "<distro>-<YYYYMMDDHHMM>".
++// An image version that already carries a build stamp (FedoraPI's
++// IMAGE_VERSION) is used as-is; otherwise the release timestamp supplies
++// the stamp. It mirrors bootc.BuildVersion for the deployment objects.
++func buildVersionString(version, released string) string {
++	if strings.Contains(version, "-") || version == "" {
++		return version
++	}
++	parsed, err := time.Parse(time.RFC3339, released)
++	if err != nil {
++		return version
++	}
++	return version + "-" + parsed.UTC().Format("200601021504")
++}
++
++// distroVersionString returns the distro part of a build version:
++// "45-202612242126" -> "45". The Details row keeps reporting the plain
++// distro version even when the build version carries a stamp.
++func distroVersionString(version string) string {
++	if index := strings.Index(version, "-"); index > 0 {
++		return version[:index]
++	}
++	return version
++}
++
+ func SystemVersionRow(version, released string, staged bool, stagedVersion string) Row {
+-	row := Row{Title: "System Version"}
++	row := Row{Title: "Build Version"}
++	build := buildVersionString(version, released)
+ 	date := formatReleaseDate(released)
+ 	switch {
+-	case version != "" && date != "":
+-		row.Subtitle = fmt.Sprintf("Version %s, released %s.", version, date)
+-	case version != "":
+-		row.Subtitle = fmt.Sprintf("Version %s.", version)
++	case build != "":
++		row.Subtitle = fmt.Sprintf("Version %s.", build)
+ 	case date != "":
+ 		row.Subtitle = fmt.Sprintf("Released %s.", date)
+ 	default:
+@@ -348,7 +372,7 @@ func SystemVersionRow(version, released string, staged bool, stagedVersion strin
+ // cannot identify a build, and these rows exist to be quoted.
+ func SystemVersionDetails(version, released, source, digest string) []Row {
+ 	candidates := []Row{
+-		{Title: "Version", Subtitle: version},
++		{Title: "Version", Subtitle: distroVersionString(version)},
+ 		{Title: "Released", Subtitle: formatReleaseDate(released)},
+ 		{Title: "Source", Subtitle: source},
+ 		{Title: "Build ID", Subtitle: digest},
+diff --git a/internal/views/pageview/pageview_test.go b/internal/views/pageview/pageview_test.go
+index 5a73e12..16b38d6 100644
+--- a/internal/views/pageview/pageview_test.go
++++ b/internal/views/pageview/pageview_test.go
+@@ -385,7 +385,12 @@ func TestSystemVersionRowStaysReadable(t *testing.T) {
+ 		{
+ 			name:    "version and date",
+ 			version: "42.20260810", released: released,
+-			want: "Version 42.20260810, released " + date + ".",
++			want: "Version 42.20260810-202608110208.",
++		},
++		{
++			name:    "stamped version is not stamped twice",
++			version: "45-202612242126", released: released,
++			want: "Version 45-202612242126.",
+ 		},
+ 		{
+ 			name:    "version only",
+@@ -423,8 +428,8 @@ func TestSystemVersionRowStaysReadable(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			row := SystemVersionRow(tt.version, tt.released, tt.staged, tt.stagedVersion)
+-			if row.Title != "System Version" {
+-				t.Fatalf("SystemVersionRow().Title = %q, want %q", row.Title, "System Version")
++			if row.Title != "Build Version" {
++				t.Fatalf("SystemVersionRow().Title = %q, want %q", row.Title, "Build Version")
+ 			}
+ 			if row.Subtitle != tt.want {
+ 				t.Fatalf("SystemVersionRow(%q, %q, %v, %q).Subtitle = %q, want %q",
+@@ -460,6 +465,12 @@ func TestSystemVersionDetailsOmitUnknownFields(t *testing.T) {
+ 		t.Fatalf("Build ID = %q, want the whole digest %q", got, digest)
+ 	}
+ 
++	// The Version row keeps reporting the plain distro version even when
++	// the image version carries a build stamp.
++	if rows := SystemVersionDetails("45-202612242126", "", "", ""); len(rows) != 1 || rows[0].Subtitle != "45" {
++		t.Fatalf("SystemVersionDetails(stamped) = %#v, want one Version row of \"45\"", rows)
++	}
++
+ 	if rows := SystemVersionDetails("", "not-a-time", "", ""); len(rows) != 0 {
+ 		t.Fatalf("SystemVersionDetails() with nothing known = %#v, want no rows", rows)
+ 	}
+diff --git a/internal/views/updates_page.go b/internal/views/updates_page.go
+index efeaafe..77c8b2f 100644
+--- a/internal/views/updates_page.go
++++ b/internal/views/updates_page.go
+@@ -48,8 +48,8 @@ func (uh *UserHome) buildUpdatesPage() {
+ 		uh.buildSystemVersionGroup(page)
+ 	}
+ 
+-	// bootc system updates group - built hidden, shown asynchronously on
+-	// bootc hosts that ship the update-stage script.
++	// bootc system updates group - built hidden and kept hidden on
++	// FedoraPI (see loadBootcUpdateStatus).
+ 	if uh.groupEnabled("updates_page", "bootc_updates_group") {
+ 		group := adw.NewPreferencesGroup()
+ 		group.SetTitle("System Update Details")
+@@ -432,7 +432,10 @@ func (uh *UserHome) loadBootcUpdateStatus(group *adw.PreferencesGroup) {
+ 	staged := err == nil && status.Status.Staged != nil
+ 
+ 	sgtk.RunOnMainThread(func() {
+-		group.SetVisible(true)
++		// FedoraPI: the System Update Details group stays hidden - the
++		// unified update shell above already stages the same update, so
++		// the standalone Download expander is redundant. The widgets are
++		// still built and updated for the paths that reference them.
+ 		if err != nil {
+ 			log.Printf("reading system status failed: %v", err)
+ 			uh.bootcStageExpander.SetSubtitle("Couldn't check for system updates.")
+@@ -692,7 +695,7 @@ func (uh *UserHome) buildSystemVersionGroup(page *adw.PreferencesPage) {
+ 	group.SetVisible(false)
+ 
+ 	versionRow := adw.NewActionRow()
+-	versionRow.SetTitle("System Version")
++	versionRow.SetTitle("Build Version")
+ 	versionRow.SetSubtitle("Checking…")
+ 	group.Add(&versionRow.Widget)
+ 
+@@ -752,7 +755,11 @@ func (uh *UserHome) renderSystemVersion(generation uint64, status *bootc.Status)
+ 
+ 	booted := status.Status.Booted
+ 	staged := status.Status.Staged
+-	presentation := pageview.SystemVersionRow(booted.Version(), booted.Timestamp(), staged != nil, staged.Version())
++	stagedBuild := ""
++	if staged != nil {
++		stagedBuild = bootc.BuildVersion(staged)
++	}
++	presentation := pageview.SystemVersionRow(booted.Version(), booted.Timestamp(), staged != nil, stagedBuild)
+ 	detailRows := pageview.SystemVersionDetails(
+ 		booted.Version(),
+ 		booted.Timestamp(),

@@ -24,6 +24,9 @@ HOME_URL="https://github.com/EmanuProds/fedorapi"
 BUG_REPORT_URL="https://github.com/EmanuProds/fedorapi/issues"
 LOGO=fedorapi
 EOF
+# Build version stamp: ChairLift prefers IMAGE_VERSION over VERSION_ID and
+# renders it as the build version ("45-YYYYMMDDHHMM", build time UTC).
+echo "IMAGE_VERSION=\"45-$(date -u +%Y%m%d%H%M)\"" >> /usr/lib/os-release
 echo "os-release: $(grep '^PRETTY_NAME=' /usr/lib/os-release)"
 
 # Sanity: assets shipped by the files module (failing here = image
