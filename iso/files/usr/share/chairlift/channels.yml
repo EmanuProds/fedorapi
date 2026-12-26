@@ -17,16 +17,3 @@ images:
     to_stable:
       develop: stable
 
-  ghcr.io/emanuprods/fedorapi-slim:
-    stable_tags:
-      - stable
-      - latest
-      - "45"
-    testing_tags:
-      - develop
-    to_testing:
-      stable: develop
-      latest: develop
-      "45": develop
-    to_stable:
-      develop: stable

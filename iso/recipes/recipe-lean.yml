@@ -1,16 +1,11 @@
-# fedorapi-iso — main BlueBuild recipe
+# fedorapi-iso — LEAN BlueBuild recipe
 # Immutable image based on Bluefin Classic (Fedora 45+)
-# GNOME, dev, everyday use and gaming — Lenovo Ideapad 3 15ALC6
+# Minimal base + shell (ghostty/starship) + OGC kernel + Mesa freeworld
 
 # Current BlueBuild schema v1 (name/description/image-version required)
 version: 1
-# Own image name: the slim recipe copied recipe.yml as a baseline and kept
-# name: fedorapi, so slim builds pushed into the SAME repo/tags as the full
-# image (racing on br-develop-latest-45 etc) while generate-iso-slim pulled
-# the stale ghcr.io/emanuprods/fedorapi-slim repo. Separate names restore
-# the intended slim <-> full isolation.
-name: fedorapi-slim
-description: "Immutable Fedora (Bluefin Classic) for development, everyday use and gaming — Lenovo Ideapad 3 15ALC6"
+name: fedorapi
+description: "Immutable Fedora (Bluefin Classic) — lean edition: base + shell (ghostty/starship) + OGC kernel + Mesa freeworld"
 
 # Base image + its tag (image-version = base tag)
 base-image: ghcr.io/ublue-os/bluefin
@@ -25,7 +20,7 @@ alt-tags:
 # OCI metadata
 labels:
   org.opencontainers.image.title: fedorapi
-  org.opencontainers.image.description: "Immutable Fedora for dev, everyday use and gaming"
+  org.opencontainers.image.description: "Immutable Fedora — lean edition (base + shell)"
   org.opencontainers.image.vendor: fedorapi
   org.opencontainers.image.licenses: MIT
   org.opencontainers.image.source: https://github.com/EmanuProds/fedorapi
@@ -33,7 +28,7 @@ labels:
 # Modules executed in order
 modules:
   # 1. Install layered RPM packages
-  - from-file: packages-slim.yml
+  - from-file: packages-lean.yml
 
   # (The akmods module is gone: the kernel is now the OGC — Open Gaming
   #  Collective, the same as Bazzite's — swapped in by 04-ogc-kernel.sh,
@@ -42,10 +37,10 @@ modules:
   #  built for the stock kernel and become useless after the swap.)
 
   # 2. Install system flatpaks
-  - from-file: flatpaks-slim.yml
+  - from-file: flatpaks-lean.yml
 
   # 3. Configure systemd services
-  - from-file: systemd-slim.yml
+  - from-file: systemd-lean.yml
 
   # 4. Copy custom files (skel, dconf, plymouth, gdm, vendored Go)
   #   /etc covers skel/profile.d/dconf/kernel; /usr covers plymouth/pixmaps/
@@ -63,23 +58,18 @@ modules:
   #    runs NO script at all (silently, green build). Each script comes
   #    from files/scripts/ and runs in order.
   - type: script
-    # Slim wiring (restored 2026-12-24): the *-slim scripts replace their
-    # full counterparts semantically (not by position); gaming steps
-    # (epic, mesa-freeworld, linuxtoys) and non-dev extras are skipped,
-    # and the kernel stays the stock Bluefin/Fedora one (no OGC swap),
-    # as in the original dev-only variant (c5c6a25). Shared structural
-    # steps (bun, mise, opt-relocate, chairlift) run for both variants.
+    # Lean wiring: minimal base + shell identity. No dev tools, no apps,
+    # no gaming/virtualization stacks. OGC kernel + Mesa freeworld keep
+    # the gaming-ready kernel/graphics stack while the user-facing surface
+    # stays minimal.
     scripts:
-      - 01-slim-customization.sh
-      - 02-slim-removals.sh
-      - 05-bun.sh
-      - 06-mise.sh
-      - 03-slim-extensions.sh
-      - 04-slim-opencode.sh
-      - 05-slim-fonts.sh
-      - 06-slim-lsps.sh
-      - 07-slim-rebrand.sh
-      - 19-opt-relocate.sh
+      - 01-customization.sh
+      - 02-lean-removals.sh
+      - 03-lean-extensions.sh
+      - 05-lean-fonts.sh
+      - 04-ogc-kernel.sh
+      - 15-mesa-freeworld.sh
+      - 18-rebrand.sh
       - 21-chairlift.sh
 
   # Systemd services: ONLY via the from-file systemd.yml module above

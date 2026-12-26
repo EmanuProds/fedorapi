@@ -88,7 +88,7 @@ jobs:
       - name: Build, push and sign (BlueBuild)
         uses: blue-build/github-action@v1
         with:
-          recipe: recipe.yml
+          recipe: recipe-lean.yml
           working_directory: ./iso
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}

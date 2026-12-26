@@ -1,0 +1,79 @@
+# Layered RPM packages in the fedorapi LEAN image
+# Base: Bluefin Classic (Fedora 45) — minimal + shell edition.
+# Only the shell/identity stack is layered here; everything else comes
+# from the base or is installed later via the Control Center presets.
+# COPR repos are KEPT in the final image (not deleted) so presets and
+# manual installs work without re-enabling repos.
+
+type: dnf
+repos:
+  nonfree: rpmfusion
+  keys:
+    - https://repos.fyralabs.com/terra%OS_VERSION%/key.asc
+    - https://download.copr.fedorainfracloud.org/results/scottames/ghostty/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/pgdev/zed/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/starship/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/shadowblip/InputPlumber/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/jackgreiner/lsfg-vk-git/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/shdwchn10/ryzenadj/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/rivenirvana/morewaita-icon-theme/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/lazydocker/pubkey.gpg
+    - https://download.copr.fedorainfracloud.org/results/atim/resources/pubkey.gpg
+    - https://dl.google.com/linux/linux_signing_key.pub
+    - https://pkgs.tailscale.com/stable/fedora/repo.gpg
+    - https://download.docker.com/linux/fedora/gpg
+  copr:
+    - scottames/ghostty
+    - pgdev/zed
+    - atim/starship
+    - shadowblip/InputPlumber
+    - jackgreiner/lsfg-vk-git
+    - shdwchn10/ryzenadj
+    - lizardbyte/stable
+    - rivenirvana/morewaita-icon-theme
+    - atim/lazydocker
+    - atim/resources
+  files:
+    add:
+      - https://download.docker.com/linux/fedora/docker-ce.repo
+      - terra.repo
+      - google-chrome.repo
+      - tailscale.repo
+install:
+  allow-erasing: true
+  exclude:
+    - ghostty-shell-integration
+    - ghostty-terminfo
+    - ghostty-bash-completion
+    - ghostty-vim-plugin
+    - ghostty-bat-syntax
+    - akmod-ryzen_smu
+  packages:
+    # --- Shell and terminal ---
+    - ghostty
+    - starship
+
+    # --- Boot theme (fedorapi Plymouth replication) ---
+    - plymouth-plugin-two-step
+    - plymouth-theme-spinner
+
+    # --- Interface theme (matches dconf gtk/icon theme) ---
+    - adw-gtk3-theme
+    - morewaita-icon-theme
+
+    # --- System ---
+    - earlyoom
+    - dnf-plugins-core
+
+    # --- Terra repo (official, replaces the build-only vendored file) ---
+    - terra-release
+    - terra-gpg-keys
+
+remove:
+  packages:
+    - fish
+    - zsh
+    - htop
+    - vim
+    - borgbackup

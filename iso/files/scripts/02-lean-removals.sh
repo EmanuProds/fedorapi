@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removal of default packages/apps that must NOT ship in the fedorapi-slim ISO.
+# Removal of default packages/apps that must NOT ship in the fedorapi-lean ISO.
 # Dev-only variant: removes games, virtualization, Steam/Epic, Sunshine,
 # printing, Chrome PWAs, and other non-dev apps.
 #
@@ -8,7 +8,7 @@
 
 set -uo pipefail
 
-echo "=== fedorapi-slim removals (conditional) ==="
+echo "=== fedorapi-lean removals (conditional) ==="
 
 REMOVALS=(
   # --- Confirmed exclusions ---
@@ -69,7 +69,7 @@ REMOVALS=(
   # --- Duplicate backup ---
   borgbackup
   # --- Slim-only removals (games, virtualization, streaming, printing) ---
-  # Gaming / Steam / Epic (user decision: no games in slim)
+  # Gaming / Steam / Epic (user decision: no games in lean)
   steam
   steam-devices
   fdk-aac-free
@@ -176,7 +176,7 @@ done
 
 # --- Remove Chrome PWA .desktop files from skel (webapps removed in slim) ---
 # Chrome RPM stays (default browser), but the PWA shortcut .desktop files
-# are NOT part of the slim variant.
+# are NOT part of the lean variant.
 PWA_DIR="/etc/skel/.local/share/applications"
 if [ -d "$PWA_DIR" ]; then
   removed_pwas=0
@@ -188,8 +188,8 @@ if [ -d "$PWA_DIR" ]; then
   echo "Chrome PWA .desktop files removed: $removed_pwas"
 fi
 
-# COPR repos used only to install packages at build time: their .repo files
-# do not go into the final image.
-rm -f /etc/yum.repos.d/*ghostty* /etc/yum.repos.d/*pgdev* /etc/yum.repos.d/*atim*starship* /etc/yum.repos.d/*shadowblip* /etc/yum.repos.d/*jackgreiner* /etc/yum.repos.d/*rivenirvana* 2>/dev/null || true
+# NOTE: COPR repos are intentionally KEPT in the final image (lean edition
+# bakes the repos so presets and manual installs work without re-enabling).
+# Do NOT delete their .repo files here.
 
 echo "removals done: ${REMOVED} removed, ${SKIPPED} already absent"

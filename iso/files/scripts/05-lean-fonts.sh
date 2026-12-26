@@ -12,7 +12,7 @@ set -uo pipefail
 URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"
 DEST="/usr/share/fonts/JetBrainsMonoNerdFont"
 
-echo "=== fedorapi-slim JetBrainsMono Nerd Font ==="
+echo "=== fedorapi-lean JetBrainsMono Nerd Font ==="
 
 TMP="$(mktemp -d)"
 if curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \

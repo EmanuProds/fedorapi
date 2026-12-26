@@ -5,7 +5,7 @@
 #
 # GSConnect does NOT go here: the extensions.gnome.org version has
 # hardcoded user paths; we use the system RPM
-# (gnome-shell-extension-gsconnect in packages-slim.yml).
+# (gnome-shell-extension-gsconnect in packages-lean.yml).
 #
 # Method: extensions.gnome.org extension-info API by UUID +
 # image shell_version -> download_url -> unzip into
@@ -36,7 +36,7 @@ EXTENSIONS=(
   # tilingshell removed at the user's request (Dec 2026)
 )
 
-echo "=== fedorapi-slim GNOME extensions (system-wide) ==="
+echo "=== fedorapi-lean GNOME extensions (system-wide) ==="
 
 SHELL_VER="$(gnome-shell --version 2>/dev/null | awk '{print $NF}' | cut -d. -f1,2)"
 [ -n "${SHELL_VER:-}" ] || SHELL_VER="51"

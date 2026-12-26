@@ -1,0 +1,91 @@
+# fedorapi-iso — main BlueBuild recipe
+# Immutable image based on Bluefin Classic (Fedora 45+)
+# GNOME, dev, everyday use and gaming — Lenovo Ideapad 3 15ALC6
+
+# Current BlueBuild schema v1 (name/description/image-version required)
+version: 1
+name: fedorapi
+description: "Immutable Fedora (Bluefin Classic) — full/custom edition: dev, everyday use and gaming"
+
+# Base image + its tag (image-version = base tag)
+base-image: ghcr.io/ublue-os/bluefin
+image-version: stable
+
+# Extra tags of the final image (replaces the default latest+timestamp)
+alt-tags:
+  - custom
+
+# OCI metadata
+labels:
+  org.opencontainers.image.title: fedorapi
+  org.opencontainers.image.description: "Immutable Fedora for dev, everyday use and gaming"
+  org.opencontainers.image.vendor: fedorapi
+  org.opencontainers.image.licenses: MIT
+  org.opencontainers.image.source: https://github.com/EmanuProds/fedorapi
+
+# Modules executed in order
+modules:
+  # 1. Install layered RPM packages
+  - from-file: packages.yml
+
+  # (The akmods module is gone: the kernel is now the OGC — Open Gaming
+  #  Collective, the same as Bazzite's — swapped in by 04-ogc-kernel.sh,
+  #  which installs the kernel + kmods (xone, ryzen_smu) from the SAME
+  #  akmods:ogc-45 tag. With the stock akmods module the kmods would be
+  #  built for the stock kernel and become useless after the swap.)
+
+  # 2. Install system flatpaks
+  - from-file: flatpaks.yml
+
+  # 3. Configure systemd services
+  - from-file: systemd.yml
+
+  # 4. Copy custom files (skel, dconf, plymouth, gdm, vendored Go)
+  #   /etc covers skel/profile.d/dconf/kernel; /usr covers plymouth/pixmaps/
+  #   applications and the Go vendor tree in usr/lib/fedorapi (nothing in
+  #   /opt: it becomes a symlink to /var/opt at runtime)
+  - type: files
+    files:
+      - source: etc
+        destination: /etc
+      - source: usr
+        destination: /usr
+
+  # 5. Run customization scripts
+  #    WARNING: the `scripts:` list is MANDATORY — without it the module
+  #    runs NO script at all (silently, green build). Each script comes
+  #    from files/scripts/ and runs in order.
+  - type: script
+    scripts:
+      - 01-customization.sh
+      - 02-removals.sh
+      - 03-epic.sh
+      - 04-ogc-kernel.sh
+      - 05-bun.sh
+      - 06-mise.sh
+      - 07-extensions.sh
+      - 08-opencode.sh
+      - 09-freellmapi.sh
+      - 10-titlebar.sh
+      - 11-gtk-theme-sync.sh
+      - 12-usage.sh
+      - 13-adwaita-colors.sh
+      - 14-markdown-oxide.sh
+      - 15-mesa-freeworld.sh
+      - 16-fonts.sh
+      - 17-bun-lsps.sh
+      - 18-rebrand.sh
+      - 19-opt-relocate.sh
+      - 20-linuxtoys.sh
+      - 21-chairlift.sh
+
+  # Systemd services: ONLY via the from-file systemd.yml module above
+  # (it already enables fedorapi-firstboot.service). The duplicated
+  # inline block was removed: the current BlueBuild schema rejects
+  # `source: local` on inline modules ("Additional properties are not
+  # allowed") — builds after 14:45 failed at validation on the spot.
+
+  # 7. cosign signing: installs verification policies in the image.
+  #    Reads the public key from cosign.pub (iso/ project root and repo
+  #    root). The private key lives only in the GitHub SIGNING_SECRET.
+  - type: signing

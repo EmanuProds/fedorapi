@@ -172,8 +172,8 @@ command -v dconf >/dev/null 2>&1 && dconf update || true
 # administrator path (wins over the shipped /usr/share default; partial
 # files overlay onto upstream built-in defaults). Architecture decided
 # 2026-12-24: Game Mode, Agents and Livery hidden (dead/off-brand on
-# FedoraPI), our own brew bundles, our help links. The slim variant
-# writes its own config (07-slim-rebrand.sh): no Developer, no Printers.
+# FedoraPI), our own brew bundles, our help links. The lean edition
+# also uses this script (18-rebrand.sh) for its identity.
 mkdir -p /etc/chairlift
 cat > /etc/chairlift/config.yml <<'EOF'
 features_page:

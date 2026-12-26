@@ -10,6 +10,23 @@
 
 set -euo pipefail
 
+# Lean images may not ship the build toolchain. Install git/golang (and
+# make, if missing) on demand and remove them again at the end so they
+# do not leak into the final image.
+CHAIRLIFT_BUILD_DEPS=()
+if ! command -v git >/dev/null 2>&1; then
+  dnf -y install git
+  CHAIRLIFT_BUILD_DEPS+=(git)
+fi
+if ! command -v go >/dev/null 2>&1; then
+  dnf -y install golang
+  CHAIRLIFT_BUILD_DEPS+=(golang)
+fi
+if ! command -v make >/dev/null 2>&1; then
+  dnf -y install make
+  CHAIRLIFT_BUILD_DEPS+=(make)
+fi
+
 echo "=== fedorapi chairlift (from source) ==="
 
 CHAIRLIFT_TAG=v26.12.11
@@ -73,4 +90,9 @@ if [ -f "$CFG" ]; then
     -e 's|https://github.com/projectbluefin/dakota/issues|https://github.com/EmanuProds/fedorapi/issues|' \
     "$CFG"
 fi
+# Remove any build toolchain we installed on demand (lean edition).
+if [ "${#CHAIRLIFT_BUILD_DEPS[@]}" -gt 0 ]; then
+  dnf -y remove "${CHAIRLIFT_BUILD_DEPS[@]}" >/dev/null 2>&1 || true
+fi
+
 exit 0

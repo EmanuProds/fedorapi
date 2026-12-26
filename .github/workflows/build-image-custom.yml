@@ -1,14 +1,14 @@
-name: build-image-slim
+name: build-image-custom
 
 on:
   push:
     branches: [develop, main]
-    # Broad trigger on purpose: the slim recipe shares the whole
+    # Broad trigger on purpose: the custom recipe shares the whole
     # iso/files tree (files module) and several shared scripts with the
-    # full image, so any iso/** change can affect the slim build.
+    # lean image, so any iso/** change can affect the custom build.
     paths:
       - 'iso/**'
-      - '.github/workflows/build-image-slim.yml'
+      - '.github/workflows/build-image-custom.yml'
       - 'cosign.pub'
   workflow_dispatch:
 
@@ -62,11 +62,11 @@ jobs:
           podman tag ghcr.io/blue-build/modules:latest docker.io/library/stage-modules:latest
 
       # Official BlueBuild action: build (BlueBuild CLI) + push GHCR +
-      # cosign signing with the SIGNING_SECRET. Recipe is recipe-slim.yml.
+      # cosign signing with the SIGNING_SECRET. Recipe is recipe-custom.yml.
       - name: Build, push and sign (BlueBuild)
         uses: blue-build/github-action@v1
         with:
-          recipe: recipe-slim.yml
+          recipe: recipe-custom.yml
           working_directory: ./iso
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
@@ -88,15 +88,15 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          IMAGE_NAME: fedorapi-slim
+          IMAGE_NAME: fedorapi
         run: |
           set -uo pipefail
           if [ "${{ github.ref_name }}" = "main" ]; then
-            CHANNEL=stable; SOURCE_TAG=stable
+            CHANNEL=custom; SOURCE_TAG=custom
           elif [ "${{ github.ref_name }}" = "develop" ]; then
-            CHANNEL=develop; SOURCE_TAG=br-develop-stable-45
+            CHANNEL=custom-develop; SOURCE_TAG=br-develop-custom-45
           else
-            CHANNEL="${{ github.ref_name }}"; SOURCE_TAG="br-${CHANNEL}-stable-45"
+            CHANNEL="custom-${{ github.ref_name }}"; SOURCE_TAG="br-${{ github.ref_name }}-custom-45"
           fi
           REPO="ghcr.io/emanuprods/${IMAGE_NAME}"
           STAMP="$(date -u +%Y%m%d-%H%M)"
@@ -116,13 +116,15 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          IMAGE_NAME: fedorapi-slim
+          IMAGE_NAME: fedorapi
         run: |
           set -uo pipefail
           if [ "${{ github.ref_name }}" = "main" ]; then
-            CHANNEL=stable
+            CHANNEL=custom
+          elif [ "${{ github.ref_name }}" = "develop" ]; then
+            CHANNEL=custom-develop
           else
-            CHANNEL="${{ github.ref_name }}"
+            CHANNEL="custom-${{ github.ref_name }}"
           fi
           API="https://api.github.com/user/packages/container/${IMAGE_NAME}/versions?per_page=100"
           : > /tmp/versions.ndjson

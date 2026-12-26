@@ -1,0 +1,12 @@
+# System flatpaks (default-flatpaks v2 module) — fedorapi LEAN edition.
+# Only the theme/runtime helpers are preinstalled; no apps.
+
+type: default-flatpaks@v2
+configurations:
+  - scope: system
+    notify: false
+    install:
+      # --- Themes and runtimes ---
+      - org.freedesktop.Platform.ffmpeg-full/x86_64/24.08
+      - org.gtk.Gtk3theme.adw-gtk3
+      - org.gtk.Gtk3theme.adw-gtk3-dark
