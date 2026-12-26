@@ -20,7 +20,6 @@ fedorapi/
 ├── DEVELOP.md               # DELETED — do not recreate
 ├── README.md                # repo-level overview (English)
 ├── install.sh               # post-install runner (mutable system, not the ISO)
-├── michele.sh               # lean dev profile variant
 ├── lib/                     # install.sh helpers + phases
 │   ├── common.sh
 │   └── phases/01.sh … 17.sh

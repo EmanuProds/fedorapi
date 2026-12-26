@@ -1,10 +1,6 @@
 # Phase 4: dnf packages + opencode desktop + omniroute + sunshine + ghostty + resources + runtime (rpm/appimage/sh).
 
-if [ "${MICHELE:-0}" = "1" ] && [ -s "$LISTS/packages.michele.txt" ]; then
-  mapfile -t PKGS < <(read_list "$LISTS/packages.michele.txt")
-else
-  mapfile -t PKGS < <(read_list "$LISTS/packages.txt")
-fi
+mapfile -t PKGS < <(read_list "$LISTS/packages.txt")
 [ "${#PKGS[@]}" -gt 0 ] || die "packages.txt empty"
 
 PKGS_MISSING=()
@@ -146,7 +142,6 @@ while IFS='|' read -r kind name url extra; do
       ;;
   esac
 _PHASES_LIST="$LISTS/phases.txt"
-[ "${MICHELE:-0}" = "1" ] && [ -s "$LISTS/phases.michele.txt" ] && _PHASES_LIST="$LISTS/phases.michele.txt"
 done < <(grep -vE '^[[:space:]]*(#|$)' "$_PHASES_LIST" | grep -v '|zip|')
 
 # FirefoxPWA: runtime for PWA webapps (Firefox/Zen)
