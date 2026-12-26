@@ -176,6 +176,26 @@ command -v dconf >/dev/null 2>&1 && dconf update || true
 # also uses this script (18-rebrand.sh) for its identity.
 mkdir -p /etc/chairlift
 cat > /etc/chairlift/config.yml <<'EOF'
+maintenance_page:
+  maintenance_cleanup_group:
+    enabled: true
+    actions:
+      - title: "Install Essential preset"
+        script: "/usr/libexec/fedorapi-preset-essential"
+        sudo: true
+      - title: "Install Developer preset"
+        script: "/usr/libexec/fedorapi-preset-developer"
+        sudo: true
+      - title: "Install Gaming preset"
+        script: "/usr/libexec/fedorapi-preset-gaming"
+        sudo: true
+      - title: "Install Full preset"
+        script: "/usr/libexec/fedorapi-preset-full"
+        sudo: true
+  maintenance_freespace_group:
+    enabled: true
+  reset_group:
+    enabled: false
 features_page:
   gaming_group:
     enabled: false
@@ -275,4 +295,8 @@ if [ -f /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish ]; then
   printf '%s\n' '# disabled by FedoraPI (uses the user config)' \
     > /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
 fi
+# Ensure preset helper scripts are executable (files module may not
+# preserve the mode bit).
+chmod 755 /usr/libexec/fedorapi-preset* 2>/dev/null || true
+
 exit 0
