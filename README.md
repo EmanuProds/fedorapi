@@ -1,4 +1,7 @@
-# fedorapi
+<p align="center">
+  <img src="iso/files/usr/share/pixmaps/fedorapi.png" alt="fedorapi" width="420">
+</p>
+
 
 Immutable Fedora image (bootc/atomic) based on Bluefin Classic, customized for
 development, everyday use and gaming on Lenovo Ideapad 3 15ALC6.
