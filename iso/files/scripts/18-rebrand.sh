@@ -192,6 +192,12 @@ maintenance_page:
       - title: "Install Full preset"
         script: "/usr/libexec/fedorapi-preset-full"
         sudo: true
+      - title: "Switch to Standard edition"
+        script: "/usr/libexec/fedorapi-edition-standard"
+        sudo: true
+      - title: "Switch to Custom edition"
+        script: "/usr/libexec/fedorapi-edition-custom"
+        sudo: true
   maintenance_freespace_group:
     enabled: true
   reset_group:
@@ -297,6 +303,6 @@ if [ -f /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish ]; then
 fi
 # Ensure preset helper scripts are executable (files module may not
 # preserve the mode bit).
-chmod 755 /usr/libexec/fedorapi-preset* 2>/dev/null || true
+chmod 755 /usr/libexec/fedorapi-preset* /usr/libexec/fedorapi-edition* 2>/dev/null || true
 
 exit 0
