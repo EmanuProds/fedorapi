@@ -1,42 +1,54 @@
-# fedorapi — Fedora Post-Installation
+# fedorapi
 
-Post-installation script that turns a fresh **Fedora 44+ Workstation** into a
-reproduction of a personal desktop: apps, GNOME extensions, Fedora stock kernel,
-accent theming pipeline and OpenCode workspace.
+Immutable Fedora image (bootc/atomic) based on Bluefin Classic, customized for
+development, everyday use and gaming on Lenovo Ideapad 3 15ALC6.
 
-Designed for **dnf5** (Fedora 41+) and the current stable release.
+The image is built with BlueBuild and published to GHCR as two editions:
+
+- **Standard (lean)**: `ghcr.io/emanuprods/fedorapi:stable` — minimal base + shell
+  (Ghostty, Starship), OGC kernel, Mesa freeworld, baked repos. No apps or dev
+  tooling preinstalled.
+- **Custom (full)**: `ghcr.io/emanuprods/fedorapi:custom` — complete edition with
+  dev tools, apps, gaming stack and flatpaks.
+
+Each edition has a production channel (`stable`/`custom`) and a testing channel
+(`develop`/`custom-develop`), plus dated snapshots.
 
 ## Layout
 
 ```
 fedorapi/
-├── install.sh             # runner: sources lib/, prompts per phase
-├── lib/
-│   ├── common.sh          # helpers, logging, idempotency, ask_phase
-│   └── phases/            # one file per phase (01.sh … 17.sh)
-├── lists/                 # install lists (edit freely; read at run time)
-└── scripts/verify.sh      # oracle: gates, exit != 0 on any failure
+├── .github/workflows/     # build-image, build-image-custom, generate-iso, generate-iso-custom
+├── installer/             # titanoboa payload (Containerfile, build.sh, iso.yaml)
+├── iso/
+│   ├── recipes/           # BlueBuild recipes and module files
+│   ├── files/             # payload files (scripts, skel, dconf, plymouth, etc.)
+│   └── README.md          # ISO-specific documentation
+├── runner/                # local (self-hosted) ISO runner helpers
+├── cosign.pub             # cosign public key
+├── install.sh             # legacy mutable post-install runner
+└── lib/                   # helpers and phases for install.sh
 ```
 
-Dotfiles and helper scripts are **not** stored here — cloned at run time from
-their own repos, so Fedora always gets the published latest.
+## CI/CD
 
-## Usage
-
-```bash
-git clone <your-repo> fedorapi && cd fedorapi
-chmod +x install.sh
-sudo ./install.sh
-```
-
-The script is interactive: before each phase it asks whether to run
-it (10s timeout, auto-yes). Full log lands in `/tmp/fedorapi.log`.
+- `build-image` builds and publishes the Standard edition.
+- `build-image-custom` builds and publishes the Custom edition.
+- `generate-iso` produces `fedorapi.iso` from the Standard image.
+- `generate-iso-custom` produces `fedorapi-custom.iso` from the Custom image.
 
 ## Validation
 
 ```bash
-bash scripts/verify.sh   # exit != 0 on any drift
+bash -n iso/files/scripts/*.sh
+python3 -c "import yaml; [yaml.safe_load(open(f)) for f in ['iso/recipes/recipe-lean.yml','iso/recipes/recipe-custom.yml']]"
+cd iso && bluebuild validate recipes/recipe-lean.yml && bluebuild validate recipes/recipe-custom.yml
 ```
+
+## Legacy post-install
+
+`install.sh` and `lib/` provide the original mutable post-installation flow and
+are kept for reference. New work targets the immutable image above.
 
 ## License
 
