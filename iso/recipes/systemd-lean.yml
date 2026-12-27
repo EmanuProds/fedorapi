@@ -5,7 +5,6 @@ type: systemd
 # System services
 system:
   enabled:
-    - input-remapper.service   # SYSTEM unit on Fedora (Bluefin base already enables it; explicit)
     - fedorapi-firstboot.service
     # DNS: do NOT disable resolved — without it running, NM does not
     # write /etc/resolv.conf and nothing resolves names.
@@ -24,6 +23,6 @@ system:
     - firewalld.service
     - system-flatpak-setup.timer
 
-# User services (none for now — input-remapper is a system service)
+# User services (none for now)
 user:
   enabled: []

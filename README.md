@@ -9,8 +9,8 @@ development, everyday use and gaming on Lenovo Ideapad 3 15ALC6.
 The image is built with BlueBuild and published to GHCR as two editions:
 
 - **Standard (lean)**: `ghcr.io/emanuprods/fedorapi:stable` — minimal base + shell
-  (Ghostty, Starship), OGC kernel, Mesa freeworld, baked repos. No apps or dev
-  tooling preinstalled.
+  (Ghostty, Starship), stock Bluefin kernel, Mesa freeworld and baked repos.
+  Firefox Flatpak is the only added app; no extra dev tooling is layered.
 - **Custom (full)**: `ghcr.io/emanuprods/fedorapi:custom` — complete edition with
   dev tools, apps, gaming stack and flatpaks.
 

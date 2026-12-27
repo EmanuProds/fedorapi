@@ -1,20 +1,18 @@
 # fedorapi-iso — LEAN BlueBuild recipe
 # Immutable image based on Bluefin Classic (Fedora 45+)
-# Minimal base + shell (ghostty/starship) + OGC kernel + Mesa freeworld
+# Minimal base + shell (ghostty/starship) + stock Bluefin kernel + Mesa freeworld
 
 # Current BlueBuild schema v1 (name/description/image-version required)
 version: 1
 name: fedorapi
-description: "Immutable Fedora (Bluefin Classic) — lean edition: base + shell (ghostty/starship) + OGC kernel + Mesa freeworld"
+description: "Immutable Fedora (Bluefin Classic) — lean edition: base + shell (ghostty/starship) + stock Bluefin kernel + Mesa freeworld"
 
 # Base image + its tag (image-version = base tag)
 base-image: ghcr.io/ublue-os/bluefin
 image-version: stable
 
-# Extra tags of the final image (replaces the default latest+timestamp)
+# Extra tags of the final image: lean has only the stable production channel.
 alt-tags:
-  - latest
-  - "45"
   - stable
 
 # OCI metadata
@@ -30,11 +28,13 @@ modules:
   # 1. Install layered RPM packages
   - from-file: packages-lean.yml
 
-  # (The akmods module is gone: the kernel is now the OGC — Open Gaming
-  #  Collective, the same as Bazzite's — swapped in by 04-ogc-kernel.sh,
-  #  which installs the kernel + kmods (xone, ryzen_smu) from the SAME
-  #  akmods:ogc-45 tag. With the stock akmods module the kmods would be
-  #  built for the stock kernel and become useless after the swap.)
+  # 1b. Keep the stock Bluefin kernel and add xone from the default main
+  #     akmods stream. Current Bluefin stable no longer ships xone. The
+  #     Universal Blue build signs the kmod for Secure Boot. ryzen_smu is
+  #     deliberately omitted because lean also omits its ryzenadj consumer.
+  - type: akmods
+    install:
+      - xone
 
   # 2. Install system flatpaks
   - from-file: flatpaks-lean.yml
@@ -58,16 +58,14 @@ modules:
   #    runs NO script at all (silently, green build). Each script comes
   #    from files/scripts/ and runs in order.
   - type: script
-    # Lean wiring: minimal base + shell identity. No dev tools, no apps,
-    # no gaming/virtualization stacks. OGC kernel + Mesa freeworld keep
-    # the gaming-ready kernel/graphics stack while the user-facing surface
-    # stays minimal.
+    # Lean wiring: minimal base + shell identity, Firefox as the only added app,
+    # and no dev or gaming/virtualization stacks. The stock Bluefin kernel
+    # stays in place; OGC is a post-install option, not an image feature.
     scripts:
       - 01-customization.sh
       - 02-lean-removals.sh
       - 03-lean-extensions.sh
       - 05-lean-fonts.sh
-      - 04-ogc-kernel.sh
       - 15-mesa-freeworld.sh
       - 18-rebrand.sh
       - 21-chairlift.sh
