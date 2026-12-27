@@ -1,5 +1,4 @@
 ## --- Browsers ---
-com.google.Chrome                  # Google browser
 com.microsoft.Edge                 # Microsoft browser
 
 ## --- Development, data and APIs ---

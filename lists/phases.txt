@@ -5,18 +5,18 @@
 #   zip      | name | download URL            | extraction destination
 #   sh       | name | install script URL      | -
 #
-# These phases run at the end of the script (phase 13/13).
+# RPM, AppImage and installer entries run in phase 04; ZIP fonts run in phase 12.
 
-# Sunshine: upstream official .rpm for fc44 (does not self-update via dnf;
+# Sunshine: upstream official .rpm for fc45 (does not self-update via dnf;
 # topgrade can fetch the new rpm later)
-rpm|sunshine|https://api.github.com/repos/LizardByte/Sunshine/releases/latest|Sunshine-.*\.fc44\.x86_64\.rpm$
+rpm|sunshine|https://api.github.com/repos/LizardByte/Sunshine/releases/latest|Sunshine-.*\.fc45\.x86_64\.rpm$
 
 # PWAsForFirefox: official .rpm from the release (the browser extension is
 # installed later, manually, through AMO)
 rpm|firefoxpwa|https://api.github.com/repos/filips123/PWAsForFirefox/releases/latest|firefoxpwa-.*\.x86_64\.rpm$
 
 # Epic Games Launcher: NATIVE Linux AppImage (EGLv2, with its own updater)
-# → ~/Applications + menu entry
+# → ~/.appimages + menu entry
 appimage|epic|https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage|EpicGamesLauncher.AppImage
 
 # JetBrains Mono Nerd (Terra's nerd-fonts package does not include JetBrains Mono)
@@ -25,5 +25,5 @@ zip|jetbrains-mono-nerd|https://github.com/ryanoasis/nerd-fonts/releases/latest/
 # LinuxToys: the official installer has explicit Fedora support
 sh|linuxtoys|https://linux.toys/install.sh|-
 
-# FreeLLMAPI: RPM oficial das releases (nao usar AppImage)
+# FreeLLMAPI: official RPM from the releases (do not use the AppImage)
 rpm|freellmapi|https://api.github.com/repos/tashfeenahmed/freellmapi/releases/latest|freellmapi-desktop-.*\.x86_64\.rpm$

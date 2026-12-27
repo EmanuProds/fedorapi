@@ -3,13 +3,13 @@
 ## --- Terra tools (fyralabs repo, updated via dnf) ---
 ghostty                            # terminal
 zed                                # code editor
-topgrade                           # unified updater (dnf, flatpak, mise…)
+topgrade                           # unified updater (dnf, flatpak, toolchains)
 resources                          # system monitor (GNOME)
 kooha                              # screen capture
 
 ## --- Browsers ---
+google-chrome-stable               # official Google repo
 zen-browser                        # COPR sneexy
-firefoxpwa                         # PWAsForFirefox: runtime for PWA webapps (Firefox/Zen)
 
 ## --- Gaming ---
 steam                              # RPM Fusion nonfree
@@ -84,7 +84,6 @@ icoutils                           # icons inside executables
 ## --- Files and compression ---
 file-roller                        # file manager
 7zip
-7zip
 7zip-standalone
 unrar                              # RPM Fusion nonfree
 cabextract                         # extracts .cab (driver packages)
@@ -102,5 +101,4 @@ uv                                 # Python package/tool manager (global)
 ## --- Interface and themes ---
 morewaita-icon-theme               # COPR rivenirvana (extra icons for Adwaita)
 starship                           # COPR chronoscrat (shell prompt)
-resources                          # COPR atim/resources (beta) — resource monitor
 adw-gtk3-theme                     # GTK3 port of libadwaita (legacy apps + flatpak)

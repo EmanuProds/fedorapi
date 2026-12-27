@@ -4,7 +4,6 @@ readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly LISTS="$SCRIPT_DIR/lists"
 readonly DOTFILES_REPO="https://github.com/EmanuProds/dotfiles.git"
 readonly ACCENT_SYNC_REPO="https://github.com/EmanuProds/accent-sync.git"
-readonly TITLEBAR_REPO="https://github.com/EmanuProds/opencode-desktop-titlebar.git"
 readonly HARDNESS_REPO="https://github.com/EmanuProds/opencode-hardness.git"
 readonly CLONES="/tmp/fedorapi-clones"
 readonly LOG="/tmp/fedorapi.log"
@@ -115,10 +114,12 @@ as_user() {
 }
 
 clone_repo() {
-  local url="$1" dest="$2" i
+  local url="$1" dest="$2" branch="${3:-}" i
+  local -a clone_args=(--depth 1 --quiet)
+  [ -z "$branch" ] || clone_args+=(--branch "$branch")
   rm -rf "$dest"
   for i in 1 2 3; do
-    if run_spin "cloning $(basename "$dest")" timeout 120 git clone --depth 1 --quiet "$url" "$dest" 2>/dev/null; then
+    if run_spin "cloning $(basename "$dest")" timeout 120 git clone "${clone_args[@]}" "$url" "$dest" 2>/dev/null; then
       ok "clone: $(basename "$dest")"
       return 0
     fi

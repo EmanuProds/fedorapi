@@ -58,7 +58,7 @@ run_spin "installing opencode dependencies" as_user bash -c 'export PATH="$HOME/
 
 # accent-sync + titlebar helpers
 clone_repo "$ACCENT_SYNC_REPO" "$CLONES/accent-sync"
-clone_repo "$HARDNESS_REPO" "$CLONES/opencode-hardness"
+clone_repo "$HARDNESS_REPO" "$CLONES/opencode-hardness" develop
 
 needs_ac=0
 if [ ! -d "$SUH/.local/share/icons/Adwaita-blue" ] && [ ! -d "/usr/share/icons/Adwaita-blue" ]; then needs_ac=1

@@ -1,4 +1,4 @@
-# extensions.txt — the 19 GNOME Shell extension UUIDs (synced from current machine, Dec 2026).
+# extensions.txt — the 17 GNOME Shell extension UUIDs (synced from current machine, Dec 2026).
 # install.sh installs each UUID via the GNOME Shell D-Bus
 # (org.gnome.Shell.Extensions.InstallRemoteExtension) — no pipx/gext.
 # The verdict comes from the folder in ~/.local/share/gnome-shell/extensions (the

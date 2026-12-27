@@ -1,10 +1,9 @@
 # services.txt — systemd units enabled with --now after the packages are
-# installed (phase 5/13 of install.sh).
+# installed (phase 07 of install.sh). Snapper timeline timers stay disabled
+# because phase 13 disables timeline snapshots and their cleanup.
 docker.service
 docker.socket
 cups.service
-snapper-timeline.timer
-snapper-cleanup.timer
 fstrim.timer
 earlyoom.service
 tailscaled.service

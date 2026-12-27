@@ -1,14 +1,14 @@
 #!/bin/bash
 # fedorapi oracle — fails closed: any failure => exit != 0
 # Validates the script, the lists and the PUBLISHED state of the three source repos
-# (dotfiles, accent-sync, opencode-desktop-titlebar).
+# (dotfiles, accent-sync, opencode-hardness).
 set -u
 # repo root discovered from the oracle itself: the old hardcoded absolute path
 # no longer exists and failed every gate
 R="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 DOTFILES="https://github.com/EmanuProds/dotfiles.git"
 ACCENT="https://github.com/EmanuProds/accent-sync.git"
-TITLEBAR="https://github.com/EmanuProds/opencode-desktop-titlebar.git"
+HARDNESS="https://github.com/EmanuProds/opencode-hardness.git"
 CACHE="/tmp/fedorapi-oracle"
 fail=0
 ok()  { echo "OK   : $1"; }
@@ -66,7 +66,7 @@ grep -q '"16:Git' "$R/install.sh" && ok "install.sh registers phase 16" || bad "
 ! grep -rq 'pip install' "$R/lib" "$R/install.sh" && ok "no pip install (PEP 668)" || bad "pip install present"
 grep -q 'mise.run' "$R/lib/phases/03.sh" && bad "phase 03 still installs mise" || ok "phase 03: no mise"
 grep -q 'pipx@' "$R/lists"/* 2>/dev/null && bad "pipx still listed" || ok "no pipx in lists"
-for repo in "$DOTFILES" "$ACCENT" "$TITLEBAR"; do
+for repo in "$DOTFILES" "$ACCENT" "$HARDNESS"; do
   grep -rq "$repo" "$R/lib" "$R/install.sh" && ok "URL in the script: $(basename "$repo" .git)" \
     || bad "URL missing in the script: $repo"
 done
@@ -80,7 +80,8 @@ rm -rf "$CACHE"; mkdir -p "$CACHE"
 clone() { git clone --depth 1 --quiet "$1" "$2" 2>/dev/null; }
 clone "$DOTFILES" "$CACHE/dotfiles"   && ok "clone dotfiles"   || bad "dotfiles clone failed"
 clone "$ACCENT"   "$CACHE/accent"     && ok "clone accent-sync" || bad "accent-sync clone failed"
-clone "$TITLEBAR" "$CACHE/titlebar"   && ok "clone titlebar"    || bad "titlebar clone failed"
+git clone --depth 1 --quiet --branch develop "$HARDNESS" "$CACHE/hardness" 2>/dev/null \
+  && ok "clone hardness (develop)" || bad "hardness develop clone failed"
 
 # dotfiles: home, dconf, opencode config + skills, no hardcoded path
 [ -s "$CACHE/dotfiles/home/.bashrc" ] && ok "dotfiles .bashrc" || bad "dotfiles .bashrc missing"
@@ -152,32 +153,19 @@ grep -q 'PathChanged=%h/.config/dconf/user' "$CACHE/accent/units/accent-sync.pat
 grep -q 'ExecStart=%h/.local/bin/accent-sync' "$CACHE/accent/units/accent-sync.service" \
   && ok "accent-sync.service ExecStart" || bad "accent-sync.service wrong ExecStart"
 
-# titlebar: patch + units + compilation
-python3 -m py_compile "$CACHE/titlebar/opencode-desktop-titlebar-patch" \
-  && ok "py_compile of the patch (clone)" || bad "py_compile of the patch (clone)"
-grep -q 'app.asar' "$CACHE/titlebar/units/opencode-titlebar-patch.path" \
-  && ok "titlebar path unit" || bad "titlebar path unit"
-[ "$(grep -c 'Type=oneshot' "$CACHE/titlebar/units/opencode-titlebar-patch.service")" -eq 1 ] \
-  && ok "single Type service" || bad "duplicated service"
-grep -q 'rpm", "-ql"' "$CACHE/titlebar/opencode-desktop-titlebar-patch" \
-  && ok "patch detects rpm (Fedora)" || bad "patch without rpm detection"
-[ -s "$CACHE/titlebar/pacman-hook.hook" ] && ok "pacman-hook.hook (Arch)" || bad "pacman-hook.hook missing"
-
-# patch: applies and is idempotent on a scratch copy (real asar NEVER touched)
-asar_real=$(pacman -Ql opencode-desktop-bin 2>/dev/null | grep -E 'app\.asar$' | head -1 | cut -d' ' -f2 | tr -d '\n')
-if [ -n "$asar_real" ] && [ -f "$asar_real" ]; then
-  tmp=$(mktemp /tmp/asar-scratch.XXXX)
-  cp "$asar_real" "$tmp"
-  OPENCODE_ASAR_OVERRIDE="$tmp" OPENCODE_PATCH_HOME=/tmp \
-    python3 "$CACHE/titlebar/opencode-desktop-titlebar-patch" apply >/dev/null 2>&1 \
-    && ok "patch apply (scratch) exit 0" || bad "patch apply failed"
-  OPENCODE_ASAR_OVERRIDE="$tmp" OPENCODE_PATCH_HOME=/tmp \
-    python3 "$CACHE/titlebar/opencode-desktop-titlebar-patch" --check >/dev/null 2>&1 \
-    && ok "patch idempotent (--check exit 0)" || bad "patch not idempotent"
-  rm -f "$tmp"
-else
-  echo "SKIP : real asar not found on this machine (gate skipped in isolation)"
-fi
+# titlebar: Go source consumed by phase 12; the units are generated inline
+[ -s "$CACHE/hardness/patch/titlebar/main.go" ] \
+  && ok "titlebar Go source" || bad "titlebar Go source missing"
+[ -s "$CACHE/hardness/patch/titlebar/go.mod" ] \
+  && ok "titlebar Go module" || bad "titlebar Go module missing"
+grep -q 'app.asar' "$CACHE/hardness/patch/titlebar/main.go" \
+  && ok "titlebar handles app.asar" || bad "titlebar without app.asar handling"
+grep -q 'go build.*titlebar-go' "$R/lib/phases/12.sh" \
+  && ok "phase 12 builds the titlebar Go binary" || bad "phase 12 without titlebar Go build"
+grep -q 'PathChanged=/opt/OpenCode/resources/app.asar' "$R/lib/phases/12.sh" \
+  && ok "phase 12 titlebar path unit" || bad "phase 12 without titlebar path unit"
+grep -q 'opencode-desktop-titlebar-patch-wrapper' "$R/lib/phases/12.sh" \
+  && ok "phase 12 titlebar wrapper" || bad "phase 12 without titlebar wrapper"
 # --- 4. dconf dump: clean, no personal state or absolute paths
 DC="$CACHE/dotfiles/dconf/gnome-settings.ini"
 DC_CFG=$(grep -vE '^\s*(#|$)' "$DC")
