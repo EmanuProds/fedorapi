@@ -24,12 +24,6 @@ fedorapi/
 │   ├── common.sh
 │   └── phases/01.sh … 17.sh
 ├── scripts/verify.sh        # validation oracle
-├── runner/                  # local (self-hosted) ISO runner artifacts — NOT used by GitHub Actions
-│   ├── fedorapi-iso-priv.sh
-│   ├── titanoboa-build_iso.sh
-│   ├── install.sh
-│   ├── fedorapi-iso.sudoers
-│   └── README.md
 ├── installer/               # titanoboa payload: Containerfile + build.sh + iso.yaml + logo
 ├── iso/                     # BlueBuild recipe for the immutable image
 │   ├── recipes/

@@ -27,7 +27,6 @@ fedorapi/
 │   ├── recipes/           # BlueBuild recipes and module files
 │   ├── files/             # payload files (scripts, skel, dconf, plymouth, etc.)
 │   └── README.md          # ISO-specific documentation
-├── runner/                # local (self-hosted) ISO runner helpers
 ├── cosign.pub             # cosign public key
 ├── install.sh             # legacy mutable post-install runner
 └── lib/                   # helpers and phases for install.sh
