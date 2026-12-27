@@ -83,16 +83,12 @@ jobs:
             else
               branch="${{ github.ref_name }}"
             fi
-            # Same convention as generate-iso (iso.yml): the default
-            # branch publishes the bare tags, others br-<branch>-stable-45.
+            # Production uses custom; development and manual runs from
+            # other branches use the moving custom-develop channel.
             if [ "$branch" = "main" ]; then
               tag="custom"
-            elif [ "$branch" = "develop" ]; then
-              # Channel scheme (2026-12-24): develop builds publish
-              # fedorapi:custom-develop (+ dated snapshots).
-              tag="custom-develop"
             else
-              tag="br-${branch}-custom-45"
+              tag="custom-develop"
             fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"

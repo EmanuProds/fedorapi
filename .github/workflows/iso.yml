@@ -28,8 +28,7 @@ on:
   workflow_run:
     workflows: ["build-image"]
     types: [completed]
-    # Only main produces an ISO (production channel; develop updates
-    # only the br-develop-stable-45 image)
+    # Only main produces an automatic ISO (the stable production channel).
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -89,12 +88,8 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io \
             -u ${{ github.actor }} --password-stdin || true
 
-      # Real BlueBuild behavior (verified in the registry):
-      # - default branch (main): publishes the BARE stable/latest/45
-      #   tags, updated on every main build;
-      # - other branches: prefixed (br-<branch>-stable-45 etc.);
-      # - always also <sha>-stable-45 per commit.
-      # The dispatch input forces another tag when needed.
+      # Resolve the moving channel published by build-image. The dispatch
+      # input can explicitly select a dated snapshot or another image tag.
       - name: Resolve image tag
         id: tag
         run: |
@@ -105,14 +100,12 @@ jobs:
             else
               branch="${{ github.ref_name }}"
             fi
+            # Production uses stable; development and manual runs from
+            # other branches use the moving develop channel.
             if [ "$branch" = "main" ]; then
               tag="stable"
-            elif [ "$branch" = "develop" ]; then
-              # Channel scheme (2026-12-24): develop builds publish
-              # fedorapi:develop (+ dated snapshots).
-              tag="develop"
             else
-              tag="br-${branch}-stable-45"
+              tag="develop"
             fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"

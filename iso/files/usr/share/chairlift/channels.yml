@@ -6,14 +6,14 @@ images:
   ghcr.io/emanuprods/fedorapi:
     stable_tags:
       - stable
-      - latest
-      - "45"
+      - custom
     testing_tags:
       - develop
+      - custom-develop
     to_testing:
       stable: develop
-      latest: develop
-      "45": develop
+      custom: custom-develop
     to_stable:
       develop: stable
+      custom-develop: custom
 

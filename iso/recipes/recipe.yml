@@ -11,11 +11,9 @@ description: "Immutable Fedora (Bluefin Classic) for development, everyday use a
 base-image: ghcr.io/ublue-os/bluefin
 image-version: stable
 
-# Extra tags of the final image (replaces the default latest+timestamp)
+# Extra tags of the final image: this full edition uses the custom channel.
 alt-tags:
-  - latest
-  - "45"
-  - stable
+  - custom
 
 # OCI metadata
 labels:

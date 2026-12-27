@@ -253,7 +253,7 @@ EOF
 # MOTD image line: show the EXACT booted image. env.sh reads the static
 # image-info.json (tag "stable" even on a develop build); the ostree=
 # kernel arg points at the booted deployment, whose .origin carries the
-# real container reference (e.g. :br-develop-latest-45). Pure file read;
+# real container reference (e.g. :develop). Pure file read;
 # image-info.json stays as fallback.
 MOTD_ENV=/usr/share/ublue-os/motd/env.sh
 if [ -f "$MOTD_ENV" ] && ! grep -q 'fedorapi: exact booted image' "$MOTD_ENV"; then

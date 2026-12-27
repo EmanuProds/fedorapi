@@ -11,13 +11,15 @@ Immutable Fedora image (atomic/bootc) based on Bluefin Classic, customized for:
 ```
 iso/
 ├── recipes/
-│   ├── recipe.yml         # Main BlueBuild recipe
+│   ├── recipe-lean.yml    # Standard BlueBuild recipe
+│   ├── recipe-custom.yml  # Full/custom BlueBuild recipe
+│   ├── recipe.yml         # Legacy local full-image recipe
 │   ├── packages.yml       # Layered RPM packages (+ COPRs/repos/keys)
 │   ├── flatpaks.yml       # System flatpaks
 │   └── systemd.yml        # systemd services
 ├── files/
 │   ├── dnf/               # Vendored .repo files (terra, google-chrome)
-│   ├── scripts/           # Customization scripts (01-13)
+│   ├── scripts/           # Customization scripts (01-21)
 │   ├── etc/dconf/         # GNOME settings
 │   ├── etc/kernel/        # Kernel cmdline (Ideapad)
 │   ├── etc/skel/          # User skeleton (skel: dconf, ghostty,
@@ -28,8 +30,7 @@ iso/
 └── README.md
 ```
 
-The CI workflows (`build.yml`, `iso.yml`) live at the repo root
-(`.github/workflows/`), not in `iso/`.
+The CI workflows live at the repo root (`.github/workflows/`), not in `iso/`.
 
 ## Local build
 
@@ -49,13 +50,14 @@ just test
 
 ## CI/CD
 
-GitHub Actions (`build-image`) builds the image daily at 04:00 UTC and
-on every push to `main`/`develop`, publishing to GHCR. BlueBuild tag
-scheme (verified in the registry):
-- **default branch (`main`)**: **bare** tags `stable`/`latest`/`45`,
-  updated on every main build — production channel
-- other branches (e.g. develop): prefixed — `br-develop-stable-45`
-- always also, per commit: `<sha>-stable-45`
+GitHub Actions builds the Standard image daily at 04:00 UTC and both
+editions on every push to `main`/`develop`, publishing these moving GHCR
+channels:
+- **Standard**: `stable` from `main`, `develop` from `develop`
+- **Custom**: `custom` from `main`, `custom-develop` from `develop`
+
+Each build also publishes an immutable `<channel>-YYYYMMDD-HHMM` snapshot.
+The three newest dated snapshots are retained per channel.
 
 ### ISO generation (`generate-iso`)
 
@@ -73,8 +75,12 @@ isogenerator anaconda was archived with no F45 tag). The workflow:
 3. Publishes the `fedorapi-iso` artifact (ISO + sha256, 30-day
    retention).
 
-Runs automatically after a green build (workflow on `main`) or
-manually via `workflow_dispatch` (optional `image_tag` input).
+`generate-iso` runs automatically after a green Standard build on `main`
+and uses `stable`. `generate-iso-custom` runs after a green Custom build on
+`develop` and uses `custom-develop`. Both workflows also support manual
+`workflow_dispatch` runs with an optional `image_tag` input; without it,
+`main` selects the production channel and other branches select the
+corresponding development channel.
 
 ## Installation
 
@@ -88,17 +94,24 @@ manually via `workflow_dispatch` (optional `image_tag` input).
 **Secure Boot**: the ISO already stages the Universal Blue key
 enrollment during install; on the next reboot the **MokManager** blue
 screen appears → `Enroll MOK` → password **`universalblue`** (the only
-manual step, a firmware requirement). Without it the OGC kernel and
-the kmods (xone/ryzen_smu) will not load with SB on. Booting via
-**Ventoy with SB on** first requires enrolling Ventoy's own key (once
+manual step, a firmware requirement). Without it the custom edition's
+OGC kernel and its kmods (xone/ryzen_smu) will not load with SB on.
+Booting via **Ventoy with SB on** first requires enrolling Ventoy's own key (once
 per machine).
 
 ### Option 2: Rebase (from an existing Fedora Atomic/bootc)
+Choose exactly one target:
+
 ```bash
-# production (main channel):
-sudo bootc switch ghcr.io/EmanuProds/fedorapi:stable
-# or the develop channel (test before merging):
-sudo bootc switch ghcr.io/EmanuProds/fedorapi:br-develop-stable-45
+# Standard production:
+sudo bootc switch ghcr.io/emanuprods/fedorapi:stable
+# Standard development:
+sudo bootc switch ghcr.io/emanuprods/fedorapi:develop
+# Custom production:
+sudo bootc switch ghcr.io/emanuprods/fedorapi:custom
+# Custom development:
+sudo bootc switch ghcr.io/emanuprods/fedorapi:custom-develop
+
 sudo systemctl reboot
 ```
 Then, with Secure Boot on, enroll the key once:
@@ -128,10 +141,11 @@ Parameters for the Ideapad 3 15ALC6 in
 ### dconf
 GNOME settings in `files/etc/dconf/db/local.d/00-user-overrides.db`
 
-### OGC kernel (default)
-The ISO swaps the stock kernel for the **OGC (Open Gaming Collective)**
-— the same gaming kernel as Bazzite's (Fedora 45 + upstream-first
-patches, signed by Universal Blue). Done by
+### OGC kernel (custom edition only)
+The custom image swaps the stock kernel for the **OGC (Open Gaming
+Collective)** — the same gaming kernel as Bazzite's (Fedora 45 +
+upstream-first patches, signed by Universal Blue). The Standard/lean
+edition keeps the stock Bluefin kernel. The custom swap is done by
 `files/scripts/04-ogc-kernel.sh`, which downloads the RPMs from the
 `ghcr.io/ublue-os/akmods:ogc-45-x86_64` image (floating tag = always
 the latest OGC kernel) and installs kernel + kmods (xone, ryzen_smu)

@@ -79,34 +79,41 @@ jobs:
           # build - ChairLift then (correctly) reported "up to date".
           use_cache: false
           build_opts: "--build-driver podman"
+          digestfile: /tmp/fedorapi-digests.json
 
-      # Channel tags (owner scheme, 2026-12-24): rolling develop/stable
-      # plus an immutable UTC-dated snapshot per build, independent of
-      # BlueBuild's own branch-prefixed tags (kept for one transition
-      # cycle, then the br-* legacy tags can be dropped).
+      # Channel tags: promote the exact build digest to the branch's rolling
+      # channel and an immutable snapshot, without legacy branch tags.
       - name: Tag channel and snapshot
         if: ${{ github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
           IMAGE_NAME: fedorapi
         run: |
-          set -uo pipefail
+          set -euo pipefail
           if [ "${{ github.ref_name }}" = "main" ]; then
-            CHANNEL=custom; SOURCE_TAG=custom
+            CHANNEL=custom
           elif [ "${{ github.ref_name }}" = "develop" ]; then
-            CHANNEL=custom-develop; SOURCE_TAG=br-develop-custom-45
+            CHANNEL=custom-develop
           else
-            CHANNEL="custom-${{ github.ref_name }}"; SOURCE_TAG="br-${{ github.ref_name }}-custom-45"
+            echo "unsupported image channel branch: ${{ github.ref_name }}" >&2
+            exit 1
           fi
           REPO="ghcr.io/emanuprods/${IMAGE_NAME}"
+          DIGEST="$(jq -r \
+            '[.[]] | unique | if length == 1 then .[0] else empty end' \
+            /tmp/fedorapi-digests.json)"
+          if [ -z "$DIGEST" ]; then
+            echo "could not resolve one digest for ${REPO}" >&2
+            exit 1
+          fi
           STAMP="$(date -u +%Y%m%d-%H%M)"
           echo "${GH_TOKEN}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null
-          podman pull --quiet "docker://${REPO}:${SOURCE_TAG}"
-          podman tag "${REPO}:${SOURCE_TAG}" "${REPO}:${CHANNEL}"
-          podman tag "${REPO}:${SOURCE_TAG}" "${REPO}:${CHANNEL}-${STAMP}"
+          podman pull --quiet "docker://${REPO}@${DIGEST}"
+          podman tag "${REPO}@${DIGEST}" "${REPO}:${CHANNEL}"
+          podman tag "${REPO}@${DIGEST}" "${REPO}:${CHANNEL}-${STAMP}"
           podman push --quiet "${REPO}:${CHANNEL}"
           podman push --quiet "${REPO}:${CHANNEL}-${STAMP}"
-          echo "tagged ${REPO}:${CHANNEL} and ${REPO}:${CHANNEL}-${STAMP}"
+          echo "tagged ${REPO}:${CHANNEL} and ${REPO}:${CHANNEL}-${STAMP} from ${DIGEST}"
 
       # Retention: keep only the 3 newest dated snapshots of this channel
       # (owner rule, 2026-12-24). Deleting a GHCR version also drops its

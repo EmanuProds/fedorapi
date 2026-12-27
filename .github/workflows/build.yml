@@ -83,7 +83,7 @@ jobs:
 
       # Official BlueBuild action: build (BlueBuild CLI) + push GHCR +
       # cosign signing with the SIGNING_SECRET. The recipe lives in
-      # iso/recipes/recipe.yml (working_directory ./iso).
+      # iso/recipes/recipe-lean.yml (working_directory ./iso).
       # Public repo => hosted runner at no minute cost.
       - name: Build, push and sign (BlueBuild)
         uses: blue-build/github-action@v1
@@ -107,34 +107,41 @@ jobs:
           # the podman driver (with docker-container the buildkit tries
           # to pull docker.io/library/stage-modules and resolution fails).
           build_opts: "--build-driver podman"
+          digestfile: /tmp/fedorapi-digests.json
 
-      # Channel tags (owner scheme, 2026-12-24): rolling develop/stable
-      # plus an immutable UTC-dated snapshot per build, independent of
-      # BlueBuild's own branch-prefixed tags (kept for one transition
-      # cycle, then the br-* legacy tags can be dropped).
+      # Channel tags: promote the exact build digest to the branch's rolling
+      # channel and an immutable snapshot, without legacy branch tags.
       - name: Tag channel and snapshot
         if: ${{ github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
           IMAGE_NAME: fedorapi
         run: |
-          set -uo pipefail
+          set -euo pipefail
           if [ "${{ github.ref_name }}" = "main" ]; then
-            CHANNEL=stable; SOURCE_TAG=stable
+            CHANNEL=stable
           elif [ "${{ github.ref_name }}" = "develop" ]; then
-            CHANNEL=develop; SOURCE_TAG=br-develop-stable-45
+            CHANNEL=develop
           else
-            CHANNEL="${{ github.ref_name }}"; SOURCE_TAG="br-${CHANNEL}-stable-45"
+            echo "unsupported image channel branch: ${{ github.ref_name }}" >&2
+            exit 1
           fi
           REPO="ghcr.io/emanuprods/${IMAGE_NAME}"
+          DIGEST="$(jq -r \
+            '[.[]] | unique | if length == 1 then .[0] else empty end' \
+            /tmp/fedorapi-digests.json)"
+          if [ -z "$DIGEST" ]; then
+            echo "could not resolve one digest for ${REPO}" >&2
+            exit 1
+          fi
           STAMP="$(date -u +%Y%m%d-%H%M)"
           echo "${GH_TOKEN}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null
-          podman pull --quiet "docker://${REPO}:${SOURCE_TAG}"
-          podman tag "${REPO}:${SOURCE_TAG}" "${REPO}:${CHANNEL}"
-          podman tag "${REPO}:${SOURCE_TAG}" "${REPO}:${CHANNEL}-${STAMP}"
+          podman pull --quiet "docker://${REPO}@${DIGEST}"
+          podman tag "${REPO}@${DIGEST}" "${REPO}:${CHANNEL}"
+          podman tag "${REPO}@${DIGEST}" "${REPO}:${CHANNEL}-${STAMP}"
           podman push --quiet "${REPO}:${CHANNEL}"
           podman push --quiet "${REPO}:${CHANNEL}-${STAMP}"
-          echo "tagged ${REPO}:${CHANNEL} and ${REPO}:${CHANNEL}-${STAMP}"
+          echo "tagged ${REPO}:${CHANNEL} and ${REPO}:${CHANNEL}-${STAMP} from ${DIGEST}"
 
       # Retention: keep only the 3 newest dated snapshots of this channel
       # (owner rule, 2026-12-24). Deleting a GHCR version also drops its
