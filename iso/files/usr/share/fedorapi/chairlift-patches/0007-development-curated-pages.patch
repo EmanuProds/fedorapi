@@ -1818,10 +1818,10 @@ index 2ec6e46..416576c 100644
  		t.Fatalf("Apps groups = %v, want %v", groups, want)
  	}
 diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
-index ac6d363..5feb40e 100644
+index ac6d363..a29d1a9 100644
 --- a/internal/developerapps/catalog.go
 +++ b/internal/developerapps/catalog.go
-@@ -18,6 +18,42 @@ func Catalog() []App {
+@@ -18,6 +18,46 @@ func Catalog() []App {
  			ID: "vscode", Name: "Visual Studio Code", Description: "Microsoft's extensible code editor",
  			Source: Homebrew, Package: "ublue-os/tap/visual-studio-code-linux", Architectures: []string{"amd64", "arm64"},
  		},
@@ -1860,6 +1860,10 @@ index ac6d363..5feb40e 100644
 +		{
 +			ID: "android-tools", Name: "Android Tools", Description: "adb and fastboot",
 +			Source: Rpm, Package: "android-tools", HelperID: "android-tools", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "oci-cli", Name: "OCI CLI", Description: "Oracle Cloud Infrastructure command line",
++			Source: Rpm, Package: "oci-cli", HelperID: "oci-cli", Architectures: []string{"amd64", "arm64"},
 +		},
  		{
  			ID: "vscodium", Name: "VSCodium", Description: "Community-built distribution of VS Code",

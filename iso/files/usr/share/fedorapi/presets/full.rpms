@@ -16,6 +16,7 @@ dnf-plugins-core
 podman-compose
 lazydocker
 android-tools
+oci-cli
 gcc
 pkgconf-pkg-config
 alsa-lib-devel

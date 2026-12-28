@@ -50,6 +50,7 @@ case "$APP_ID" in
   uv) PACKAGES=(uv) ;;
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
   android-tools) PACKAGES=(android-tools) ;;
+  oci-cli) PACKAGES=(oci-cli) ;;
   podman-compose) PACKAGES=(podman-compose) ;;
   lazydocker) PACKAGES=(lazydocker) ;;
 

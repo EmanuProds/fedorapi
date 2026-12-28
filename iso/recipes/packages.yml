@@ -132,6 +132,7 @@ install:
     - podman-compose
     - lazydocker                # Docker TUI — COPR atim/lazydocker
     - android-tools             # adb/fastboot (Fedora repo)
+    - oci-cli                   # Oracle Cloud Infrastructure CLI (Fedora repo)
     # Native mod builds (the game mod manager runs
     # `dnf install -y gcc pkgconf-pkg-config alsa-lib-devel systemd-devel`
     # when they are missing: ALSA + libudev development headers).
