@@ -28,13 +28,11 @@ modules:
   # 1. Install layered RPM packages
   - from-file: packages-lean.yml
 
-  # 1b. Keep the stock Bluefin kernel and add xone from the default main
-  #     akmods stream. Current Bluefin stable no longer ships xone. The
-  #     Universal Blue build signs the kmod for Secure Boot. ryzen_smu is
-  #     deliberately omitted because lean also omits its ryzenadj consumer.
-  - type: akmods
-    install:
-      - xone
+  # 1b. No akmods module in lean: the stock Bluefin kernel stays untouched.
+  #     Gaming kmods (xone, ryzen_smu) belong to the custom edition and to
+  #     post-install options, not to the minimal lean image. (The akmods
+  #     module also failed CI: its transaction tried to build
+  #     akmod-v4l2loopback as root and aborted the whole RPM transaction.)
 
   # 2. Install system flatpaks
   - from-file: flatpaks-lean.yml
