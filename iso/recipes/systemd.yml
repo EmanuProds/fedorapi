@@ -7,6 +7,8 @@ system:
   enabled:
     - tailscaled.service
     - docker.service
+    - docker.socket
+    - containerd.service
     - libvirtd.service
     - inputplumber.service
     - input-remapper.service   # SYSTEM unit on Fedora (Bluefin base already enables it; explicit)
