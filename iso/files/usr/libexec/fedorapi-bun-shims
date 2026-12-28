@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# FedoraPI: install node/npm/npx shims backed by Bun in a target bin
+# directory. Usage: fedorapi-bun-shims [BIN_DIR]
+# Bun is the single JavaScript runtime: bunx is a symlink to bun, node
+# runs scripts through Bun, and npm commands are translated to Bun's
+# package manager/scripts. Works for /usr/bin at image build time and for
+# a writable runtime directory (e.g. /var/lib/fedorapi/bin).
+
+set -euo pipefail
+
+BIN_DIR="${1:-/usr/bin}"
+if [ -x "$BIN_DIR/bun" ]; then
+  BUN="$BIN_DIR/bun"
+elif [ -x /usr/bin/bun ]; then
+  BUN=/usr/bin/bun
+elif [ -x /usr/local/bin/bun ]; then
+  BUN=/usr/local/bin/bun
+else
+  echo "fedorapi-bun-shims: bun binary not found" >&2
+  exit 1
+fi
+BUN_DIR="$(dirname "$BUN")"
+
+mkdir -p "$BIN_DIR"
+if [ "$BIN_DIR" != "$BUN_DIR" ] && [ ! -e "$BIN_DIR/bun" ]; then
+  ln -sfn "$BUN" "$BIN_DIR/bun"
+fi
+ln -sfn bun "$BIN_DIR/bunx"
+
+cat > "$BIN_DIR/node" <<EOF
+#!/bin/sh
+# FedoraPI: node is backed by Bun (single JavaScript runtime).
+case "\${1:-}" in
+  --version|-v|version)
+    exec "$BUN" -e 'console.log(process.version)'
+    ;;
+esac
+exec "$BUN" "\$@"
+EOF
+chmod 0755 "$BIN_DIR/node"
+
+cat > "$BIN_DIR/npm" <<EOF
+#!/bin/sh
+# FedoraPI: npm is translated to Bun package commands.
+BUN="$BUN"
+cmd="\${1:-}"
+case "\$cmd" in
+  --version|-v|version)
+    exec "\$BUN" --version
+    ;;
+  install|i|add)
+    shift
+    global=0
+    for arg in "\$@"; do
+      case "\$arg" in -g|--global) global=1 ;; esac
+    done
+    if [ "\$global" -eq 1 ]; then
+      exec "\$BUN" add "\$@"
+    fi
+    exec "\$BUN" install "\$@"
+    ;;
+  ci)
+    shift
+    exec "\$BUN" install --frozen-lockfile "\$@"
+    ;;
+  uninstall|remove|rm|un|r)
+    shift
+    exec "\$BUN" remove "\$@"
+    ;;
+  run|run-script)
+    shift
+    exec "\$BUN" run "\$@"
+    ;;
+  test|t|start|stop|restart)
+    shift
+    exec "\$BUN" run "\$cmd" "\$@"
+    ;;
+  exec|x)
+    shift
+    exec "\$BUN" x "\$@"
+    ;;
+  init)
+    shift
+    exec "\$BUN" init "\$@"
+    ;;
+  create)
+    shift
+    exec "\$BUN" create "\$@"
+    ;;
+  ls|list)
+    shift
+    exec "\$BUN" pm ls "\$@"
+    ;;
+  *)
+    exec "\$BUN" "\$@"
+    ;;
+esac
+EOF
+chmod 0755 "$BIN_DIR/npm"
+
+cat > "$BIN_DIR/npx" <<EOF
+#!/bin/sh
+# FedoraPI: npx is backed by Bun (bun x).
+exec "$BUN" x "\$@"
+EOF
+chmod 0755 "$BIN_DIR/npx"
+
+echo "bun shims installed in $BIN_DIR (bun=$BUN)"

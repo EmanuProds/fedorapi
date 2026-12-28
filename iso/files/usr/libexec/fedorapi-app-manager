@@ -23,6 +23,7 @@ PACKAGES=()
 INSTALL_SOURCES=()
 FLATPAK_ID=""
 ENABLE_DOCKER=false
+BUN_ACTION=false
 
 case "$APP_ID" in
   chrome) PACKAGES=(google-chrome-stable) ;;
@@ -46,6 +47,7 @@ case "$APP_ID" in
   git) PACKAGES=(git) ;;
   github-cli) PACKAGES=(gh) ;;
   go) PACKAGES=(golang) ;;
+  bun) BUN_ACTION=true ;;
   gopls) PACKAGES=(gopls) ;;
   uv) PACKAGES=(uv) ;;
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
@@ -64,6 +66,25 @@ case "$APP_ID" in
     exit 2
     ;;
 esac
+
+if [ "$BUN_ACTION" = true ]; then
+  if [ "$ACTION" = install ]; then
+    if [ ! -x /usr/bin/bun ] && [ ! -x /usr/local/bin/bun ]; then
+      dnf -y install bun-bin
+    fi
+    install -d -m 0755 /var/lib/fedorapi/bin
+    /usr/libexec/fedorapi-bun-shims /var/lib/fedorapi/bin
+  else
+    rm -f /var/lib/fedorapi/bin/bun /var/lib/fedorapi/bin/bunx \
+          /var/lib/fedorapi/bin/node /var/lib/fedorapi/bin/npm \
+          /var/lib/fedorapi/bin/npx
+    rmdir /var/lib/fedorapi/bin 2>/dev/null || true
+    if rpm -q bun-bin >/dev/null 2>&1; then
+      dnf -y remove bun-bin || true
+    fi
+  fi
+  exit 0
+fi
 
 if [ -n "$FLATPAK_ID" ]; then
   if [ "$ACTION" = install ]; then

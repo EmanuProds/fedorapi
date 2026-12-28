@@ -2,11 +2,11 @@
 # ~/.bashrc — fedorapi skeleton (generic: no per-user paths)
 #
 
-# Bun (replaces Node.js + npm)
-export PATH="$HOME/.bun/bin:$PATH"
-
-# Marksman (Markdown LSP)
+# Local user tools (Marksman, uv, etc.)
 export PATH="$HOME/.local/bin:$PATH"
+
+# Bun (replaces Node.js + npm) — prepended last so Bun wins over ~/.local/bin
+export PATH="$HOME/.bun/bin:$PATH"
 
 # Google Cloud SDK
 export PATH="$HOME/google-cloud-sdk/bin:$PATH"

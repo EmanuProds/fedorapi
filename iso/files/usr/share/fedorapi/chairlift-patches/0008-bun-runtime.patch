@@ -1,0 +1,45 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+index a29d1a9..908ed29 100644
+--- a/internal/developerapps/catalog.go
++++ b/internal/developerapps/catalog.go
+@@ -14,6 +14,10 @@ func Catalog() []App {
+ 			ID: "opencode", Name: "OpenCode", Description: "AI coding agent, CLI + Desktop (ships in the image)",
+ 			Source: Rpm, Package: "opencode", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "bun", Name: "Bun", Description: "JavaScript runtime; replaces node, npm and npx with bun/bunx",
++			Source: Binary, Package: "bun", HelperID: "bun", Architectures: []string{"amd64", "arm64"},
++		},
+ 		{
+ 			ID: "vscode", Name: "Visual Studio Code", Description: "Microsoft's extensible code editor",
+ 			Source: Homebrew, Package: "ublue-os/tap/visual-studio-code-linux", Architectures: []string{"amd64", "arm64"},
+diff --git a/internal/developerapps/developerapps.go b/internal/developerapps/developerapps.go
+index c0df21e..2ab6060 100644
+--- a/internal/developerapps/developerapps.go
++++ b/internal/developerapps/developerapps.go
+@@ -28,6 +28,9 @@ const (
+ 	// Rpm entries are detected only: the image ships them, ChairLift
+ 	// never installs RPMs itself (FedoraPI fork).
+ 	Rpm Source = "RPM"
++	// Binary entries probe an executable on PATH (e.g. Bun) and install
++	// through the FedoraPI helper when HelperID is set (FedoraPI fork).
++	Binary Source = "Binary"
+ )
+ 
+ // App identifies one native row and its explicitly selected package source.
+@@ -157,6 +160,15 @@ func Inspect(apps []App) []Status {
+ 			} else {
+ 				state.Reason = "Ships with FedoraPI images."
+ 			}
++		case Binary:
++			if _, err := exec.LookPath(app.Package); err == nil {
++				state.Installed = true
++				state.Available = true
++			} else if app.HelperID != "" {
++				state.Available = true
++			} else {
++				state.Reason = "Ships with FedoraPI images."
++			}
+ 		default:
+ 			state.Reason = "Unsupported package source."
+ 		}

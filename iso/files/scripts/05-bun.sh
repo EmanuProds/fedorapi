@@ -21,6 +21,11 @@ if curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 \
   if [ -n "${SRC:-}" ] && [ -f "$SRC" ]; then
     install -m 755 "$SRC" /usr/bin/bun
     echo "bun installed: $(/usr/bin/bun --version 2>/dev/null || echo '?')"
+    if [ -x /usr/libexec/fedorapi-bun-shims ]; then
+      /usr/libexec/fedorapi-bun-shims /usr/bin || echo "WARN: bun shims failed"
+    else
+      echo "WARN: /usr/libexec/fedorapi-bun-shims missing; node/npm/npx shims skipped" >&2
+    fi
   else
     echo "WARN: bun binary not found in the downloaded zip" >&2
   fi
