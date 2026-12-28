@@ -98,6 +98,10 @@ if [ "$ACTION" = install ]; then
   if [ "$ENABLE_DOCKER" = true ]; then
     systemctl enable --now docker.service
   fi
+  # Sunshine installs need KMS caps or the portal prompts every session.
+  if [ "$APP_ID" = sunshine ] && [ -x /usr/bin/sunshine ]; then
+    setcap 'cap_sys_admin+ep' /usr/bin/sunshine || true
+  fi
 else
   INSTALLED=()
   for package in "${PACKAGES[@]}"; do
