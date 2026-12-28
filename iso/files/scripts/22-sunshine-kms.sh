@@ -10,7 +10,7 @@ set -uo pipefail
 echo "=== fedorapi sunshine KMS caps ==="
 
 if [ -x /usr/bin/sunshine ]; then
-  if setcap 'cap_sys_admin+ep' /usr/bin/sunshine; then
+  if setcap 'cap_sys_admin,cap_sys_nice=ep' /usr/bin/sunshine; then
     echo "sunshine KMS caps applied:"
     getcap /usr/bin/sunshine || true
   else

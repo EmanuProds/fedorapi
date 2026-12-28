@@ -100,7 +100,7 @@ if [ "$ACTION" = install ]; then
   fi
   # Sunshine installs need KMS caps or the portal prompts every session.
   if [ "$APP_ID" = sunshine ] && [ -x /usr/bin/sunshine ]; then
-    setcap 'cap_sys_admin+ep' /usr/bin/sunshine || true
+    setcap 'cap_sys_admin,cap_sys_nice=ep' /usr/bin/sunshine || true
   fi
 else
   INSTALLED=()
