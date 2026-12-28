@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Install or remove one allowlisted FedoraPI catalog item through polkit.
+# The caller supplies a stable catalog ID, never an arbitrary package or command.
+
+set -euo pipefail
+
+if [ "${EUID}" -ne 0 ]; then
+  echo "fedorapi-app-manager must run as root" >&2
+  exit 77
+fi
+
+ACTION="${1:-}"
+APP_ID="${2:-}"
+case "$ACTION" in
+  install|remove) ;;
+  *)
+    echo "usage: fedorapi-app-manager <install|remove> <catalog-id>" >&2
+    exit 2
+    ;;
+esac
+
+PACKAGES=()
+INSTALL_SOURCES=()
+FLATPAK_ID=""
+ENABLE_DOCKER=false
+
+case "$APP_ID" in
+  chrome) PACKAGES=(google-chrome-stable) ;;
+  firefox) FLATPAK_ID=org.mozilla.firefox ;;
+  edge) FLATPAK_ID=com.microsoft.Edge ;;
+  rustdesk) FLATPAK_ID=com.rustdesk.RustDesk ;;
+  resources) PACKAGES=(resources) ;;
+  btop) PACKAGES=(btop) ;;
+  varia) FLATPAK_ID=io.github.giantpinkrobots.varia ;;
+  gearlever) FLATPAK_ID=it.mijorus.gearlever ;;
+
+  zed) PACKAGES=(zed) ;;
+  opencode)
+    PACKAGES=(opencode-desktop)
+    INSTALL_SOURCES=(https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-linux-x86_64.rpm)
+    ;;
+  docker)
+    PACKAGES=(docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin)
+    ENABLE_DOCKER=true
+    ;;
+  git) PACKAGES=(git) ;;
+  github-cli) PACKAGES=(gh) ;;
+  go) PACKAGES=(golang) ;;
+  gopls) PACKAGES=(gopls) ;;
+  uv) PACKAGES=(uv) ;;
+  build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
+  android-tools) PACKAGES=(android-tools) ;;
+  podman-compose) PACKAGES=(podman-compose) ;;
+  lazydocker) PACKAGES=(lazydocker) ;;
+
+  steam) PACKAGES=(steam steam-devices) ;;
+  retrodeck) FLATPAK_ID=net.retrodeck.retrodeck ;;
+  prismlauncher) FLATPAK_ID=org.prismlauncher.PrismLauncher ;;
+  sunshine) PACKAGES=(Sunshine) ;;
+  input-remapper) PACKAGES=(input-remapper) ;;
+  *)
+    echo "unknown FedoraPI catalog ID: $APP_ID" >&2
+    exit 2
+    ;;
+esac
+
+if [ -n "$FLATPAK_ID" ]; then
+  if [ "$ACTION" = install ]; then
+    if ! flatpak info --system "$FLATPAK_ID" >/dev/null 2>&1; then
+      flatpak install -y --system flathub "$FLATPAK_ID"
+    fi
+  else
+    if flatpak info --system "$FLATPAK_ID" >/dev/null 2>&1; then
+      flatpak uninstall -y --system "$FLATPAK_ID"
+    fi
+  fi
+  exit 0
+fi
+
+if [ "$ACTION" = install ]; then
+  MISSING=()
+  for package in "${PACKAGES[@]}"; do
+    if ! rpm -q --quiet "$package"; then
+      MISSING+=("$package")
+    fi
+  done
+  if [ "${#MISSING[@]}" -eq 0 ]; then
+    if [ "$ENABLE_DOCKER" = true ]; then
+      systemctl enable --now docker.service
+    fi
+    exit 0
+  fi
+  if [ "${#INSTALL_SOURCES[@]}" -gt 0 ]; then
+    dnf -y install "${INSTALL_SOURCES[@]}"
+  else
+    dnf -y install "${PACKAGES[@]}"
+  fi
+  if [ "$ENABLE_DOCKER" = true ]; then
+    systemctl enable --now docker.service
+  fi
+else
+  INSTALLED=()
+  for package in "${PACKAGES[@]}"; do
+    if rpm -q --quiet "$package"; then
+      INSTALLED+=("$package")
+    fi
+  done
+  if [ "${#INSTALLED[@]}" -eq 0 ]; then
+    exit 0
+  fi
+  if [ "$APP_ID" = docker ]; then
+    systemctl disable --now docker.service docker.socket 2>/dev/null || true
+  fi
+  dnf -y remove "${INSTALLED[@]}"
+fi

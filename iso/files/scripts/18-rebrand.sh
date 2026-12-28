@@ -172,26 +172,19 @@ command -v dconf >/dev/null 2>&1 && dconf update || true
 # administrator path (wins over the shipped /usr/share default; partial
 # files overlay onto upstream built-in defaults). Architecture decided
 # 2026-12-24: Game Mode, Agents and Livery hidden (dead/off-brand on
-# FedoraPI), our own brew bundles, our help links. The lean edition
-# also uses this script (18-rebrand.sh) for its identity.
+# FedoraPI), our help links, and individually curated Apps/Development/Tweaks.
+# Gaming is enabled only when the custom image's Steam package is present;
+# the lean image keeps the same curation UI without the gaming catalog.
 mkdir -p /etc/chairlift
-cat > /etc/chairlift/config.yml <<'EOF'
+GAMING_PAGE_ENABLED=false
+if rpm -q steam >/dev/null 2>&1; then
+  GAMING_PAGE_ENABLED=true
+fi
+cat > /etc/chairlift/config.yml <<EOF
 maintenance_page:
   maintenance_cleanup_group:
     enabled: true
     actions:
-      - title: "Install Essential preset"
-        script: "/usr/libexec/fedorapi-preset-essential"
-        sudo: true
-      - title: "Install Developer preset"
-        script: "/usr/libexec/fedorapi-preset-developer"
-        sudo: true
-      - title: "Install Gaming preset"
-        script: "/usr/libexec/fedorapi-preset-gaming"
-        sudo: true
-      - title: "Install Full preset"
-        script: "/usr/libexec/fedorapi-preset-full"
-        sudo: true
       - title: "Switch to Standard edition"
         script: "/usr/libexec/fedorapi-edition-standard"
         sudo: true
@@ -202,11 +195,14 @@ maintenance_page:
     enabled: true
   reset_group:
     enabled: false
+development_page:
+  development_apps_group:
+    enabled: true
 features_page:
   gaming_group:
     enabled: false
   dx_group:
-    enabled: true
+    enabled: false
   printers_group:
     enabled: true
   compass_group:
@@ -220,7 +216,7 @@ tweaks_page:
     enabled: true
 gaming_page:
   gaming_group:
-    enabled: true
+    enabled: ${GAMING_PAGE_ENABLED}
 agents_page:
   agents_group:
     enabled: false
@@ -238,8 +234,10 @@ livery_page:
   livery_dock_group:
     enabled: false
 applications_page:
-  brew_bundles_group:
+  curated_apps_group:
     enabled: true
+  brew_bundles_group:
+    enabled: false
     bundles_paths:
       - /usr/share/fedorapi/homebrew
 help_page:
@@ -301,8 +299,9 @@ if [ -f /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish ]; then
   printf '%s\n' '# disabled by FedoraPI (uses the user config)' \
     > /usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
 fi
-# Ensure preset helper scripts are executable (files module may not
+# Ensure privileged helper scripts are executable (the files module may not
 # preserve the mode bit).
-chmod 755 /usr/libexec/fedorapi-preset* /usr/libexec/fedorapi-edition* 2>/dev/null || true
+chmod 755 /usr/libexec/fedorapi-preset* /usr/libexec/fedorapi-edition* \
+  /usr/libexec/fedorapi-app-manager 2>/dev/null || true
 
 exit 0

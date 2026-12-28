@@ -32,6 +32,29 @@ iso/
 
 The CI workflows live at the repo root (`.github/workflows/`), not in `iso/`.
 
+## ChairLift curation
+
+ChairLift exposes FedoraPI's existing package curation as independent actions:
+- **Apps** manages browsers, remote access, monitoring and download/AppImage tools.
+- **Development** is a primary page for editors, Docker, toolchains and language servers.
+- **Gaming** is available only on the custom image and manages Steam, RetroDECK,
+  Prism Launcher, Sunshine and Input Remapper.
+- **Tweaks** manages the terminal MOTD, clock weekday, 125% text scaling and the
+  adw-gtk3 light/dark pair through the user's real settings.
+- **Maintenance** retains cleanup, recovery and Standard/Custom image switching;
+  the old preset buttons are not duplicated there.
+
+RPM and system Flatpak actions use the allowlisted `fedorapi-app-manager` helper
+and its explicit polkit action. The helper accepts catalog IDs rather than
+arbitrary package names, skips work when the requested state is already present,
+and verifies results through ChairLift's package inventory.
+
+No OGC or LTS kernel selector is exposed yet. The custom OGC build installs a
+matched kernel/kmod set during image construction, while a post-install bootc
+transaction and a trustworthy Fedora 45 LTS source have not been validated.
+A plain `dnf install kernel` helper would risk an unbootable or unsigned mix and
+is intentionally not provided.
+
 ## Local build
 
 ```bash
