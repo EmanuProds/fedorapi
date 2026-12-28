@@ -1,0 +1,15 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+index 908ed29..69a9899 100644
+--- a/internal/developerapps/catalog.go
++++ b/internal/developerapps/catalog.go
+@@ -46,6 +46,10 @@ func Catalog() []App {
+ 			ID: "uv", Name: "uv", Description: "Python package and project manager",
+ 			Source: Rpm, Package: "uv", HelperID: "uv", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "graphify", Name: "Graphify", Description: "Code knowledge graph CLI (graphify query/path/explain)",
++			Source: Binary, Package: "graphify", HelperID: "graphify", Architectures: []string{"amd64", "arm64"},
++		},
+ 		{
+ 			ID: "lazydocker", Name: "Lazydocker", Description: "Terminal UI for Docker",
+ 			Source: Rpm, Package: "lazydocker", HelperID: "lazydocker", Architectures: []string{"amd64", "arm64"},

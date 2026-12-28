@@ -24,6 +24,7 @@ INSTALL_SOURCES=()
 FLATPAK_ID=""
 ENABLE_DOCKER=false
 BUN_ACTION=false
+GRAPHIFY_ACTION=false
 
 case "$APP_ID" in
   chrome) PACKAGES=(google-chrome-stable) ;;
@@ -48,6 +49,7 @@ case "$APP_ID" in
   github-cli) PACKAGES=(gh) ;;
   go) PACKAGES=(golang) ;;
   bun) BUN_ACTION=true ;;
+  graphify) GRAPHIFY_ACTION=true ;;
   gopls) PACKAGES=(gopls) ;;
   uv) PACKAGES=(uv) ;;
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
@@ -82,6 +84,24 @@ if [ "$BUN_ACTION" = true ]; then
     if rpm -q bun-bin >/dev/null 2>&1; then
       dnf -y remove bun-bin || true
     fi
+  fi
+  exit 0
+fi
+
+if [ "$GRAPHIFY_ACTION" = true ]; then
+  if [ "$ACTION" = install ]; then
+    install -d -m 0755 /var/lib/fedorapi/bin /var/lib/fedorapi/uv-python /var/lib/fedorapi/uv-tools
+    export UV_PYTHON_INSTALL_DIR=/var/lib/fedorapi/uv-python
+    export UV_TOOL_DIR=/var/lib/fedorapi/uv-tools
+    export UV_TOOL_BIN_DIR=/var/lib/fedorapi/bin
+    export UV_CACHE_DIR=/tmp/fedorapi-uv-cache
+    uv python install 3.14
+    uv tool install --force graphifyy --python 3.14
+  else
+    UV_TOOL_DIR=/var/lib/fedorapi/uv-tools \
+    UV_TOOL_BIN_DIR=/var/lib/fedorapi/bin \
+      uv tool uninstall graphifyy || true
+    rm -f /var/lib/fedorapi/bin/graphify /var/lib/fedorapi/bin/graphify-mcp
   fi
   exit 0
 fi
