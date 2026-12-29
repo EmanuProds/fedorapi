@@ -1,0 +1,19 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+index 09f0a50..79d17d4 100644
+--- a/internal/developerapps/catalog.go
++++ b/internal/developerapps/catalog.go
+@@ -62,6 +62,14 @@ func Catalog() []App {
+ 			ID: "android-tools", Name: "Android Tools", Description: "adb and fastboot",
+ 			Source: Rpm, Package: "android-tools", HelperID: "android-tools", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "rust-analyzer", Name: "rust-analyzer", Description: "Rust language server",
++			Source: Rpm, Package: "rust-analyzer", HelperID: "rust-analyzer", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "rustup", Name: "rustup", Description: "Rust toolchain manager",
++			Source: Rpm, Package: "rustup", HelperID: "rustup", Architectures: []string{"amd64", "arm64"},
++		},
+ 		{
+ 			ID: "oci-cli", Name: "OCI CLI", Description: "Oracle Cloud Infrastructure command line",
+ 			Source: Rpm, Package: "oci-cli", HelperID: "oci-cli", Architectures: []string{"amd64", "arm64"},

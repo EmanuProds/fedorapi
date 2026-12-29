@@ -16,6 +16,8 @@ dnf-plugins-core
 podman-compose
 lazydocker
 ty
+rust-analyzer
+rustup
 android-tools
 oci-cli
 gcc

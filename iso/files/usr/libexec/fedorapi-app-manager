@@ -58,6 +58,8 @@ case "$APP_ID" in
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
   android-tools) PACKAGES=(android-tools) ;;
   ty) PACKAGES=(ty) ;;
+  rust-analyzer) PACKAGES=(rust-analyzer) ;;
+  rustup) PACKAGES=(rustup) ;;
   oci-cli) PACKAGES=(oci-cli) ;;
   podman-compose) PACKAGES=(podman-compose) ;;
   lazydocker) PACKAGES=(lazydocker) ;;

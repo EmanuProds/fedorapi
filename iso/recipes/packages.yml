@@ -134,6 +134,8 @@ install:
     - android-tools             # adb/fastboot (Fedora repo)
     - oci-cli                   # Oracle Cloud Infrastructure CLI (Fedora repo)
     - ty                        # Python type checker/LSP (Fedora repo)
+    - rust-analyzer             # Rust language server (Fedora repo)
+    - rustup                   # Rust toolchain manager (Fedora repo)
     # Native mod builds (the game mod manager runs
     # `dnf install -y gcc pkgconf-pkg-config alsa-lib-devel systemd-devel`
     # when they are missing: ALSA + libudev development headers).
