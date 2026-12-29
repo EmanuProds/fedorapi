@@ -31,7 +31,7 @@ if [ -z "$PY314" ]; then
   exit 0
 fi
 
-if uv tool install --force graphifyy --python "$PY314"; then
+if uv tool install --force 'graphifyy[mcp]' --python "$PY314"; then
   SHEBANG="$(head -n 1 /usr/lib/fedorapi/uv-tools/graphifyy/bin/graphify 2>/dev/null || true)"
   case "$SHEBANG" in
     "#!$UV_PYTHON_INSTALL_DIR/"*) ;;

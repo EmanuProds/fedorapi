@@ -97,7 +97,7 @@ if [ "$GRAPHIFY_ACTION" = true ]; then
     export UV_CACHE_DIR=/tmp/fedorapi-uv-cache
     uv python install 3.14 --no-bin
     PY314="$(uv python find 3.14 --managed-python)"
-    uv tool install --force graphifyy --python "$PY314"
+    uv tool install --force 'graphifyy[mcp]' --python "$PY314"
   else
     UV_TOOL_DIR=/var/lib/fedorapi/uv-tools \
     UV_TOOL_BIN_DIR=/var/lib/fedorapi/bin \
