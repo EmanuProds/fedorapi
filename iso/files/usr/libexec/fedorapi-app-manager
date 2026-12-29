@@ -25,6 +25,7 @@ FLATPAK_ID=""
 ENABLE_DOCKER=false
 BUN_ACTION=false
 SQLS_ACTION=false
+JDTLS_ACTION=false
 
 case "$APP_ID" in
   chrome) PACKAGES=(google-chrome-stable) ;;
@@ -51,6 +52,7 @@ case "$APP_ID" in
   bun) BUN_ACTION=true ;;
   graphify) GRAPHIFY_ACTION=true ;;
   sqls) SQLS_ACTION=true ;;
+  jdtls) JDTLS_ACTION=true ;;
   gopls) PACKAGES=(gopls) ;;
   uv) PACKAGES=(uv) ;;
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
@@ -120,6 +122,28 @@ if [ "$SQLS_ACTION" = true ]; then
     fi
   else
     rm -f /var/lib/fedorapi/bin/sqls
+  fi
+  exit 0
+fi
+
+if [ "$JDTLS_ACTION" = true ]; then
+  if [ "$ACTION" = install ]; then
+    if [ ! -x /var/lib/fedorapi/bin/jdtls ] && [ ! -x /usr/bin/jdtls ]; then
+      if ! command -v java >/dev/null 2>&1 || ! java -version 2>&1 | grep -Eq 'version "(2[1-9]|[3-9][0-9])'; then
+        dnf -y install java-25-openjdk-devel
+      fi
+      install -d -m 0755 /var/lib/fedorapi/bin /var/lib/fedorapi/jdtls
+      if [ ! -f /var/lib/fedorapi/jdtls/bin/jdtls ]; then
+        TMP_TAR="$(mktemp /tmp/jdtls-XXXXXX.tar.gz)"
+        curl -fsSL -A 'fedorapi/1' -o "$TMP_TAR" https://download.eclipse.org/jdtls/snapshots/jdt-language-server-latest.tar.gz
+        tar -xzf "$TMP_TAR" -C /var/lib/fedorapi/jdtls
+        rm -f "$TMP_TAR"
+      fi
+      ln -sfn /var/lib/fedorapi/jdtls/bin/jdtls /var/lib/fedorapi/bin/jdtls
+    fi
+  else
+    rm -f /var/lib/fedorapi/bin/jdtls
+    rm -rf /var/lib/fedorapi/jdtls
   fi
   exit 0
 fi

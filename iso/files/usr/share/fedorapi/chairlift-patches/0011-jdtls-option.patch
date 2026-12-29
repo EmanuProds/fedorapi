@@ -1,0 +1,15 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+index 6a73ee6..09f0a50 100644
+--- a/internal/developerapps/catalog.go
++++ b/internal/developerapps/catalog.go
+@@ -74,6 +74,10 @@ func Catalog() []App {
+ 			ID: "sqls", Name: "sqls", Description: "SQL language server",
+ 			Source: Binary, Package: "sqls", HelperID: "sqls", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "jdtls", Name: "JDTLS", Description: "Java language server (OpenJDK 25 + Eclipse JDTLS)",
++			Source: Binary, Package: "jdtls", HelperID: "jdtls", Architectures: []string{"amd64", "arm64"},
++		},
+ 		{
+ 			ID: "vscodium", Name: "VSCodium", Description: "Community-built distribution of VS Code",
+ 			Source: Homebrew, Package: "ublue-os/tap/vscodium-linux", Architectures: []string{"amd64", "arm64"},
