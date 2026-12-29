@@ -15,6 +15,7 @@ uv
 dnf-plugins-core
 podman-compose
 lazydocker
+ty
 android-tools
 oci-cli
 gcc

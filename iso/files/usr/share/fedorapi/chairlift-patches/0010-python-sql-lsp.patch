@@ -1,0 +1,19 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+index 69a9899..6a73ee6 100644
+--- a/internal/developerapps/catalog.go
++++ b/internal/developerapps/catalog.go
+@@ -66,6 +66,14 @@ func Catalog() []App {
+ 			ID: "oci-cli", Name: "OCI CLI", Description: "Oracle Cloud Infrastructure command line",
+ 			Source: Rpm, Package: "oci-cli", HelperID: "oci-cli", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "ty", Name: "ty", Description: "Python type checker / LSP",
++			Source: Rpm, Package: "ty", HelperID: "ty", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "sqls", Name: "sqls", Description: "SQL language server",
++			Source: Binary, Package: "sqls", HelperID: "sqls", Architectures: []string{"amd64", "arm64"},
++		},
+ 		{
+ 			ID: "vscodium", Name: "VSCodium", Description: "Community-built distribution of VS Code",
+ 			Source: Homebrew, Package: "ublue-os/tap/vscodium-linux", Architectures: []string{"amd64", "arm64"},

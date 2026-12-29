@@ -24,7 +24,7 @@ INSTALL_SOURCES=()
 FLATPAK_ID=""
 ENABLE_DOCKER=false
 BUN_ACTION=false
-GRAPHIFY_ACTION=false
+SQLS_ACTION=false
 
 case "$APP_ID" in
   chrome) PACKAGES=(google-chrome-stable) ;;
@@ -50,10 +50,12 @@ case "$APP_ID" in
   go) PACKAGES=(golang) ;;
   bun) BUN_ACTION=true ;;
   graphify) GRAPHIFY_ACTION=true ;;
+  sqls) SQLS_ACTION=true ;;
   gopls) PACKAGES=(gopls) ;;
   uv) PACKAGES=(uv) ;;
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
   android-tools) PACKAGES=(android-tools) ;;
+  ty) PACKAGES=(ty) ;;
   oci-cli) PACKAGES=(oci-cli) ;;
   podman-compose) PACKAGES=(podman-compose) ;;
   lazydocker) PACKAGES=(lazydocker) ;;
@@ -103,6 +105,21 @@ if [ "$GRAPHIFY_ACTION" = true ]; then
     UV_TOOL_BIN_DIR=/var/lib/fedorapi/bin \
       uv tool uninstall graphifyy || true
     rm -f /var/lib/fedorapi/bin/graphify /var/lib/fedorapi/bin/graphify-mcp
+  fi
+  exit 0
+fi
+
+if [ "$SQLS_ACTION" = true ]; then
+  if [ "$ACTION" = install ]; then
+    if [ ! -x /usr/bin/sqls ]; then
+      if ! command -v go >/dev/null 2>&1; then
+        dnf -y install golang
+      fi
+      install -d -m 0755 /var/lib/fedorapi/bin
+      GOBIN=/var/lib/fedorapi/bin GOMODCACHE=/var/lib/fedorapi/go-cache go install github.com/sqls-server/sqls@latest
+    fi
+  else
+    rm -f /var/lib/fedorapi/bin/sqls
   fi
   exit 0
 fi
