@@ -21,12 +21,22 @@ export UV_TOOL_DIR="$UV_ROOT/uv-tools"
 export UV_TOOL_BIN_DIR=/usr/bin
 export UV_CACHE_DIR="$UV_CACHE"
 
-if ! uv python install 3.14; then
+if ! uv python install 3.14 --no-bin; then
   echo "WARN: uv could not provision Python 3.14 — Graphify CLI skipped" >&2
   exit 0
 fi
+PY314="$(uv python find 3.14 --managed-python 2>/dev/null || true)"
+if [ -z "$PY314" ]; then
+  echo "WARN: managed Python 3.14 not found — Graphify CLI skipped" >&2
+  exit 0
+fi
 
-if uv tool install graphifyy --python 3.14; then
+if uv tool install --force graphifyy --python "$PY314"; then
+  SHEBANG="$(head -n 1 /usr/lib/fedorapi/uv-tools/graphifyy/bin/graphify 2>/dev/null || true)"
+  case "$SHEBANG" in
+    "#!$UV_PYTHON_INSTALL_DIR/"*) ;;
+    *) echo "WARN: graphify shebang points outside $UV_PYTHON_INSTALL_DIR: $SHEBANG" >&2 ;;
+  esac
   echo "graphify installed: $(/usr/bin/graphify --version 2>/dev/null || echo '?')"
 else
   echo "WARN: uv tool install graphifyy failed — Graphify CLI skipped" >&2
