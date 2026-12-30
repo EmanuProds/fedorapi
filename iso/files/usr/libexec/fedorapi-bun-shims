@@ -43,6 +43,89 @@ cat > "$BIN_DIR/npm" <<EOF
 #!/bin/sh
 # FedoraPI: npm is translated to Bun package commands.
 BUN="$BUN"
+# Tools such as Zed put npm global options before the subcommand, e.g.
+# "npm --prefix <dir> info <pkg> --json --cache=<dir> ...". Detecting the
+# subcommand in \$1 alone made those calls fall through to "bun --prefix",
+# and Bun tried to run <dir> as a module ("Module not found .../npm-work").
+# Scan past the leading global options to find the real subcommand first.
+subcmd=""
+skip_next=0
+for arg in "\$@"; do
+  if [ "\$skip_next" -eq 1 ]; then
+    skip_next=0
+    continue
+  fi
+  case "\$arg" in
+    --prefix|--cache|--userconfig|--globalconfig|--registry|--proxy|--https-proxy|--loglevel|--workspace|-w)
+      skip_next=1
+      ;;
+    --version|-v)
+      subcmd="\$arg"
+      break
+      ;;
+    --*|-*)
+      ;;
+    *)
+      subcmd="\$arg"
+      break
+      ;;
+  esac
+done
+case "\$subcmd" in
+  --version|-v|version)
+    exec "\$BUN" --version
+    ;;
+esac
+# Bun has no equivalent of "npm info/view/config" (registry queries whose
+# JSON output editors such as Zed parse). Delegate those subcommands, with
+# the original arguments untouched, to a real npm-cli.js run under Bun.
+case "\$subcmd" in
+  info|view|config)
+    npm_cli=""
+    for cand in "\${FEDORAPI_NPM_CLI:-}" \
+                /usr/lib/node_modules/npm/bin/npm-cli.js \
+                "\$HOME"/.local/share/zed/node/node-*/lib/node_modules/npm/bin/npm-cli.js; do
+      if [ -n "\$cand" ] && [ -f "\$cand" ]; then
+        npm_cli="\$cand"
+        break
+      fi
+    done
+    if [ -z "\$npm_cli" ]; then
+      echo "fedorapi npm shim: 'npm \$subcmd' needs a real npm (npm-cli.js not found); install nodejs/npm or let Zed use its bundled Node" >&2
+      exit 1
+    fi
+    exec "\$BUN" "\$npm_cli" "\$@"
+    ;;
+esac
+# Consume the leading global options for the Bun-translated subcommands.
+# Only --prefix matters: Bun installs into the current directory, so it
+# becomes a cd. The rest (cache/userconfig/registry/proxy/...) has no Bun
+# equivalent here and is dropped instead of leaking into "bun <subcommand>".
+prefix_dir=""
+while [ \$# -gt 0 ]; do
+  case "\$1" in
+    --prefix)
+      prefix_dir="\${2:-}"
+      shift 2
+      ;;
+    --prefix=*)
+      prefix_dir="\${1#--prefix=}"
+      shift
+      ;;
+    --cache|--userconfig|--globalconfig|--registry|--proxy|--https-proxy|--loglevel|--workspace|-w)
+      shift 2
+      ;;
+    --cache=*|--userconfig=*|--globalconfig=*|--registry=*|--proxy=*|--https-proxy=*|--loglevel=*|--workspace=*)
+      shift
+      ;;
+    --*|-*)
+      shift
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
 cmd="\${1:-}"
 case "\$cmd" in
   --version|-v|version)
@@ -57,22 +140,37 @@ case "\$cmd" in
     if [ "\$global" -eq 1 ]; then
       exec "\$BUN" add "\$@"
     fi
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" install "\$@"
     ;;
   ci)
     shift
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" install --frozen-lockfile "\$@"
     ;;
   uninstall|remove|rm|un|r)
     shift
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" remove "\$@"
     ;;
   run|run-script)
     shift
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" run "\$@"
     ;;
   test|t|start|stop|restart)
     shift
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" run "\$cmd" "\$@"
     ;;
   exec|x)
@@ -81,6 +179,9 @@ case "\$cmd" in
     ;;
   init)
     shift
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" init "\$@"
     ;;
   create)
@@ -89,6 +190,9 @@ case "\$cmd" in
     ;;
   ls|list)
     shift
+    if [ -n "\$prefix_dir" ]; then
+      cd "\$prefix_dir" || exit 1
+    fi
     exec "\$BUN" pm ls "\$@"
     ;;
   *)
