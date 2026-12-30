@@ -3,6 +3,7 @@ terra-gpg-keys
 ghostty
 zed
 btop
+openssl3-libs
 google-chrome-stable
 gnome-system-monitor
 papers

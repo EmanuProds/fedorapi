@@ -136,6 +136,7 @@ install:
     - ty                        # Python type checker/LSP (Fedora repo)
     - rust-analyzer             # Rust language server (Fedora repo)
     - rustup                   # Rust toolchain manager (Fedora repo)
+    - openssl3-libs             # Zed package-version-server needs libssl.so.3 (Fedora 45 ships OpenSSL 4)
     # Native mod builds (the game mod manager runs
     # `dnf install -y gcc pkgconf-pkg-config alsa-lib-devel systemd-devel`
     # when they are missing: ALSA + libudev development headers).

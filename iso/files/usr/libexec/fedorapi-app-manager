@@ -37,7 +37,7 @@ case "$APP_ID" in
   varia) FLATPAK_ID=io.github.giantpinkrobots.varia ;;
   gearlever) FLATPAK_ID=it.mijorus.gearlever ;;
 
-  zed) PACKAGES=(zed) ;;
+  zed) PACKAGES=(zed openssl3-libs) ;;
   opencode)
     PACKAGES=(opencode-desktop)
     INSTALL_SOURCES=(https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-linux-x86_64.rpm)
