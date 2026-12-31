@@ -1,0 +1,12 @@
+[Unit]
+Description=Allow libvirt virbr0 forwarding through Docker's FORWARD policy
+After=docker.service libvirtd.service virtnetworkd.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/fedorapi-libvirt-forward
+
+[Install]
+WantedBy=multi-user.target

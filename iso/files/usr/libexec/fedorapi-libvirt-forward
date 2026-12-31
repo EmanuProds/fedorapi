@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Allow libvirt's default NAT bridge (virbr0) to be forwarded while Docker
+# owns the `ip filter` FORWARD chain with policy drop:
+# - Docker installs a base chain `ip filter FORWARD` with policy drop; packets
+#   from virbr0 are dropped there before libvirt's guest_nat masquerade runs
+#   (symptom: VM gets a DHCP lease and resolves DNS via dnsmasq, but every
+#   outbound TCP connection stays in SYN_SENT).
+# - firewalld is masked in the image, so libvirt's nftables rules are the only
+#   NAT path; DOCKER-USER is the supported chain evaluated before the policy
+#   drop, so accepting virbr0 there fixes forwarding without patching Docker's
+#   own chains.
+# - The rules match the interface by NAME, so they are valid even when
+#   virbr0 does not exist yet (libvirt network starts later/independently).
+# Idempotent: safe to run on every boot and on demand.
+
+set -euo pipefail
+
+CHAIN="DOCKER-USER"
+
+# Wait briefly for Docker to install its chains (the unit is ordered after
+# docker.service, but the daemon may still be creating the tables).
+for _ in $(seq 1 15); do
+  if nft list chain ip filter "$CHAIN" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+
+if ! nft list chain ip filter "$CHAIN" >/dev/null 2>&1; then
+  # Docker is not installed/running: libvirt's guest_output accept is final
+  # and no DOCKER-USER chain exists to hook into.
+  echo "fedorapi-libvirt-forward: Docker DOCKER-USER chain not found — nothing to do"
+  exit 0
+fi
+
+RULES="$(nft list chain ip filter "$CHAIN")"
+
+if ! grep -q 'iifname "virbr0" accept' <<<"$RULES"; then
+  nft add rule ip filter "$CHAIN" iifname "virbr0" accept
+  echo "fedorapi-libvirt-forward: added virbr0 ingress accept to DOCKER-USER"
+fi
+
+if ! grep -q 'oifname "virbr0" ct state established,related accept' <<<"$RULES"; then
+  nft add rule ip filter "$CHAIN" oifname "virbr0" ct state established,related accept
+  echo "fedorapi-libvirt-forward: added virbr0 return-traffic accept to DOCKER-USER"
+fi

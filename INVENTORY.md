@@ -287,6 +287,12 @@ usage (jdx); markdown-oxide (cargo); gtk-theme-sync (Go, vendored); titlebar pat
 - iptables DOCKER-USER/FORWARD rules for virbr0.
 - libvirt-vm-forward.service (persistent).
 - libvirt default network DNS forwarders 8.8.8.8/1.1.1.1.
+- **[ISO][FULL]** `fedorapi-libvirt-forward.service` +
+  `/usr/libexec/fedorapi-libvirt-forward`: nftables `DOCKER-USER` rules
+  (`iifname "virbr0" accept`, `oifname "virbr0" ct state established,related accept`)
+  so Docker's `ip filter FORWARD` policy drop does not block libvirt NAT
+  (firewalld is masked in the image; without this, VM outbound TCP stays in
+  SYN_SENT).
 
 ## 16. GDM / GNOME
 

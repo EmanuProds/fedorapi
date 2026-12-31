@@ -28,6 +28,9 @@ system:
     # Writes /run/ublue-os/booted-image (real running ref/tag) so
     # ChairLift's channel detection is accurate on develop builds.
     - ublue-booted-image.service
+    # Accepts virbr0 in Docker's nftables DOCKER-USER chain so the FORWARD
+    # policy drop does not block libvirt VM NAT (firewalld is masked).
+    - fedorapi-libvirt-forward.service
 
   masked:
     # Mask services that must not run

@@ -49,6 +49,19 @@ LIBVIRT_TP="$R/iso/files/usr/lib/tmpfiles.d/libvirt-selinux.conf"
 [ -f "$LIBVIRT_TP" ] && ok "iso: libvirt SELinux relabel entry" || bad "iso without libvirt SELinux relabel"
 grep -q '^Z /var/lib/libvirt' "$LIBVIRT_TP" 2>/dev/null && ok "iso: recursive relabel of /var/lib/libvirt" || bad "iso without recursive relabel of /var/lib/libvirt"
 grep -q '^Z /var/log/libvirt' "$LIBVIRT_TP" 2>/dev/null && ok "iso: recursive relabel of /var/log/libvirt" || bad "iso without recursive relabel of /var/log/libvirt"
+# ISO: libvirt VM forwarding around Docker's nftables FORWARD policy drop
+FWD_SCRIPT="$R/iso/files/usr/libexec/fedorapi-libvirt-forward"
+FWD_UNIT="$R/iso/files/usr/lib/systemd/system/fedorapi-libvirt-forward.service"
+[ -x "$FWD_SCRIPT" ] && ok "iso: libvirt forward script" || bad "iso without libvirt forward script"
+[ -f "$FWD_UNIT" ] && ok "iso: libvirt forward unit" || bad "iso without libvirt forward unit"
+grep -q 'ip filter' "$FWD_SCRIPT" 2>/dev/null && grep -q 'DOCKER-USER' "$FWD_SCRIPT" 2>/dev/null \
+  && ok "iso: forward script hooks ip filter DOCKER-USER" || bad "iso forward script without ip filter DOCKER-USER"
+grep -q 'iifname "virbr0" accept' "$FWD_SCRIPT" 2>/dev/null \
+  && ok "iso: forward script accepts virbr0 ingress" || bad "iso forward script without virbr0 ingress accept"
+grep -q 'oifname "virbr0" ct state established,related accept' "$FWD_SCRIPT" 2>/dev/null \
+  && ok "iso: forward script accepts virbr0 return traffic" || bad "iso forward script without virbr0 return accept"
+grep -q 'fedorapi-libvirt-forward.service' "$R/iso/recipes/systemd.yml" \
+  && ok "iso: forward unit enabled in systemd.yml" || bad "iso without forward unit enabled"
 # Git: phase 16 asks the user for the global identity (no fixed value in the repo)
 [ -f "$R/lib/phases/16.sh" ] && ok "phase 16 (git)" || bad "phase 16 (git) missing"
 grep -q 'user.name' "$R/lib/phases/16.sh" && ok "git: asks for user.name" || bad "git without user.name"
