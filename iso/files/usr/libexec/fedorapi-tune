@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# fedorapi-tune: apply/revert system-level tuning toggles via pkexec.
+# Usage: fedorapi-tune <tweak> <on|off>
+set -euo pipefail
+
+TWEAK="${1:-}"
+STATE="${2:-}"
+
+case "$TWEAK" in
+  bbr)
+    if [ "$STATE" = "on" ]; then
+      mkdir -p /etc/sysctl.d
+      cat > /etc/sysctl.d/90-fedorapi-tuning.conf <<'EOF'
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_mtu_probing = 1
+EOF
+      modprobe tcp_bbr 2>/dev/null || true
+      sysctl --system >/dev/null 2>&1 || true
+    else
+      rm -f /etc/sysctl.d/90-fedorapi-tuning.conf
+      sysctl -w net.ipv4.tcp_congestion_control=cubic >/dev/null 2>&1 || true
+    fi
+    ;;
+  split-lock)
+    if [ "$STATE" = "on" ]; then
+      grubby --update-kernel=ALL --args="split_lock_detect=off" >/dev/null 2>&1 || true
+    else
+      grubby --update-kernel=ALL --remove-args="split_lock_detect=off" >/dev/null 2>&1 || true
+    fi
+    ;;
+  *)
+    echo "unknown tweak: $TWEAK" >&2
+    exit 2
+    ;;
+esac
+echo "$TWEAK set to $STATE"

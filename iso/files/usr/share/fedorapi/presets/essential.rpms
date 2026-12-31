@@ -11,6 +11,8 @@ inkscape
 decibels
 kooha
 earlyoom
+fastfetch
+ddcutil
 sbsigntools
 grubby
 hunspell-pt-BR
@@ -19,9 +21,12 @@ tesseract-langpack-por
 inotify-tools
 icoutils
 file-roller
+7zip
 7zip-standalone
 unrar
 cabextract
+zip
+jq
 baobab
 gnome-calendar
 gnome-weather

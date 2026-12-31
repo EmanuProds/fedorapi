@@ -199,11 +199,29 @@ sunshine_password = CHANGE_THIS_PASSWORD
 upnp = disabled
 pkey = /etc/sunshine/sunshine.pem
 log_path = /var/log/sunshine.log
+# fedorapi: force KMS capture (no per-session portal prompt on Wayland)
+capture = kms
 EOF
     chmod 600 /etc/sunshine/sunshine.conf
     ok "sunshine: config created (change the password!)"
   else
-    ok "sunshine: config already exists — skipping"
+    if ! grep -qE '^[[:space:]]*capture[[:space:]]*=' /etc/sunshine/sunshine.conf; then
+      printf '\n# fedorapi: force KMS capture (no per-session portal prompt on Wayland)\ncapture = kms\n' >> /etc/sunshine/sunshine.conf
+    fi
+    ok "sunshine: config already exists — ensuring capture = kms"
+  fi
+  install -d -m 755 -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$SUH/.config/sunshine" 2>/dev/null || true
+  if [ ! -f "$SUH/.config/sunshine/sunshine.conf" ]; then
+    cat > "$SUH/.config/sunshine/sunshine.conf" <<EOF
+# fedorapi: force KMS capture (no per-session portal prompt on Wayland)
+capture = kms
+EOF
+    chown "$SUDO_USER:$(id -gn "$SUDO_USER")" "$SUH/.config/sunshine/sunshine.conf"
+  else
+    if ! grep -qE '^[[:space:]]*capture[[:space:]]*=' "$SUH/.config/sunshine/sunshine.conf"; then
+      printf '\n# fedorapi: force KMS capture (no per-session portal prompt on Wayland)\ncapture = kms\n' >> "$SUH/.config/sunshine/sunshine.conf"
+      chown "$SUDO_USER:$(id -gn "$SUDO_USER")" "$SUH/.config/sunshine/sunshine.conf"
+    fi
   fi
 fi
 

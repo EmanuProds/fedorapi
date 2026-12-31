@@ -1,0 +1,125 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+--- a/internal/developerapps/catalog.go	2026-12-31 10:32:38.183630472 -0300
++++ b/internal/developerapps/catalog.go	2026-12-31 10:30:17.278678229 -0300
+@@ -63,6 +63,10 @@
+ 			Source: Rpm, Package: "android-tools", HelperID: "android-tools", Architectures: []string{"amd64", "arm64"},
+ 		},
+ 		{
++			ID: "build-tools", Name: "Build Tools", Description: "gcc, pkgconf, alsa-lib-devel, systemd-devel (native mod builds)",
++			Source: Rpm, Package: "gcc", HelperID: "build-tools", Architectures: []string{"amd64", "arm64"},
++		},
++		{
+ 			ID: "rust-analyzer", Name: "rust-analyzer", Description: "Rust language server",
+ 			Source: Rpm, Package: "rust-analyzer", HelperID: "rust-analyzer", Architectures: []string{"amd64", "arm64"},
+ 		},
+
+diff --git a/internal/developerapps/curated.go b/internal/developerapps/curated.go
+--- a/internal/developerapps/curated.go	2026-12-31 10:32:21.536702857 -0300
++++ b/internal/developerapps/curated.go	2026-12-31 10:30:28.423594897 -0300
+@@ -39,5 +39,105 @@
+ 			ID: "gearlever", Name: "Gear Lever", Description: "AppImage manager",
+ 			Source: Flatpak, Package: "it.mijorus.gearlever", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "zed", Name: "Zed", Description: "Code editor built for collaboration",
++			Source: Rpm, Package: "zed", HelperID: "zed", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "opencode", Name: "OpenCode", Description: "AI coding agent, CLI + Desktop",
++			Source: Rpm, Package: "opencode", HelperID: "opencode", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "docker", Name: "Docker", Description: "Containers (Docker CE)",
++			Source: Rpm, Package: "docker-ce", HelperID: "docker", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "git", Name: "Git", Description: "Version control",
++			Source: Rpm, Package: "git", HelperID: "git", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "github-cli", Name: "GitHub CLI", Description: "gh command-line tool",
++			Source: Rpm, Package: "gh", HelperID: "github-cli", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "go", Name: "Go", Description: "Go toolchain (golang RPM)",
++			Source: Rpm, Package: "golang", HelperID: "go", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "gopls", Name: "gopls", Description: "Go language server",
++			Source: Rpm, Package: "gopls", HelperID: "gopls", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "uv", Name: "uv", Description: "Python package and project manager",
++			Source: Rpm, Package: "uv", HelperID: "uv", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "bun", Name: "Bun", Description: "JavaScript runtime (replaces node/npm/npx)",
++			Source: Binary, Package: "bun", HelperID: "bun", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "graphify", Name: "Graphify", Description: "Code knowledge graph CLI",
++			Source: Binary, Package: "graphify", HelperID: "graphify", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "sqls", Name: "sqls", Description: "SQL language server",
++			Source: Binary, Package: "sqls", HelperID: "sqls", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "jdtls", Name: "JDTLS", Description: "Java language server (OpenJDK 25 + Eclipse JDTLS)",
++			Source: Binary, Package: "jdtls", HelperID: "jdtls", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "lazydocker", Name: "Lazydocker", Description: "Terminal UI for Docker",
++			Source: Rpm, Package: "lazydocker", HelperID: "lazydocker", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "podman-compose", Name: "podman-compose", Description: "Compose files with Podman",
++			Source: Rpm, Package: "podman-compose", HelperID: "podman-compose", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "android-tools", Name: "Android Tools", Description: "adb and fastboot",
++			Source: Rpm, Package: "android-tools", HelperID: "android-tools", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "ty", Name: "ty", Description: "Python type checker / LSP",
++			Source: Rpm, Package: "ty", HelperID: "ty", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "rust-analyzer", Name: "rust-analyzer", Description: "Rust language server",
++			Source: Rpm, Package: "rust-analyzer", HelperID: "rust-analyzer", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "rustup", Name: "rustup", Description: "Rust toolchain manager",
++			Source: Rpm, Package: "rustup", HelperID: "rustup", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "oci-cli", Name: "OCI CLI", Description: "Oracle Cloud Infrastructure command line",
++			Source: Rpm, Package: "oci-cli", HelperID: "oci-cli", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "build-tools", Name: "Build Tools", Description: "gcc, pkgconf, alsa-lib-devel, systemd-devel",
++			Source: Rpm, Package: "gcc", HelperID: "build-tools", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "steam", Name: "Steam", Description: "Game library and store",
++			Source: Rpm, Package: "steam", HelperID: "steam", Architectures: []string{"amd64"},
++		},
++		{
++			ID: "retrodeck", Name: "RetroDECK", Description: "All-in-one retro gaming platform",
++			Source: Flatpak, Package: "net.retrodeck.retrodeck", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "prismlauncher", Name: "Prism Launcher", Description: "Minecraft launcher",
++			Source: Flatpak, Package: "org.prismlauncher.PrismLauncher", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "sunshine", Name: "Sunshine", Description: "Game streaming host (Moonlight)",
++			Source: Rpm, Package: "Sunshine", HelperID: "sunshine", Architectures: []string{"amd64"},
++		},
++		{
++			ID: "input-remapper", Name: "Input Remapper", Description: "Remap keyboard, mouse and gamepad inputs",
++			Source: Rpm, Package: "input-remapper", HelperID: "input-remapper", Architectures: []string{"amd64", "arm64"},
++		},
+ 	}
+ }
+\ No newline at end of file

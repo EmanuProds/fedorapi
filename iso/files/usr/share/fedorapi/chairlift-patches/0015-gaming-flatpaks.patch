@@ -1,0 +1,21 @@
+diff --git a/internal/developerapps/gaming.go b/internal/developerapps/gaming.go
+--- a/internal/developerapps/gaming.go	2026-12-31 10:41:21.027880860 -0300
++++ b/internal/developerapps/gaming.go	2026-12-31 10:41:16.292392611 -0300
+@@ -39,5 +39,17 @@
+ 			ID: "protonplus", Name: "ProtonPlus", Description: "Manage Proton builds for Steam and Lutris",
+ 			Source: Flatpak, Package: "com.vysp3r.ProtonPlus", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
+ 		},
++		{
++			ID: "protontricks", Name: "Protontricks", Description: "Per-game tweaks and fixes for Proton",
++			Source: Flatpak, Package: "com.github.Matoking.protontricks", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "mangojuice", Name: "MangoJuice", Description: "Visual tweaks for MangoHud",
++			Source: Flatpak, Package: "io.github.radiolamp.mangojuice", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
++		{
++			ID: "sgdboop", Name: "SGDBoop", Description: "Apply SteamGridDB art to Steam",
++			Source: Flatpak, Package: "com.steamgriddb.SGDBoop", Remote: "flathub", Architectures: []string{"amd64", "arm64"},
++		},
+ 	}
+ }

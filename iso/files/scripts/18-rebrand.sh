@@ -302,6 +302,6 @@ fi
 # Ensure privileged helper scripts are executable (the files module may not
 # preserve the mode bit).
 chmod 755 /usr/libexec/fedorapi-preset* /usr/libexec/fedorapi-edition* \
-  /usr/libexec/fedorapi-app-manager 2>/dev/null || true
+  /usr/libexec/fedorapi-app-manager /usr/libexec/fedorapi-tune 2>/dev/null || true
 
 exit 0

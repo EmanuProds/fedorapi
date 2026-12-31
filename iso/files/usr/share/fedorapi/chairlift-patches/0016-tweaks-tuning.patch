@@ -1,0 +1,68 @@
+diff --git a/internal/views/tweaks_page.go b/internal/views/tweaks_page.go
+--- a/internal/views/tweaks_page.go	2026-12-31 10:41:50.717136572 -0300
++++ b/internal/views/tweaks_page.go	2026-12-31 10:41:46.547143955 -0300
+@@ -104,4 +104,64 @@
+ 	})
+ 	weekdayRow.AddSuffix(&weekdaySwitch.widget.Widget)
+ 	group.Add(&weekdayRow.Widget)
++
++	// BBR TCP congestion control (system tuning, requires pkexec).
++	bbrRow := adw.NewActionRow()
++	bbrRow.SetTitle("BBR Congestion Control")
++	bbrRow.SetSubtitle("Use BBR instead of CUBIC for TCP (needs reboot to fully apply).")
++	bbrEnabled := func() bool {
++		data, err := os.ReadFile("/proc/sys/net/ipv4/tcp_congestion_control")
++		if err != nil {
++			return false
++		}
++		return strings.TrimSpace(string(data)) == "bbr"
++	}
++	var bbrSwitch *guardedSwitch
++	bbrSwitch = newGuardedSwitch(bbrEnabled(), func(on bool) {
++		go func() {
++			state := "off"
++			if on {
++				state = "on"
++			}
++			err := runTweakCommand("pkexec", "/usr/libexec/fedorapi-tune", "bbr", state)
++			sgtk.RunOnMainThread(func() {
++				if err != nil {
++					uh.toastAdder.ShowErrorToast("Couldn't change BBR setting. Try again.")
++				}
++				bbrSwitch.set(bbrEnabled())
++			})
++		}()
++	})
++	bbrRow.AddSuffix(&bbrSwitch.widget.Widget)
++	group.Add(&bbrRow.Widget)
++
++	// Split-lock detection (system tuning, requires pkexec + reboot).
++	splitLockRow := adw.NewActionRow()
++	splitLockRow.SetTitle("Disable Split-Lock Detection")
++	splitLockRow.SetSubtitle("Turn off split-lock detection (gaming/compatibility).")
++	splitLockDisabled := func() bool {
++		out, err := exec.Command("grubby", "--info=ALL").Output()
++		if err != nil {
++			return false
++		}
++		return strings.Contains(string(out), "split_lock_detect=off")
++	}
++	var splitLockSwitch *guardedSwitch
++	splitLockSwitch = newGuardedSwitch(splitLockDisabled(), func(on bool) {
++		go func() {
++			state := "off"
++			if on {
++				state = "on"
++			}
++			err := runTweakCommand("pkexec", "/usr/libexec/fedorapi-tune", "split-lock", state)
++			sgtk.RunOnMainThread(func() {
++				if err != nil {
++					uh.toastAdder.ShowErrorToast("Couldn't change split-lock setting. Try again.")
++				}
++				splitLockSwitch.set(splitLockDisabled())
++			})
++		}()
++	})
++	splitLockRow.AddSuffix(&splitLockSwitch.widget.Widget)
++	group.Add(&splitLockRow.Widget)
+ }

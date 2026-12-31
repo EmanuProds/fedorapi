@@ -1,0 +1,14 @@
+diff --git a/internal/developerapps/catalog.go b/internal/developerapps/catalog.go
+--- a/internal/developerapps/catalog.go	2026-12-31 10:39:11.700443348 -0300
++++ b/internal/developerapps/catalog.go	2026-12-31 10:38:55.337545257 -0300
+@@ -75,6 +75,10 @@
+ 			Source: Rpm, Package: "rustup", HelperID: "rustup", Architectures: []string{"amd64", "arm64"},
+ 		},
+ 		{
++			ID: "markdown-oxide", Name: "markdown-oxide", Description: "Markdown LSP (Obsidian/PKM)",
++			Source: Binary, Package: "markdown-oxide", HelperID: "markdown-oxide", Architectures: []string{"amd64", "arm64"},
++		},
++		{
+ 			ID: "oci-cli", Name: "OCI CLI", Description: "Oracle Cloud Infrastructure command line",
+ 			Source: Rpm, Package: "oci-cli", HelperID: "oci-cli", Architectures: []string{"amd64", "arm64"},
+ 		},

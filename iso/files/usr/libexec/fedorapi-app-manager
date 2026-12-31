@@ -26,6 +26,7 @@ ENABLE_DOCKER=false
 BUN_ACTION=false
 SQLS_ACTION=false
 JDTLS_ACTION=false
+MARKDOWN_OXIDE_ACTION=false
 
 case "$APP_ID" in
   chrome) PACKAGES=(google-chrome-stable) ;;
@@ -53,7 +54,7 @@ case "$APP_ID" in
   graphify) GRAPHIFY_ACTION=true ;;
   sqls) SQLS_ACTION=true ;;
   jdtls) JDTLS_ACTION=true ;;
-  gopls) PACKAGES=(gopls) ;;
+  markdown-oxide) MARKDOWN_OXIDE_ACTION=true ;;  gopls) PACKAGES=(gopls) ;;
   uv) PACKAGES=(uv) ;;
   build-tools) PACKAGES=(gcc pkgconf-pkg-config alsa-lib-devel systemd-devel) ;;
   android-tools) PACKAGES=(android-tools) ;;
@@ -150,6 +151,26 @@ if [ "$JDTLS_ACTION" = true ]; then
   exit 0
 fi
 
+if [ "$MARKDOWN_OXIDE_ACTION" = true ]; then
+  if [ "$ACTION" = install ]; then
+    if [ ! -x /var/lib/fedorapi/bin/markdown-oxide ] && [ ! -x /usr/bin/markdown-oxide ]; then
+      dnf -y install cargo rust
+      install -d -m 0755 /var/lib/fedorapi/bin /var/lib/fedorapi/cargo
+      export CARGO_HOME=/var/lib/fedorapi/cargo
+      export CARGO_TERM_COLOR=never
+      cargo install --locked --git https://github.com/Feel-ix-343/markdown-oxide.git markdown-oxide || true
+      if [ -x /var/lib/fedorapi/cargo/bin/markdown-oxide ]; then
+        ln -sfn /var/lib/fedorapi/cargo/bin/markdown-oxide /var/lib/fedorapi/bin/markdown-oxide
+      fi
+      dnf -y remove cargo rust >/dev/null 2>&1 || true
+    fi
+  else
+    rm -f /var/lib/fedorapi/bin/markdown-oxide
+    rm -rf /var/lib/fedorapi/cargo
+  fi
+  exit 0
+fi
+
 if [ -n "$FLATPAK_ID" ]; then
   if [ "$ACTION" = install ]; then
     if ! flatpak info --system "$FLATPAK_ID" >/dev/null 2>&1; then
@@ -184,9 +205,17 @@ if [ "$ACTION" = install ]; then
   if [ "$ENABLE_DOCKER" = true ]; then
     systemctl enable --now docker.service
   fi
-  # Sunshine installs need KMS caps or the portal prompts every session.
+  # Sunshine installs need KMS caps + capture=kms or the portal prompts
+  # every session on Wayland/GNOME.
   if [ "$APP_ID" = sunshine ] && [ -x /usr/bin/sunshine ]; then
     setcap 'cap_sys_admin,cap_sys_nice=ep' /usr/bin/sunshine || true
+    for d in /etc/sunshine /etc/skel/.config/sunshine; do
+      mkdir -p "$d"
+      if [ ! -f "$d/sunshine.conf" ] || ! grep -qE '^[[:space:]]*capture[[:space:]]*=' "$d/sunshine.conf"; then
+        [ -f "$d/sunshine.conf" ] || touch "$d/sunshine.conf"
+        grep -qE '^[[:space:]]*capture[[:space:]]*=' "$d/sunshine.conf" || printf '\ncapture = kms\n' >> "$d/sunshine.conf"
+      fi
+    done
   fi
 else
   INSTALLED=()
