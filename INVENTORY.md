@@ -192,6 +192,12 @@ fstrim.timer, earlyoom.service, tailscaled.service.
 - `/etc/dconf/db/gdm.d/01-fedorapi-gdm`.
 - `/etc/sunshine/sunshine.conf` and skel (capture=kms).
 
+## 9b. Sunshine (portal prompt fix)
+
+Root cause: Sunshine reads ~/.config/sunshine/sunshine.conf first; if missing, falls back to the Wayland portal (permission prompt).
+Fix: create ~/.config/sunshine/sunshine.conf with `capture = kms` (applied on host; skel + app-manager updated for image).
+app-manager sunshine entry now seeds the invoking user's ~/.config/sunshine via PKEXEC_UID.
+
 ## 10. Chairlift (Control Center) — patches 0013–0016
 
 Patches added in this session:

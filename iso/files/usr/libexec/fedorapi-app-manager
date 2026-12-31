@@ -216,6 +216,19 @@ if [ "$ACTION" = install ]; then
         grep -qE '^[[:space:]]*capture[[:space:]]*=' "$d/sunshine.conf" || printf '\ncapture = kms\n' >> "$d/sunshine.conf"
       fi
     done
+    # Seed the invoking user's config as well (pkexec exposes PKEXEC_UID).
+    if [ -n "${PKEXEC_UID:-}" ]; then
+      USER_HOME="$(getent passwd "$PKEXEC_UID" | cut -d: -f6)"
+      if [ -n "$USER_HOME" ] && [ -d "$USER_HOME" ]; then
+        UCONF="$USER_HOME/.config/sunshine"
+        mkdir -p "$UCONF"
+        if [ ! -f "$UCONF/sunshine.conf" ] || ! grep -qE '^[[:space:]]*capture[[:space:]]*=' "$UCONF/sunshine.conf"; then
+          [ -f "$UCONF/sunshine.conf" ] || touch "$UCONF/sunshine.conf"
+          grep -qE '^[[:space:]]*capture[[:space:]]*=' "$UCONF/sunshine.conf" || printf '\\ncapture = kms\\n' >> "$UCONF/sunshine.conf"
+        fi
+        chown -R "$PKEXEC_UID" "$UCONF" 2>/dev/null || true
+      fi
+    fi
   fi
 else
   INSTALLED=()
